@@ -219,7 +219,8 @@ a point where the line itself is under the pointer), `slicers.e2e.ts`, `sampleda
 - The journeys need Electron's runtime libraries and, for headless runs, `xvfb-run`. Without `xvfb-run` they open
   windows on your display.
 - Native file dialogs are stubbed, not exercised; journeys open files through the app's own command (`openFile`).
-- The journeys run on Linux only, against the build in `out/e2e/`; they do not test a packaged build.
+- The journeys run on Linux only (`e2e/run.sh` needs Xvfb), against the build in `out/e2e/`; they do not test a
+  packaged build.
 - `e2e/` is type-checked separately (`npx tsc --noEmit -p e2e/tsconfig.json`), not by `npm run typecheck`.
 
 ## Related content

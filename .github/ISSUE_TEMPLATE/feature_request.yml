@@ -1,0 +1,21 @@
+name: Feature request
+description: A Power BI feature Lumen is missing, or an idea for Lumen itself.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you want to do
+      description: The task you're trying to get done, and what stops you today.
+    validations:
+      required: true
+  - type: textarea
+    id: powerbi
+    attributes:
+      label: How Power BI does it
+      description: If Power BI Desktop has this feature, how it works there, with a link to Microsoft's documentation if you have one.
+  - type: textarea
+    id: idea
+    attributes:
+      label: Suggested approach
+      description: Optional. How you would like it to work in Lumen.

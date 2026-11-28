@@ -1,17 +1,17 @@
 # Lumen
 
-**Power BI reports, models and data — on Linux.**
+**A desktop workbench for reports, semantic models and data, compatible with Power BI files. Linux and Windows.**
 
-Lumen is a desktop workbench that opens real Power BI files and lets you view, edit, model, query, refresh and export
-them with a Power BI Desktop look and feel. It is a personal, open-source project for building and showcasing Power BI
-work on Linux — not a Power BI replacement and not affiliated with Microsoft.
+Lumen opens Power BI files and lets you view, edit, model, query, refresh, export and publish them, with a look and
+feel close to Power BI Desktop. It is an independent open-source project, not a Power BI replacement, and not
+affiliated with or endorsed by Microsoft.
 
 ## What it does
 
 - **Opens real files** — `.pbix` (including the embedded VertiPaq data model, decoded in pure TypeScript), `.pbit`,
   PBIP projects (PBIR report + TMDL semantic model), legacy report layouts, and Lumen's own `.wbi` bundles.
-  Saves as PBIP (designed to write untouched files back byte for byte) or `.wbi` (PBIP + cached data); it cannot
-  write `.pbix` or `.pbit`.
+  Saves as PBIP (designed to write untouched files back byte for byte) or `.wbi` (PBIP + cached data); writing
+  `.pbix` and `.pbit` is experimental.
 - **DAX engine** — a columnar engine with filter context, context transition, relationships (incl. bidirectional and
   many-to-many), calculation groups, field parameters, time intelligence, window functions, visual calculations,
   user-defined functions, dynamic format strings and DAX queries (`EVALUATE`, `DEFINE`).
@@ -33,6 +33,12 @@ work on Linux — not a Power BI replacement and not affiliated with Microsoft.
   hover help, relationships, roles (RLS; **View as** does not filter yet), calculation groups, parameters, quick
   measures and renames that update references.
 - **Export** — PDF, PowerPoint, PNG (1×–3×), static HTML, and CSV/Excel for any visual's data.
+- **Publish** — a report as an interactive web dashboard (DAX running in the browser) to a folder, a zip, GitHub
+  Pages, Netlify, Cloudflare Pages, S3 or a self-hosted [Lumen Server](server/README.md); see
+  [Publish a dashboard](docs/create-reports/publish-a-dashboard.md).
+- **Asks before reaching out** — a report can read or write files only in folders you opened or allowed, and a query
+  asks before it first contacts a new web origin or database server; see
+  [Credentials and privacy](docs/connect-and-transform/credentials-and-privacy.md#what-lumen-asks-before-it-reads-files-or-connects).
 - **Sample data** — schema-driven synthetic data for reports whose sources aren't reachable, and seven fictional
   lakehouse datasets (see [`datasets/`](datasets/README.md)).
 
@@ -98,9 +104,15 @@ Architecture and contracts: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 Lumen approximates some Power BI behaviors (documented in the code and in each article's "Differences from Power BI
 Desktop" section): AI visuals (key influencers, Narrative, Q&A, anomaly detection) use statistics and templates
 instead of Microsoft's AI services, and the Insert ribbon's smart narrative button is disabled; map basemaps and
-geocoding are offline approximations; `.pbix` files can be read but not written (the DataModel format is proprietary);
-there is no publishing to the Power BI service. Opening a project saved by Lumen in Power BI Desktop is designed to
-work but has not been verified. See [Coming from Power BI Desktop](docs/get-started/coming-from-power-bi-desktop.md).
+geocoding are offline approximations; writing `.pbix` and `.pbit` files is experimental (a `.pbix` with data written
+by Lumen opened in Power BI Desktop 2.159; the other variants are not yet verified there); publishing goes to web
+dashboards and Lumen Server, not to the Power BI service. There is no published release yet: build from source, or
+package it with `npm run dist` (Linux) or `npm run dist:win` (Windows). See
+[Coming from Power BI Desktop](docs/get-started/coming-from-power-bi-desktop.md).
+
+## Security
+
+To report a vulnerability, see [SECURITY.md](SECURITY.md). Please don't open a public issue for it.
 
 ## License
 

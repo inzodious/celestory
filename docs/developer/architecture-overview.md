@@ -178,7 +178,10 @@ All three wait on the readiness signals in `src/renderer/src/app/readiness.ts` (
 - **Two DAX engines in the tree.** The production engine is `src/core/dax/tabular/`. The files directly in
   `src/core/dax/` are an older, vendored engine kept as a reference; the `#/modeling-test` developer route and some
   tests still use it. New work goes into `dax/tabular`.
-- **PBIX is read-only.** Lumen cannot write the proprietary DataModel; a `.pbix` is saved as PBIP or `.wbi`.
+- **PBIX writing is experimental.** Lumen's ABF, XPress9 and VertiPaq writers produce the DataModel; see
+  [File-format I/O](file-format-io.md#writing-a-datamodel-stage-e).
+- **Main checks every file path and new source.** Renderer requests through `fs:*`, connectors and publish go
+  through `src/main/access.ts`, which asks before anything outside the folders the user opened.
 
 ## Related content
 

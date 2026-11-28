@@ -9,7 +9,7 @@ screenshot. Follow it in order the first time; the commands were run as written 
 
 | Tool | Needed for | Notes |
 |---|---|---|
-| Linux (x64) | everything | Lumen is developed and tested on Linux only. |
+| Linux (x64) or Windows (x64) | everything | Lumen is developed on Linux; it also builds, tests and packages on Windows. The shell scripts in `scripts/` and `e2e/run.sh` need Linux. |
 | Node.js **20.19 or later** | everything | `package.json` declares `"engines": { "node": ">=20.19" }`; the build tool (Vite 8) needs it. Development uses Node 24. Distribution packages often ship an older Node: use [nvm](https://github.com/nvm-sh/nvm) or similar. |
 | git | cloning, contributing | |
 | `xvfb-run` (package `xvfb`) | `scripts/capture.sh`, `scripts/sweep.sh`, `e2e/run.sh` | Optional: without it these scripts show windows on your desktop. |

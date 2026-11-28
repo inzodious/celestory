@@ -100,10 +100,43 @@ Privacy levels matter when one query combines several sources and a folded filte
 
 The result is the same; only how much data is read from the source changes.
 
+## What Lumen asks before it reads files or connects
+
+A report can contain queries, and a report from someone else could try to read files or contact servers you did not
+expect. The desktop app therefore checks every file path and every new source in its main process, and asks first.
+
+**Files.** Without asking, Lumen reads and writes only:
+
+- its own settings and temporary folders;
+- the folder of a file you opened or saved through **File > Open**, **Save as** or the command line, and the folders
+  you pick in a folder dialog;
+- the folders of your recent files.
+
+A file directly in your home folder or at the root of a drive allows only that file and its project siblings (for
+`Budget.pbip`: `Budget.Report`, `Budget.SemanticModel`), never the whole home folder. Anything else shows:
+
+*Allow Lumen to read files in this folder?*
+
+with the folder and the file the report asked for. **Allow** remembers the folder for later sessions; **Don't allow**
+fails the request with "Lumen didn't read …: access to … wasn't allowed" and is kept until Lumen restarts. Symbolic
+links are followed before the check, so a link inside an allowed folder cannot lead outside it.
+
+**Network sources.** The first time a query contacts a web origin (`https://api.example.com`), a database server,
+a Firestore project or an S3 bucket, Lumen asks:
+
+*Allow the open report to connect to …?*
+
+An allowed source is remembered. A refused one fails that refresh, and the next refresh asks again. **Test
+connection** in **Data source settings** asks the same question, so allowing it there covers later refreshes.
+
+Lumen keeps these answers in `access.json` in its user-data folder (`~/.config/Lumen` on Linux). Delete the file to
+forget them. Screenshot, sweep and end-to-end test runs started from the command line don't ask.
+
 ## Considerations and limitations
 
 - **Partly exercised for this documentation.** The Data source settings and Edit Permissions dialogs were opened in Lumen for the screenshots. Sign-in flows were not run against real identity providers; they are described from the code (`src/main/ipc/connectors/credstore.ts`, `oauth.ts`, `service.ts`, `src/core/data/fetcher.ts`).
 - A user name and password typed in the SQL Server connection dialog are not saved for refresh; see [Connect to SQL Server and Microsoft Fabric](connect-to-sql-server-and-fabric.md).
+- A native DuckDB query (`DuckDB.Database(path, [Query = …])`) can read other files by absolute path, for example with `read_csv('/…')`. The file prompt covers the database file or lakehouse folder, not paths written inside the SQL text, so read a DuckDB query from someone else before you refresh it.
 - Lumen's privacy rule is simpler than Power BI's formula firewall: it does not track which way data flows. When it applies, it keeps all computed filters local, which can read more data than necessary but never changes the numbers. Lumen never refuses to run a query because of privacy levels.
 
 ## Differences from Power BI Desktop

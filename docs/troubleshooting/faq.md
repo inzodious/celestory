@@ -15,10 +15,12 @@ No. Lumen reads and writes the files itself and evaluates DAX and Power Query M 
 an account for a data source that requires one.
 
 **Does it run on Windows or macOS?**
-Lumen is developed and supported on Linux only. There are no Windows or macOS builds.
+Lumen is developed on Linux and also builds and runs on Windows (`npm run dist:win` makes an installer). There is no
+macOS build.
 
 **Is there an installer?**
-No published package. You build Lumen from source; see [Install Lumen on Linux](../get-started/install-on-linux.md).
+Not a published one yet. Build Lumen from source, or package it yourself; see
+[Install Lumen on Linux](../get-started/install-on-linux.md).
 
 ## Files
 
@@ -62,8 +64,9 @@ No. A live-connected report opens without data.
 ## Reports and visuals
 
 **Can I publish to the Power BI service?**
-No. The **Publish** button is disabled. Save as PBIP and use Fabric Git integration, or open the project in Power BI
-Desktop to publish.
+No. **Publish** makes an interactive web dashboard instead (see
+[Publish a dashboard](../create-reports/publish-a-dashboard.md)). To reach the Power BI service, save as PBIP and use
+Fabric Git integration, or open the project in Power BI Desktop and publish from there.
 
 **Are all visuals supported?**
 Most built-in Power BI visual types have renderers in Lumen (smart narrative cannot be inserted); some are approximations (AI visuals, map basemaps), and

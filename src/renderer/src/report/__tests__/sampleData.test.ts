@@ -76,7 +76,7 @@ describe('which visuals draw sample data', () => {
 })
 
 describe('templates draw their designed sample', () => {
-  for (const tpl of REPORT_TEMPLATES.filter((t) => t.id !== 'first-edition')) {
+  for (const tpl of REPORT_TEMPLATES) {
     it(tpl.name, () => {
       const p = projectFromTemplate(tpl, readTemplate(tpl.id))
       const text = p.model.sidecarFiles?.[SAMPLE_DATA_FILE]

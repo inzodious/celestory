@@ -1,4 +1,4 @@
-import { app, ipcMain, safeStorage, shell, type WebContents } from 'electron'
+import { app, ipcMain, safeStorage, type WebContents } from 'electron'
 import { join } from 'node:path'
 import { Connection, Request, type ConnectionConfiguration } from 'tedious'
 import { AzureCliCredential, ChainedTokenCredential, DeviceCodeCredential, InteractiveBrowserCredential, type TokenCredential } from '@azure/identity'
@@ -6,6 +6,9 @@ import type { AuthPrompt, ConnectorRequest, CredentialInput, HttpRequest, MountR
 import { explainSqlError, hostTypeOf, isAzureHost, normalizeSqlValue, parseServer } from '../../core/data/sqlconn'
 import { CredentialStore, type Cipher } from './connectors/credstore'
 import { createConnectorService, type ConnectorService, type TestRequest } from './connectors/service'
+import { access } from '../trust'
+import { webSource } from '../access'
+import { openExternalSafely } from '../links'
 
 /**
  * Data connectors in the main process (network, native drivers).
@@ -50,7 +53,7 @@ function connectors(): ConnectorService {
   if (service) return service
   const cipher = safeStorageCipher()
   const store = new CredentialStore(join(app.getPath('userData'), 'credentials.json'), cipher)
-  service = createConnectorService({ store, openExternal: (url) => shell.openExternal(url) })
+  service = createConnectorService({ store, openExternal: (url) => openExternalSafely(url) })
   app.on('will-quit', () => void service?.close())
   return service
 }
@@ -90,9 +93,17 @@ function sendPrompt(p: AuthPrompt): void {
   if (promptTarget && !promptTarget.isDestroyed()) promptTarget.send('conn:authPrompt', p)
 }
 
+/**
+ * The Microsoft Entra app Lumen signs in as (device code and browser sign-in). Without LUMEN_ENTRA_CLIENT_ID the
+ * Azure Identity library's own public client is used, which some organizations block; a distributed build should set
+ * its own registered app (multi-tenant, public client, redirect http://localhost, delegated Azure SQL user_impersonation).
+ */
+const ENTRA_CLIENT_ID = process.env['LUMEN_ENTRA_CLIENT_ID'] || undefined
+
 function deviceCode(tenantId?: string): DeviceCodeCredential {
   return new DeviceCodeCredential({
     tenantId,
+    ...(ENTRA_CLIENT_ID ? { clientId: ENTRA_CLIENT_ID } : {}),
     userPromptCallback: (info) => {
       sendPrompt({ kind: 'device-code', message: info.message, userCode: info.userCode, verificationUri: info.verificationUri, expiresOn: Date.now() + 15 * 60_000, state: 'pending' })
     }
@@ -111,7 +122,7 @@ function credentialFor(auth: SqlAuth): TokenCredential {
       c = deviceCode(auth.tenantId)
       break
     case 'interactive':
-      c = new InteractiveBrowserCredential({ tenantId: auth.tenantId, redirectUri: 'http://localhost' })
+      c = new InteractiveBrowserCredential({ tenantId: auth.tenantId, redirectUri: 'http://localhost', ...(ENTRA_CLIENT_ID ? { clientId: ENTRA_CLIENT_ID } : {}) })
       break
     default:
       // 'azure-default': the Azure CLI login when there is one, otherwise a device-code sign-in
@@ -289,10 +300,41 @@ async function sqlQuery(sender: WebContents, req: SqlRequest): Promise<SqlResult
 }
 
 // ---------------------------------------------------------------------------------------------
+// Consent: a report's first request to a new source asks the user (../access.ts)
+
+/** Ask before a request reaches a source for the first time; file databases need access to their file. */
+export async function approveRequest(req: ConnectorRequest | TestRequest | { kind: 'sql'; server: string }): Promise<void> {
+  switch (req.kind) {
+    case 'http': {
+      const w = webSource(req.url)
+      if (!w) throw new Error(`Lumen only requests http and https addresses ('${req.url}').`)
+      return access().checkSource(w.key, w.label)
+    }
+    case 'sql':
+      return access().checkSource(`sqlserver|${req.server.toLowerCase()}`, `the SQL Server ${req.server}`)
+    case 'db':
+    case 'db-items':
+    case 'db-databases':
+      if (req.driver === 'sqlite' || req.driver === 'duckdb') return access().check(req.server, 'read')
+      return access().checkSource(`${req.driver}|${req.server.toLowerCase()}`, `the ${req.driver === 'postgresql' ? 'PostgreSQL' : req.driver === 'mysql' ? 'MySQL' : req.driver} server ${req.server}`)
+    case 'firestore-collections':
+    case 'firestore-query':
+      return access().checkSource(`firestore|${req.emulator ?? ''}|${req.project}`, `the Firestore project ${req.project}${req.emulator ? ` (emulator ${req.emulator})` : ''}`)
+    case 's3-list':
+    case 's3-object':
+      return access().checkSource(`s3|${req.endpoint ?? 'aws'}|${req.bucket}`, `the bucket ${req.bucket}${req.endpoint ? ` at ${req.endpoint}` : ' on Amazon S3'}`)
+    default:
+      return
+  }
+}
 
 export function registerConnectorIpc(): void {
-  ipcMain.handle('conn:sqlQuery', (e, req: SqlRequest) => sqlQuery(e.sender, req))
+  ipcMain.handle('conn:sqlQuery', async (e, req: SqlRequest) => {
+    await approveRequest({ kind: 'sql', server: req.server })
+    return sqlQuery(e.sender, req)
+  })
   ipcMain.handle('conn:sqlListItems', async (e, req: SqlRequest) => {
+    await approveRequest({ kind: 'sql', server: req.server })
     const r = await sqlQuery(e.sender, {
       ...req,
       query:
@@ -308,12 +350,16 @@ export function registerConnectorIpc(): void {
     }
   })
   // Web.Contents: stored web credentials (API key, basic, bearer, OAuth 2.0) are applied by URL prefix
-  ipcMain.handle('conn:http', (_e, req: HttpRequest) => cancellable(req.cancelId, (signal) => connectors().http(req, false, signal)))
+  ipcMain.handle('conn:http', async (_e, req: HttpRequest) => {
+    await approveRequest({ kind: 'http', url: req.url })
+    return cancellable(req.cancelId, (signal) => connectors().http(req, false, signal))
+  })
   ipcMain.handle('conn:cancel', (_e, cancelId: string) => {
     inflight.get(cancelId)?.abort()
   })
-  ipcMain.handle('conn:request', (e, req: ConnectorRequest) => {
+  ipcMain.handle('conn:request', async (e, req: ConnectorRequest) => {
     promptTarget = e.sender
+    await approveRequest(req)
     return connectors().request(req)
   })
   ipcMain.handle('cred:status', () => connectors().credentials.status())
@@ -328,6 +374,11 @@ export function registerConnectorIpc(): void {
   })
   ipcMain.handle('cred:signIn', (_e, key: string) => connectors().credentials.signIn(key))
   ipcMain.handle('cred:test', async (e, req: TestRequest | { kind: 'sql'; server: string; database: string; auth?: SqlAuth }) => {
+    try {
+      await approveRequest(req.kind === 'sql' ? { kind: 'sql', server: req.server } : req)
+    } catch (err) {
+      return { ok: false, message: err instanceof Error ? err.message : String(err) }
+    }
     if (req.kind !== 'sql') return connectors().test(req)
     try {
       await sqlQuery(e.sender, { server: req.server, database: req.database || 'master', query: 'SELECT 1', auth: req.auth ?? { kind: 'azure-default' }, maxRows: 1 })

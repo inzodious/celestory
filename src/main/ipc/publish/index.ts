@@ -2,7 +2,7 @@
  * Publish IPC: write a published dashboard to a folder or a zip (./site.ts), or upload it to a saved destination
  * (./destinations.ts, ./targets/*). Upload progress goes to the requesting window as `publish:progress`.
  */
-import { app, ipcMain, shell } from 'electron'
+import { app, ipcMain } from 'electron'
 import { promises as fsp, existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -14,6 +14,8 @@ import { PublishError, TARGETS, slugify, type DeployContext } from './targets'
 import { lumenServer } from './targets/lumenServer'
 import { connectLumenServer } from './lumenConnect'
 import { withPreviews } from './preview'
+import { access } from '../../trust'
+import { openExternalSafely } from '../../links'
 
 let store: DestinationStore | null = null
 
@@ -46,6 +48,7 @@ export function registerPublishIpc(): void {
   ipcMain.handle('publish:folder', async (_e, req: PublishFilesRequest & { replace?: boolean }): Promise<PublishResult> => {
     if (!existsSync(join(viewerDir(), 'index.html'))) return viewerMissing()
     try {
+      await access().check(req.path, 'write', true)
       const files = await assembleSite(viewerDir(), req.files)
       await writeSiteFolder(req.path, files, { replace: req.replace })
       return { ok: true, location: req.path, files: Object.keys(files).length, bytes: siteBytes(files) }
@@ -55,7 +58,7 @@ export function registerPublishIpc(): void {
   })
   ipcMain.handle('publish:lumen:connect', async (_e, url: string) => {
     try {
-      return { ok: true, ...(await connectLumenServer(url, (u) => shell.openExternal(u))) }
+      return { ok: true, ...(await connectLumenServer(url, (u) => openExternalSafely(u))) }
     } catch (e) {
       return { ok: false, message: e instanceof Error ? e.message : String(e) }
     }
@@ -97,6 +100,7 @@ export function registerPublishIpc(): void {
   ipcMain.handle('publish:zip', async (_e, req: PublishFilesRequest): Promise<PublishResult> => {
     if (!existsSync(join(viewerDir(), 'index.html'))) return viewerMissing()
     try {
+      await access().check(req.path, 'write')
       const files = await assembleSite(viewerDir(), req.files)
       const zip = zipSite(files)
       await fsp.mkdir(dirname(req.path), { recursive: true })

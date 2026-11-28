@@ -5,6 +5,9 @@
 import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { thirdPartyLicenses } from './scripts/licenses'
+
+const licenses = thirdPartyLicenses({ title: 'Lumen dashboard viewer: third-party licenses' })
 
 export default defineConfig({
   root: resolve(import.meta.dirname, 'src/renderer/viewer'),
@@ -16,8 +19,8 @@ export default defineConfig({
       '@shared': resolve(import.meta.dirname, 'src/shared')
     }
   },
-  plugins: [react()],
-  worker: { format: 'es' },
+  plugins: [react(), ...licenses.plugins()],
+  worker: { format: 'es', plugins: licenses.workerPlugins },
   build: {
     // LUMEN_VIEWER_OUT: another output folder (e2e builds into out/e2e/viewer), relative to the repository root
     outDir: resolve(import.meta.dirname, process.env.LUMEN_VIEWER_OUT || 'out/viewer'),

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/inzodious/lumen-bi/security/advisories/new
+    about: Report vulnerabilities privately, not as a public issue.
+  - name: Documentation
+    url: https://github.com/inzodious/lumen-bi/tree/main/docs
+    about: Guides for using Lumen, the file formats it supports and how it differs from Power BI Desktop.

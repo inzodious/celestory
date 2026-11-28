@@ -6,9 +6,8 @@ This article explains how to get Lumen running on a Linux computer: build it fro
 desktop's application menu with file associations, update it and remove it again.
 
 > [!IMPORTANT]
-> There is no installer and no prebuilt package. You build Lumen from its source code with Node.js and run it from
-> the source folder. The repository has a packaging script (`npm run dist`), but in this version it does not produce
-> a package; see [below](#build-an-appimage-or-a-deb-package).
+> There is no published release yet. You build Lumen from its source code with Node.js and run it from the source
+> folder, or build an AppImage or `.deb` package yourself; see [below](#build-an-appimage-or-a-deb-package).
 
 ## Requirements
 
@@ -167,14 +166,17 @@ You do not need to run `scripts/install-desktop.sh` again after an update unless
 `.deb`, as configured in the `build` section of `package.json` (output folder `dist/`, executable name `lumen`,
 file associations for `.pbix`, `.pbit`, `.pbip` and `.wbi`).
 
-> [!WARNING]
-> In this version `npm run dist` does not produce a package: electron-builder stops with a configuration error
-> because it rejects the `build.linux.desktop` setting in `package.json`. Packaging is not part of this project's
-> tested workflow. Use the source checkout with `scripts/install-desktop.sh` instead.
+```bash
+npm run dist
+```
+
+The packages land in `dist/`. Install the `.deb` with your package manager (`sudo apt install ./dist/<file>.deb`),
+or mark the AppImage executable and run it. A package is a full installation: it does not need the source folder or
+Node.js, and its desktop entry and file associations come from the package.
 
 ## Considerations and limitations
 
-- There are no Windows or macOS builds, no published packages, and `npm run dist` does not currently build one.
+- There are no published packages and no macOS build. Windows builds come from `npm run dist:win`, run on Windows.
 - The desktop entry runs the source checkout through `scripts/lumen.sh`; it is not a system-wide installation.
 - `--pin` only knows the Cinnamon panel.
 - The MIME type names that `scripts/install-desktop.sh` registers (`application/x-powerbi-pbix`,

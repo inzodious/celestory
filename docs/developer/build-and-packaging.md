@@ -68,9 +68,21 @@ extensions, `.wasm` files unpacked from the archive, output folder `dist/`.
 | `npm run dist:win` (on Windows) | `Lumen-Setup-<version>.exe` (per-user NSIS installer, registers the file associations) and `Lumen-<version>-portable.exe` |
 
 Only the packages the main process loads at run time (`@aws-sdk/client-s3`, `@azure/identity`,
-`google-auth-library`, `mysql2`, `pg`, `tedious`, `sql.js`) are `dependencies`. Everything the renderer uses is bundled
-by Vite, so it is a `devDependency` and stays out of the package. Move a package back to `dependencies` only when
-`src/main` imports it.
+`@duckdb/duckdb-wasm`, `google-auth-library`, `mysql2`, `pg`, `tedious`, `sql.js`) are `dependencies`. Everything the
+renderer uses is bundled by Vite, so it is a `devDependency` and stays out of the package. Move a package back to
+`dependencies` when `src/main` imports or `require`s it (DuckDB-WASM is loaded with `createRequire`, so the bundler
+doesn't see it).
+
+### Licenses in the package
+
+The packages in `dependencies` ship with their own license files in the package's `node_modules`. Bundled code has
+none, so `scripts/licenses.ts` (a Vite plugin in both `electron.vite.config.ts` and `viewer.vite.config.ts`) writes
+`THIRD_PARTY_LICENSES.txt` into `out/renderer` and `out/viewer`: every npm package whose modules end up in the bundle,
+its version, its declared license and the license files it ships. electron-builder copies that file, `LICENSE` and
+`THIRD_PARTY_NOTICES.md` into the installation's `resources` folder, and every published dashboard carries the
+viewer's copy. Two packages in the dependency tree declare no license in `package.json`: `json-bignum` (installed
+with DuckDB-WASM's Apache Arrow, used only by Arrow's command-line tools) and `buffers` (through ExcelJS's unzipper).
+Where one of them appears in the generated file, its entry says so.
 
 CI (`.github/workflows/ci.yml`) builds the Windows installer and portable exe on every pull request, starts the
 packaged app once with a sample report as a smoke test, and uploads both executables as the `Lumen-windows-x64`

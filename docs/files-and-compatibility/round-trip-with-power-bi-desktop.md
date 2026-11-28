@@ -53,8 +53,8 @@ received from someone else.
 | Open in Lumen → save as PBIP → reopen in Lumen gives the same report | Yes | Automated save-and-reopen tests (pages, visuals, theme) for the sample `.pbix` files and the built-in sample |
 | Untouched files keep their bytes | Yes, with a tolerance | TMDL write-back tests; report JSON is compared by value before writing |
 | The PBIP output follows Microsoft's JSON schemas | Partly | Lumen writes the schema URLs and versions Power BI uses. A manual check of a saved project against Microsoft's published schemas found one failure, the base theme reference, which Lumen now writes in full (see [Base theme of reports created in Lumen](#base-theme-of-reports-created-in-lumen)); the test suite does not validate against the schemas |
-| Power BI Desktop opens the PBIP output | **No** | Not tested: no Windows machine in this project |
-| Power BI Desktop opens the `.pbix` / `.pbit` output | **No** | Not tested. A test kit of files written from Microsoft's samples and the built-in sample is prepared for a manual check |
+| Power BI Desktop opens the PBIP output | By hand | Saved projects were opened in Power BI Desktop 2.159 while fixing the visual shapes Desktop rejects (gradient fill rules, new card accent bar); no automated check |
+| Power BI Desktop opens the `.pbix` / `.pbit` output | Partly, by hand | A `.pbix` with data written by Lumen: yes (see the table above). The other variants: not yet; a test kit of files written from Microsoft's samples and the built-in sample is prepared for that check |
 | Power BI Desktop shows the same thing as Lumen | **No** | Not tested; the [compare tool](../../scripts/compare.sh) compares Lumen against screenshots or PDFs exported from Power BI, in one direction |
 
 ## What is designed to survive

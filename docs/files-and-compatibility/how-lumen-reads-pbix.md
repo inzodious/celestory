@@ -116,12 +116,12 @@ whose columns all fail is marked as an error. Lumen still opens the rest of the 
 - **New features**: properties of the report and model that Lumen does not know are kept, so they survive a save as
   PBIP; a feature Lumen does not implement is not drawn or evaluated.
 
-## Why Lumen cannot write .pbix
+## Writing .pbix
 
-Writing a `.pbix` would mean producing a compressed Analysis Services backup with VertiPaq column storage that
-Power BI Desktop accepts. Lumen implements the decoding direction only. PBIP is Power BI's open, text-based format
-for the same content, so Lumen saves there; see
-[Round-trip with Power BI Desktop](round-trip-with-power-bi-desktop.md).
+Writing a `.pbix` means producing a compressed Analysis Services backup with VertiPaq column storage that Power BI
+Desktop accepts. Lumen has writers for each layer, and the feature is experimental; PBIP, Power BI's open text-based
+format for the same content, stays the safe choice. See
+[Round-trip with Power BI Desktop](round-trip-with-power-bi-desktop.md#power-bi-files-written-by-lumen).
 
 ## Related content
 

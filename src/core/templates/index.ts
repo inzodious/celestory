@@ -33,20 +33,9 @@ export interface ReportTemplate {
   swatch?: string[]
 }
 
-export const REPORT_TEMPLATES: ReportTemplate[] = [
-  ...GALLERY_TEMPLATES,
-  {
-    id: 'first-edition',
-    name: '1st Edition',
-    summary: 'Four pages with navigation and filter panel',
-    description: 'Overview, Detail, Export and Info pages with navigation, filter panel, calendar and last refreshed date',
-    style: 'Starter',
-    compatibility: 'powerbi',
-    swatch: ['#EEF2F6', '#1F3A5F', '#0583F2', '#F2BB13']
-  }
-]
+export const REPORT_TEMPLATES: ReportTemplate[] = [...GALLERY_TEMPLATES]
 
-/** Build a new project from a template's files (paths relative to the template folder, e.g. `1st Edition.Report/definition/report.json`). */
+/** Build a new project from a template's files (paths relative to the template folder, e.g. `Boardroom.Report/definition/report.json`). */
 export function projectFromTemplate(template: ReportTemplate, files: Record<string, string | Uint8Array>): ProjectDocument {
   const enc = new TextEncoder()
   const sub = (prefix: string): FileMap => {

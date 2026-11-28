@@ -10,12 +10,13 @@ Lumen's output. It makes no promises and gives no dates: an item here may never 
 
 | Area | State |
 |---|---|
-| Writing `.pbix` | Not possible: the embedded DataModel format is proprietary. A `.pbix` is saved as PBIP or `.wbi`. |
-| Power BI service | No publishing, no workspaces, no scheduled refresh in the service. The ribbon's **Publish** button is disabled. |
+| Writing `.pbix` and `.pbit` | Experimental. A `.pbix` with a data model written by Lumen opened in Power BI Desktop 2.159; the other variants are not yet verified there. The default report layout in a `.pbix` is still the legacy `Report/Layout` form. See [Round-trip with Power BI Desktop](../files-and-compatibility/round-trip-with-power-bi-desktop.md). |
+| Power BI service | No publishing to the service, no workspaces, no scheduled refresh. **Publish** makes web dashboards (folder, zip, static hosts, Lumen Server). |
 | DirectQuery and live connections | Not implemented. The model keeps a partition's `directQuery` mode and **Get data** offers a DirectQuery option, but such tables import no rows: visuals over them show no data until the table is switched to Import and refreshed. |
-| Platforms | Linux only. No Windows or macOS builds. |
-| Distributable packages | None today: `npm run dist` fails at electron-builder's configuration check (see [Build and packaging](build-and-packaging.md#distributable-packages)). |
-| Compatibility with Power BI Desktop | Saved files are designed to open in Power BI Desktop, but this has not been tested (no Windows machine in the project). |
+| Platforms | Linux and Windows. No macOS build. |
+| Distributable packages | `npm run dist` (AppImage, `.deb`) and `npm run dist:win` (installer, portable exe) build them; no release is published yet (see [Build and packaging](build-and-packaging.md#distributable-packages)). |
+| Compatibility with Power BI Desktop | PBIP output and a `.pbix` with Lumen-written data were opened in Power BI Desktop 2.159 by hand. No automated check runs Power BI. |
+| File and network access | The desktop app asks before a report reads or writes outside the folders you opened, and before a query first contacts a new web origin or database server (see [Credentials and privacy](../connect-and-transform/credentials-and-privacy.md#what-lumen-asks-before-it-reads-files-or-connects)). Native DuckDB queries can still read other files by absolute path. |
 
 ## Approximations stated in the code
 

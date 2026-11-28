@@ -107,6 +107,11 @@ Tunnel, the address is the visitor's, taken from the proxy's headers (see `LUMEN
 A password keeps casual visitors out. It is not per-person access control: anyone who has the password sees the whole
 dashboard, data included. Use private dashboards with Google sign-in for access by account.
 
+Dashboards are served from the same address as the admin console, and a published site can contain scripts. Give
+publishing rights (the server token, or a place in `LUMEN_SERVER_ALLOWED_EMAILS`) only to people you would trust with
+the admin console. Hosting dashboards from people you don't trust needs a separate address for dashboards, which this
+server does not provide yet.
+
 ## HTTPS
 
 Run it behind a reverse proxy that terminates TLS: Caddy, nginx, Traefik, or a Cloudflare Tunnel. A Caddy example:

@@ -11,6 +11,8 @@ import { buildMenu } from './menu'
 import { blockCacheArgs } from '../shared/cacheGuard'
 import { guardFrameNavigation, handleCodeFrameScheme, registerCodeFrameScheme } from './codeFrame'
 import { STILL_ARG } from '../shared/still'
+import { initAccess, access } from './trust'
+import { openExternalSafely } from './links'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const isDev = !!process.env['ELECTRON_RENDERER_URL']
@@ -83,7 +85,7 @@ function createWindow(): void {
     icon: join(here, '../../resources/icon.png'),
     webPreferences: {
       preload: join(here, '../preload/index.cjs'),
-      sandbox: false,
+      sandbox: true,
       contextIsolation: true,
       nodeIntegration: false,
       webSecurity: true,
@@ -120,7 +122,7 @@ function createWindow(): void {
   })
   guardFrameNavigation(mainWindow.webContents)
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    shell.openExternal(url)
+    openExternalSafely(url)
     return { action: 'deny' }
   })
   const route = process.env['WBI_ROUTE'] ?? ''
@@ -200,15 +202,21 @@ function runSweepHost(win: BrowserWindow): void {
 function registerAppIpc(): void {
   ipcMain.handle('dialog:openFile', async (_e, opts: any = {}) => {
     const r = await dialog.showOpenDialog(mainWindow!, { title: opts.title, defaultPath: nativePath(opts.defaultPath), filters: opts.filters, properties: ['openFile', ...(opts.multi ? (['multiSelections'] as const) : [])] })
-    return r.canceled ? null : r.filePaths.map(portablePath)
+    if (r.canceled) return null
+    for (const f of r.filePaths) await access().grantFile(f)
+    return r.filePaths.map(portablePath)
   })
   ipcMain.handle('dialog:openDirectory', async (_e, opts: any = {}) => {
     const r = await dialog.showOpenDialog(mainWindow!, { title: opts.title, defaultPath: nativePath(opts.defaultPath), properties: ['openDirectory'] })
-    return r.canceled || !r.filePaths[0] ? null : portablePath(r.filePaths[0])
+    if (r.canceled || !r.filePaths[0]) return null
+    await access().grantFolder(r.filePaths[0])
+    return portablePath(r.filePaths[0])
   })
   ipcMain.handle('dialog:saveFile', async (_e, opts: any = {}) => {
     const r = await dialog.showSaveDialog(mainWindow!, { title: opts.title, defaultPath: nativePath(opts.defaultPath), filters: opts.filters })
-    return r.canceled || !r.filePath ? null : portablePath(r.filePath)
+    if (r.canceled || !r.filePath) return null
+    await access().grantFile(r.filePath)
+    return portablePath(r.filePath)
   })
   ipcMain.handle('dialog:message', async (_e, opts: any) => {
     const r = await dialog.showMessageBox(mainWindow!, { type: opts.type ?? 'info', title: opts.title, message: opts.message, detail: opts.detail, buttons: opts.buttons ?? ['OK'] })
@@ -217,12 +225,14 @@ function registerAppIpc(): void {
   ipcMain.handle('app:getPath', (_e, name: any) => portablePath(app.getPath(name)))
   ipcMain.handle('app:getRecent', () => readRecent())
   ipcMain.handle('app:addRecent', async (_e, path: string, name: string) => {
+    // only files the user could already open: a recent entry grants its folder at the next start
+    if (typeof path !== 'string' || !(await access().allowed(path))) return
     const list = (await readRecent()).filter((r) => r.path !== path)
     list.unshift({ path, name, openedAt: Date.now() })
     await fsp.mkdir(app.getPath('userData'), { recursive: true })
     await fsp.writeFile(recentFile(), JSON.stringify(list.slice(0, 20), null, 2))
   })
-  ipcMain.handle('app:openExternal', (_e, url: string) => shell.openExternal(url))
+  ipcMain.handle('app:openExternal', (_e, url: string) => openExternalSafely(url))
   ipcMain.handle('app:showItemInFolder', (_e, p: string) => shell.showItemInFolder(nativePath(p)!))
   ipcMain.handle('app:setTitle', (_e, t: string) => mainWindow?.setTitle(t))
   ipcMain.handle('app:getLaunchFiles', () => (process.env['WBI_OPEN'] ? [portablePath(process.env['WBI_OPEN'])] : launchFiles()))
@@ -255,8 +265,13 @@ function registerAppIpc(): void {
 // code visuals: the sandboxed frames' scheme must be registered before the app is ready
 registerCodeFrameScheme()
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
   app.setName('Lumen')
+  // capture, sweep and end-to-end runs are started by the developer: no access prompts there
+  initAccess(() => mainWindow, !!(capturePath || sweepMode || e2eMode))
+  // files given on the command line and recent files were opened by the user: their folders are allowed
+  const opened = [...launchFiles(), ...(process.env['WBI_OPEN'] ? [process.env['WBI_OPEN']] : []), ...(await readRecent()).map((r) => r.path)]
+  await Promise.all(opened.map((f) => access().grantFile(f).catch(() => undefined)))
   handleCodeFrameScheme(join(here, '../renderer'))
   registerFsIpc()
   registerConnectorIpc()

@@ -50,8 +50,9 @@ What Lumen does today, in brief. Each item links to the section that describes i
   (a PBIR report folder and a TMDL or `model.bim` semantic model folder); a `*.Report` or `*.SemanticModel` folder
   on its own; `model.bim` files; and Lumen's own `.wbi` bundles. See
   [Supported file formats](files-and-compatibility/supported-file-formats.md).
-- **Saves as PBIP or `.wbi`.** Lumen cannot write `.pbix` or `.pbit` files. A report you open from one is saved as a
-  PBIP project or a `.wbi` bundle. See [Save your work and file types](get-started/save-and-file-types.md).
+- **Saves as PBIP, `.wbi`, `.pbix` or `.pbit`.** PBIP and `.wbi` are the everyday formats. Writing `.pbix` and
+  `.pbit` is experimental and labelled so in the Save dialog. See
+  [Save your work and file types](get-started/save-and-file-types.md).
 - **Four views**, as in Power BI Desktop: Report, Table, Model and DAX query, plus a Power Query editor opened from
   **Transform data**. See the [tour of the interface](get-started/tour-of-the-interface.md).
 - **Report authoring**: pages, the Power BI visual types, the Format pane, themes, conditional formatting, slicers,

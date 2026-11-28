@@ -28,7 +28,7 @@ the article with the details.
 
 | Area | Power BI Desktop | Lumen |
 |---|---|---|
-| Saving | Saves `.pbix`, `.pbit` or PBIP | Saves PBIP or a Lumen bundle (`.wbi`); cannot write `.pbix` or `.pbit`. See [Save your work and file types](save-and-file-types.md). |
+| Saving | Saves `.pbix`, `.pbit` or PBIP | Saves PBIP or a Lumen bundle (`.wbi`); writing `.pbix` and `.pbit` is experimental. See [Save your work and file types](save-and-file-types.md). |
 | Data in a PBIP project | Kept in the project's local cache | Read from that cache when it is present; otherwise the report opens empty and you refresh or use sample data. See [Reports without data and sample data](../files-and-compatibility/reports-without-data-and-sample-data.md). |
 | Engines | Microsoft's Analysis Services and Power Query engines | Lumen's own DAX and M engines, written in TypeScript. Results are meant to match. Of the 460 functions in Microsoft's DAX function list, 289 are implemented and 8 partly; of the 660 in its M function list, 472 are implemented. See [DAX function support](../reference/dax-function-support.md), [M function support](../reference/m-function-support.md) and [Known differences from the Power BI engine](../dax/known-differences-from-the-power-bi-engine.md). |
 | Font | Segoe UI | Segoe UI if installed, otherwise the metric-compatible Selawik. See [A visual looks different from Power BI](../troubleshooting/a-visual-looks-different-from-power-bi.md#fonts-the-segoe-ui-stand-in). |
@@ -110,9 +110,9 @@ see [Working with PBIP projects](../files-and-compatibility/working-with-pbip-pr
 
 ## What is missing
 
-- **Publishing and the Power BI service**: the **Publish** button is disabled. No workspaces, apps, dashboards,
-  sharing, subscriptions or scheduled refresh.
-- **Writing `.pbix` and `.pbit` files.**
+- **Publishing to the Power BI service**: **Publish** makes a web dashboard instead (see
+  [Publish a dashboard](../create-reports/publish-a-dashboard.md)). No workspaces, apps, subscriptions or scheduled
+  refresh in the service.
 - **Live connections** to semantic models in the Power BI service, Analysis Services or Microsoft Fabric: such reports
   open without data.
 - **Custom visuals from AppSource or your organization**: not executed, and no `.pbiviz` import. Lumen draws its own

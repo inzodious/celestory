@@ -183,6 +183,16 @@ describe('Google sign-in', () => {
     expect((await fetch(`${base}/api/dashboards/sales`, { headers: auth })).status).toBe(404)
   })
 
+  it('signs out on a same-site request, not from a link on another site', async () => {
+    const cookie = cookiesOf(await signIn()).join('; ')
+    const cross = await fetch(`${base}/auth/logout`, { redirect: 'manual', headers: { cookie, 'sec-fetch-site': 'cross-site' } })
+    expect(cross.status).toBe(303)
+    expect(cookiesOf(cross)).toEqual([])
+    expect((cross.headers.getSetCookie?.() ?? []).some((c) => c.startsWith('lumen_session=;'))).toBe(false)
+    const own = await fetch(`${base}/auth/logout`, { redirect: 'manual', headers: { cookie, 'sec-fetch-site': 'same-origin' } })
+    expect((own.headers.getSetCookie?.() ?? []).some((c) => c.startsWith('lumen_session=;'))).toBe(true)
+  })
+
   it('refuses to send a key anywhere but this computer', async () => {
     const session = cookiesOf(await signIn()).find((c) => c.startsWith('lumen_session='))
     expect((await fetch(`${base}/connect?callback=${encodeURIComponent('https://evil.example/cb')}`, { headers: { cookie: session } })).status).toBe(400)

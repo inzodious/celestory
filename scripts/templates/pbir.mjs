@@ -6,8 +6,8 @@ import { hex, objects, c, literal } from './lib.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const outRoot = join(here, '..', '..', 'src', 'core', 'templates')
-// the base theme every template references (the same file Power BI Desktop ships; taken from the 1st Edition template)
-const baseTheme = readFileSync(join(outRoot, 'first-edition', '1st Edition.Report', 'StaticResources', 'SharedResources', 'BaseThemes', 'CY24SU10.json'), 'utf8')
+// the base theme every template references (the same file Power BI Desktop ships)
+const baseTheme = readFileSync(join(outRoot, 'boardroom', 'Boardroom.Report', 'StaticResources', 'SharedResources', 'BaseThemes', 'CY24SU10.json'), 'utf8')
 
 export const json = (o) => JSON.stringify(o, null, 2) + '\n'
 

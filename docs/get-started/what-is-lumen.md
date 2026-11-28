@@ -45,17 +45,18 @@ Power BI queries).
   Microsoft. It does not need Power BI Desktop, a Power BI licence or a Microsoft account to open, edit or save a
   report. (A connector you choose to use, such as SQL Server with Microsoft Entra ID sign-in, talks to that
   service.)
-- **Not the Power BI service.** Lumen cannot publish to the Power BI service or to Microsoft Fabric. The **Publish**
-  button on the **Home** tab is present, as in Power BI Desktop, but it is disabled; its tooltip suggests saving as
-  PBIP and using Fabric Git integration instead. There are no dashboards, apps, workspaces, sharing or scheduled
-  refresh.
-- **Not a `.pbix` writer.** Lumen reads `.pbix` and `.pbit` files but cannot write them. Work that started in a
-  `.pbix` file is saved as a PBIP project or a `.wbi` bundle.
+- **Not the Power BI service.** Lumen cannot publish to the Power BI service or to Microsoft Fabric. Its **Publish**
+  button publishes a report as an interactive web dashboard instead: to a folder, a zip file, a static host or a
+  self-hosted Lumen Server (see [Publish a dashboard](../create-reports/publish-a-dashboard.md)). There are no
+  workspaces, apps, subscriptions or scheduled refresh in the service sense.
+- **Not yet a verified `.pbix` writer.** Lumen writes `.pbix` and `.pbit` files, but the feature is experimental:
+  only a `.pbix` whose data model Lumen wrote itself has been opened in Power BI Desktop (version 2.159). PBIP and
+  `.wbi` remain the safe formats.
 - **Not a byte-for-byte clone of Power BI Desktop.** Lumen reimplements Power BI's behaviour from the published file
   formats and from observation. Some visuals and features are approximations, and some are missing. Each article
   says where; [Coming from Power BI Desktop](coming-from-power-bi-desktop.md) collects the differences.
-- **Not a cross-platform release.** Lumen is developed and run on Linux. It has no Windows or macOS build in this
-  repository.
+- **Not a published release yet.** Lumen is developed on Linux and also builds and runs on Windows. There is no
+  macOS build and no published package: you build it from source or package it yourself.
 
 ## How Lumen relates to Power BI Desktop
 

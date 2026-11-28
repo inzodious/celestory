@@ -3,7 +3,7 @@
  *
  *   GET  /auth/login?next=/…     to Google's sign-in page
  *   GET  /auth/callback          back from Google: approved accounts get a session cookie
- *   GET  /auth/logout            clears the session
+ *   GET  /auth/logout            clears the session (same-site navigation only)
  *   GET  /connect?callback=…     Lumen's "Sign in with Google": after sign-in and a confirmation, the browser goes back
  *   POST /connect                to Lumen on this computer (a loopback address) with a key for publishing
  *   GET  /account                the signed-in account and the computers connected with it (remove one to revoke it)
@@ -213,6 +213,12 @@ ${rows ? `<div class="panel">${rows}</div>` : `<div class="empty"><div class="il
       return true
     }
     if (path === '/auth/logout') {
+      // a link from another site can't sign anyone out (browsers send Sec-Fetch-Site; scripts and old browsers don't)
+      const site = String(req.headers['sec-fetch-site'] ?? 'none')
+      if (site !== 'same-origin' && site !== 'none') {
+        h.send(res, 303, '', { location: '/', 'cache-control': 'no-store' })
+        return true
+      }
       h.send(res, 303, '', { location: '/', 'set-cookie': `lumen_session=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax${secure(req)}` })
       return true
     }

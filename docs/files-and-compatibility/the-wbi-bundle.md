@@ -10,7 +10,7 @@ it. This article explains what it contains, when to use it and what it is not.
 | Use a `.wbi` bundle to | Because |
 |---|---|
 | Reopen a report with its data without a refresh | The data travels inside the file |
-| Keep a report that you opened from a `.pbix`, with its data | Lumen cannot write `.pbix`; PBIP would lose the data |
+| Keep a report that you opened from a `.pbix`, with its data | Writing `.pbix` is experimental; PBIP would lose the data |
 | Keep generated sample data | PBIP never stores data |
 | Hand a colleague one file that opens in Lumen | A single zip file instead of a folder tree |
 

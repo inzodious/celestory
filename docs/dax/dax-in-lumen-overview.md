@@ -17,7 +17,7 @@ What this means in practice:
 
 ## How accuracy is checked
 
-The engine is tested at several levels. None of them involves Power BI itself (the project has no Windows machine), so a result that matches these checks is still not a certified Power BI result.
+The engine is tested at several levels. None of the automated checks runs Power BI itself, so a result that matches these checks is still not a certified Power BI result.
 
 | Check | What is compared | Where |
 |---|---|---|

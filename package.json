@@ -2,7 +2,7 @@
   "name": "lumen-bi",
   "productName": "Lumen",
   "version": "0.1.0",
-  "description": "A Linux-native Power BI report & semantic model workbench: open PBIX / PBIP (PBIR + TMDL), DAX engine, Power Query engine, modeling, rich export.",
+  "description": "Lumen: a desktop workbench for reports and semantic models in the Power BI formats (PBIX, PBIT, PBIP with PBIR and TMDL), with its own DAX and Power Query engines, modeling, export and web dashboard publishing.",
   "main": "./out/main/index.js",
   "type": "module",
   "license": "MIT",
@@ -31,7 +31,6 @@
     "@codemirror/lint": "^6.9.8",
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.43.15",
-    "@duckdb/duckdb-wasm": "^1.32.0",
     "@fluentui/react-icons": "^2.0.346",
     "@fontsource/barlow": "^5.3.0",
     "@fontsource/open-sans": "^5.3.0",
@@ -80,6 +79,7 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1171.0",
     "@azure/identity": "^4.14.1",
+    "@duckdb/duckdb-wasm": "^1.32.0",
     "google-auth-library": "^11.3.4",
     "mysql2": "^3.24.6",
     "pg": "^8.23.1",
@@ -98,7 +98,20 @@
       "resources/**/*",
       "package.json"
     ],
-    "extraResources": [],
+    "extraResources": [
+      {
+        "from": "LICENSE",
+        "to": "LICENSE"
+      },
+      {
+        "from": "THIRD_PARTY_NOTICES.md",
+        "to": "THIRD_PARTY_NOTICES.md"
+      },
+      {
+        "from": "out/renderer/THIRD_PARTY_LICENSES.txt",
+        "to": "THIRD_PARTY_LICENSES.txt"
+      }
+    ],
     "fileAssociations": [
       {
         "ext": "pbix",
@@ -131,7 +144,7 @@
       "icon": "resources/icon.png",
       "category": "Office",
       "executableName": "lumen",
-      "synopsis": "Power BI reports and semantic models on Linux",
+      "synopsis": "Report and semantic model workbench, compatible with Power BI files",
       "desktop": {
         "entry": {
           "StartupWMClass": "Lumen"

@@ -3,6 +3,7 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { defineConfig, externalizeDepsPlugin } from 'electron-vite'
 import react from '@vitejs/plugin-react'
 import { build as viteBuild, type Plugin } from 'vite'
+import { thirdPartyLicenses } from './scripts/licenses'
 
 const alias = {
   '@core': resolve(import.meta.dirname, 'src/core'),
@@ -63,6 +64,8 @@ function codeFramePlugin(): Plugin {
   }
 }
 
+const rendererLicenses = thirdPartyLicenses({ title: 'Lumen desktop app: third-party licenses' })
+
 export default defineConfig({
   main: {
     plugins: [externalizeDepsPlugin()],
@@ -75,8 +78,8 @@ export default defineConfig({
   },
   renderer: {
     resolve: { alias },
-    plugins: [react(), codeFramePlugin()],
-    worker: { format: 'es' },
+    plugins: [react(), codeFramePlugin(), ...rendererLicenses.plugins()],
+    worker: { format: 'es', plugins: rendererLicenses.workerPlugins },
     optimizeDeps: { include: ['sql.js'] }
   }
 })
