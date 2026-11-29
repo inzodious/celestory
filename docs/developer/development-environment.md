@@ -24,8 +24,8 @@ Electron itself comes from `node_modules`; you do not install it separately.
 1. Clone the repository and enter it.
 
    ```bash
-   git clone https://github.com/inzodious/lumen-bi.git
-   cd lumen-bi
+   git clone https://github.com/inzodious/celestory.git
+   cd celestory
    ```
 
 2. Select a recent Node.js. With nvm:

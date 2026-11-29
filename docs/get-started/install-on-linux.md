@@ -28,8 +28,8 @@ separately. None of its npm dependencies needs a C/C++ compiler.
 1. Clone the repository and change into it:
 
    ```bash
-   git clone <repository-url> lumen-bi
-   cd lumen-bi
+   git clone https://github.com/inzodious/celestory.git
+   cd celestory
    ```
 
 2. Install the dependencies:
