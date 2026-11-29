@@ -196,7 +196,7 @@ export function evaluateDynamicValue(ctx: VisualHostContext, def: ValueDef | und
 // Smart narrative transforms
 // ------------------------------------------------------------------------------------------------
 
-/** Algorithms evaluated by Lumen (outputs + template choice in insights.ts). */
+/** Algorithms evaluated by Celestory (outputs + template choice in insights.ts). */
 export const NARRATIVE_ALGORITHMS = ['HighPointLowPointSummary', 'AggregateSummary', 'KPISummary'] as const
 
 export interface TransformEval {

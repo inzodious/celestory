@@ -183,7 +183,7 @@ describe('arrange', () => {
       expect(mine, `${a}: ${mine} vs naive ${base}`).toBeLessThan(Math.max(1, base))
       expect(totalLinkLength(rects, input.links)).toBeLessThan(totalLinkLength(naive, input.links))
     }
-    if (process.env['LUMEN_ARRANGE_REPORT'])
+    if (process.env['CELESTORY_ARRANGE_REPORT'])
       for (const [n, input] of [['star', starModel], ['multiFact', multiFact]] as const)
         process.stdout.write(`[arrange] ${n}: ${(['star', 'layered', 'grid'] as const).map((a) => `${a} ${countCrossings(resultRects(input, arrange(input, a)), input.links)}`).join(', ')}, naive ${countCrossings(naiveGrid(input), input.links)}\n`)
     // the plain star has no crossings at all
@@ -276,7 +276,7 @@ describe('arrange', () => {
       expect(ms).toBeLessThan(500)
       if (a !== 'grid') expect(countCrossings(rects, input.links)).toBeLessThan(countCrossings(naiveGrid(input), input.links))
       // reported in the arrangement summary of the work log
-      if (process.env['LUMEN_ARRANGE_REPORT']) process.stdout.write(`[arrange] 150 tables ${a}: ${ms.toFixed(1)} ms, crossings ${countCrossings(rects, input.links)} (naive grid ${countCrossings(naiveGrid(input), input.links)})\n`)
+      if (process.env['CELESTORY_ARRANGE_REPORT']) process.stdout.write(`[arrange] 150 tables ${a}: ${ms.toFixed(1)} ms, crossings ${countCrossings(rects, input.links)} (naive grid ${countCrossings(naiveGrid(input), input.links)})\n`)
     }
   })
 

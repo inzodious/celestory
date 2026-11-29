@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { colorAt, colorsIn, defaultGradient, findFill, gradientCss, gradientFallback, gradientId, gradientSupported, LUMEN_FILL_ANNOTATION, parseGradient, readFills, svgGradientGeometry, writeFill, type GradientFill } from '../gradientFill'
+import { colorAt, colorsIn, defaultGradient, findFill, gradientCss, gradientFallback, gradientId, gradientSupported, CELESTORY_FILL_ANNOTATION, parseGradient, readFills, svgGradientGeometry, writeFill, type GradientFill } from '../gradientFill'
 import { gradientForRaw, gradientOf, makePropContext } from '../props'
-import { lumenStyleCss } from '../lumenStyle'
+import { celestoryStyleCss } from '../celestoryStyle'
 import { resolveTheme } from '../theme'
 
 const G: GradientFill = { kind: 'linear', angle: 90, stops: [{ color: '#000000', offset: 0 }, { color: '#FFFFFF', offset: 1 }] }
 const solid = (hex: string) => ({ solid: { color: { expr: { Literal: { Value: `'${hex}'` } } } } })
 
-describe('gradient fills (Lumen_Fill)', () => {
+describe('gradient fills (Celestory_Fill)', () => {
   it('sanitises gradients', () => {
     expect(parseGradient({ stops: ['#fff'] })).toBeUndefined()
     expect(parseGradient({ stops: [{ color: 'red' }, { color: '#fff' }] })).toBeUndefined()
@@ -72,8 +72,8 @@ describe('gradient fills (Lumen_Fill)', () => {
   })
 
   it('ignores broken annotations', () => {
-    expect(readFills({ annotations: [{ name: LUMEN_FILL_ANNOTATION, value: '{nope' }] })).toEqual([])
-    expect(readFills({ annotations: [{ name: LUMEN_FILL_ANNOTATION, value: JSON.stringify([{ object: 'a', prop: 'b', fallback: 'red', gradient: G }]) }] })).toEqual([])
+    expect(readFills({ annotations: [{ name: CELESTORY_FILL_ANNOTATION, value: '{nope' }] })).toEqual([])
+    expect(readFills({ annotations: [{ name: CELESTORY_FILL_ANNOTATION, value: JSON.stringify([{ object: 'a', prop: 'b', fallback: 'red', gradient: G }]) }] })).toEqual([])
   })
 
   it('applies only while the property still holds the fallback', () => {
@@ -87,8 +87,8 @@ describe('gradient fills (Lumen_Fill)', () => {
     expect(gradientOf(makePropContext(json, theme), { object: 'fill', prop: 'fillColor' })).toBeUndefined()
   })
 
-  it('keeps container gradients under Lumen_Style layers', () => {
-    expect(lumenStyleCss({ radial: { at: '50% 50%', stops: ['#FFFFFF', '#000000'] } }, gradientCss(G)).background).toBe('radial-gradient(circle at 50% 50%, #FFFFFF, #000000), linear-gradient(90deg, #000000 0%, #FFFFFF 100%)')
+  it('keeps container gradients under Celestory_Style layers', () => {
+    expect(celestoryStyleCss({ radial: { at: '50% 50%', stops: ['#FFFFFF', '#000000'] } }, gradientCss(G)).background).toBe('radial-gradient(circle at 50% 50%, #FFFFFF, #000000), linear-gradient(90deg, #000000 0%, #FFFFFF 100%)')
   })
 
   it('offers gradients on every visual color and on the page canvas and wallpaper', () => {

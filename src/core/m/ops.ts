@@ -125,7 +125,7 @@ export function binaryOp(op: BinaryOp, a: MValue, b: MValue): MValue {
     case "&":
       return combine(a, b);
   }
-  throw new MError("Expression.Error", `Operator ${op} is not supported in Lumen yet.`);
+  throw new MError("Expression.Error", `Operator ${op} is not supported in Celestory yet.`);
 }
 
 export function unaryOp(op: "+" | "-" | "not", v: MValue): MValue {

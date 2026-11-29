@@ -68,7 +68,7 @@ useApp.subscribe((s) => {
 })
 
 /**
- * Before saving: make every baked icon match the current theme (a theme changed outside Lumen, or a set that
+ * Before saving: make every baked icon match the current theme (a theme changed outside Celestory, or a set that
  * was not loaded during a theme change). Patches the document only when something changed.
  */
 export async function rebakeIconsBeforeSave(): Promise<void> {

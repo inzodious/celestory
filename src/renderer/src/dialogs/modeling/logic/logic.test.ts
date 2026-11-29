@@ -370,7 +370,7 @@ describe('model operations', () => {
 
 // Corpus: every field-parameter partition in the real models parses back into NAMEOF items and
 // regenerating from those items yields the same tuples (generic assertions only).
-const CORPUS = process.env['LUMEN_CORPUS_DIR']
+const CORPUS = process.env['CELESTORY_CORPUS_DIR']
 describe.skipIf(!CORPUS || !existsSync(CORPUS))('corpus field parameters', () => {
   it('parses and regenerates field-parameter partitions', () => {
     const files: string[] = []

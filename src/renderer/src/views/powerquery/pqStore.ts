@@ -76,7 +76,7 @@ export interface PqState {
   reset(projectId: string | null, draft: Draft): void
 }
 
-const VIEW_KEY = 'lumen.pq.view'
+const VIEW_KEY = 'celestory.pq.view'
 
 const DEFAULT_VIEW: ViewOptions = {
   formulaBar: true,

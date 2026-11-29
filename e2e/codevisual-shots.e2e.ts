@@ -1,16 +1,16 @@
 /**
  * Screenshots of every starter template of the code visual at three sizes, on a light report and on a dark one, plus
- * the editor (only when LUMEN_E2E_SHOTS names a folder). Used to review the templates and for the documentation.
+ * the editor (only when CELESTORY_E2E_SHOTS names a folder). Used to review the templates and for the documentation.
  */
 import { describe, expect, it } from 'vitest'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Page } from 'playwright-core'
-import { useLumen, waitIdle, settle, lumenEval } from './harness'
+import { useCelestory, waitIdle, settle, celestoryEval } from './harness'
 import { STARTER_TEMPLATES } from '../src/core/codevisual/templates'
 import { DARK_THEME, col, mea, templateVisual } from './fixtures/codevisualTemplates'
 
-const SHOTS = process.env['LUMEN_E2E_SHOTS'] ?? ''
+const SHOTS = process.env['CELESTORY_E2E_SHOTS'] ?? ''
 
 const SIZES = [
   { key: 's', w: 220, h: 140 },
@@ -29,7 +29,7 @@ async function layoutTemplates(page: Page, dark: boolean): Promise<string[]> {
       return templateVisual(name, t.id, { x, y, w: s.w, h: s.h }, dark ? '#252423' : undefined)
     })
   )
-  await lumenEval(
+  await celestoryEval(
     page,
     (l, a) => {
       const s = l.useApp.getState()
@@ -59,11 +59,11 @@ async function allRendered(page: Page, names: string[]): Promise<void> {
 }
 
 describe.skipIf(!SHOTS)('code visual screenshots', () => {
-  const lumen = useLumen({ route: { sample: '1' }, size: '1900x1300' })
+  const celestory = useCelestory({ route: { sample: '1' }, size: '1900x1300' })
 
   for (const dark of [false, true]) {
     it(`every template at three sizes (${dark ? 'dark' : 'light'})`, async () => {
-      const { page } = lumen()
+      const { page } = celestory()
       const dir = join(SHOTS, 'templates')
       mkdirSync(dir, { recursive: true })
       await page.evaluate(() => (document.body.dataset.wbiReady = '0'))
@@ -85,7 +85,7 @@ describe.skipIf(!SHOTS)('code visual screenshots', () => {
   }
 
   it('a report page mixing code visuals with native visuals, under a cross-highlight; the editor', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     await page.evaluate(() => (document.body.dataset.wbiReady = '0'))
     await page.locator('.wbi-tab-add').click()
     await waitIdle(page)
@@ -95,7 +95,7 @@ describe.skipIf(!SHOTS)('code visual screenshots', () => {
       templateVisual('mixbarlist0000000000', 'barlist', { x: 16, y: 198, w: 420, h: 300 }),
       templateVisual('mixsteps000000000000', 'steps', { x: 640, y: 16, w: 624, h: 170 })
     ]
-    await lumenEval(
+    await celestoryEval(
       page,
       (l, a) => {
         const s = l.useApp.getState()

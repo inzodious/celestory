@@ -316,11 +316,11 @@
   },
   "annotations": [
     {
-      "name": "Lumen_Style",
+      "name": "Celestory_Style",
       "value": "{\"gradient\":{\"angle\":160,\"stops\":[\"#1A1F27F2\",\"#10141AF2\"]},\"glow\":{\"color\":\"#7FB8FF\",\"size\":18,\"opacity\":0.16}}"
     },
     {
-      "name": "Lumen_SampleData",
+      "name": "Celestory_SampleData",
       "value": "{\"query\":{\"queryState\":{\"Data\":{\"projections\":[{\"field\":{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Entity\":\"_Ops\"}},\"Property\":\"Active Sites\"}},\"queryRef\":\"_Ops.Active Sites\",\"nativeQueryRef\":\"Active Sites\"}]}}}}"
     }
   ],

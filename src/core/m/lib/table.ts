@@ -457,7 +457,7 @@ export function installTable(lib: Library): void {
     const idx = keyNames.map((n) => tt.columnIndex(n));
     const ignoreCase = comparer instanceof MFunction && comparer.name === "Comparer.OrdinalIgnoreCase";
     if (comparer !== null && !(comparer instanceof MFunction && (ignoreCase || comparer.name === "Comparer.Ordinal"))) {
-      throw new MError("Expression.Error", "Table.Group: only Comparer.Ordinal and Comparer.OrdinalIgnoreCase are supported in Lumen yet.");
+      throw new MError("Expression.Error", "Table.Group: only Comparer.Ordinal and Comparer.OrdinalIgnoreCase are supported in Celestory yet.");
     }
     const specs = specList(aggs!).map((s) => ({ name: text(s[0]!), f: fn(s[1]!), type: s[2] === undefined || s[2] === null ? T.any : type(s[2]) }));
     assertUnique([...keyNames, ...specs.map((s) => s.name)]);

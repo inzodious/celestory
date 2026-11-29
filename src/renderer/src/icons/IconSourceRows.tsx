@@ -1,5 +1,5 @@
 /**
- * Format pane rows for image slots that can show a Lumen icon (FormatPropDef type 'iconSource').
+ * Format pane rows for image slots that can show a Celestory icon (FormatPropDef type 'iconSource').
  *
  *   image visual  "Source: Image file | Icon" (+ Browse… for a file, or the icon rows)
  *   card images   the slot's own "Image source" dropdown gains "Icon"; while an icon is shown the URL row is hidden
@@ -25,7 +25,7 @@ import { openIconPicker, StyleControls } from './IconPicker'
 import { IconGlyph } from './IconGlyph'
 import { clearVisualIcon, setVisualIcon } from './actions'
 
-export const ICON_OPTION = '__lumenIcon'
+export const ICON_OPTION = '__celestoryIcon'
 
 export function slotOf(def: FormatPropDef, selector?: Selector): IconSlot | undefined {
   if (!def.icon) return undefined
@@ -73,7 +73,7 @@ function IconRows({ binding, slot, visual, theme }: { binding: IconBinding; slot
   const update = (patch: Partial<IconRef>, continuous = false) => void setVisualIcon(visual.pageName, visual.visualName, slot, { ...icon, ...patch }, { label: 'Format icon', coalesce: continuous ? key : undefined })
   return (
     <div className="wbi-iconsrc" data-icon={`${icon.set}:${icon.name}`}>
-      <Row label="Icon" prop="lumenIcon">
+      <Row label="Icon" prop="celestoryIcon">
         <button type="button" className="wbi-iconsrc__pick" onClick={() => void chooseIcon(visual, slot, icon)} aria-label={`Icon: ${iconTitle(icon.name)}. Change icon`}>
           <span className="wbi-iconsrc__thumb">
             <IconGlyph icon={icon} theme={theme} />
@@ -85,11 +85,11 @@ function IconRows({ binding, slot, visual, theme }: { binding: IconBinding; slot
         </button>
       </Row>
       <StyleControls compact style={icon} theme={theme} onChange={(p) => update(p, 'strokeWidth' in p)} />
-      <Row label="Padding (%)" prop="lumenIconPadding">
+      <Row label="Padding (%)" prop="celestoryIconPadding">
         <SpinField label="Padding (%)" value={icon.padding ?? 0} min={0} max={40} integer onChange={(n, stepping) => update({ padding: n ?? 0 }, stepping)} />
       </Row>
       <div className="wbi-iconsrc__note">
-        Saved with a picture of the icon that Power BI shows as an image; Lumen keeps the icon editable.{' '}
+        Saved with a picture of the icon that Power BI shows as an image; Celestory keeps the icon editable.{' '}
         <button type="button" className="wbi-link" onClick={() => clearVisualIcon(visual.pageName, visual.visualName, slot)}>
           <DismissRegular fontSize={11} /> Remove icon
         </button>
@@ -139,7 +139,7 @@ export function IconSourceRows({ def, target, selector, pickImage }: { def: Form
       {binding ? (
         <IconRows binding={binding} slot={slot} visual={visual} theme={theme} />
       ) : (
-        <Row label="Image" prop="lumenImageFile">
+        <Row label="Image" prop="celestoryImageFile">
           <button type="button" className={cx('wbi-btn wbi-btn--small wbi-fmt__browse')} title={fileName} onClick={() => void browse()}>
             <ImageAddRegular fontSize={14} /> <span>{fileName ?? 'Browse…'}</span>
           </button>

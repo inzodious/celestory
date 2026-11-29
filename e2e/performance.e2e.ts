@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { Page } from 'playwright-core'
-import { useLumen, visualByTitle, visualStatuses, goToPage, lumenEval, stubSaveDialog, untilNode } from './harness'
+import { useCelestory, visualByTitle, visualStatuses, goToPage, celestoryEval, stubSaveDialog, untilNode } from './harness'
 
 const PANE = 'section.wbi-pane[data-pane="performance"]'
 
@@ -37,14 +37,14 @@ async function toolbarProblems(page: Page): Promise<string[]> {
   }, PANE)
 }
 
-const logLength = (page: Page) => lumenEval(page, (l) => l.useShell.getState().perfLog.length)
-const titlesOf = (page: Page, action: string) => lumenEval(page, (l, a) => l.useShell.getState().perfLog.filter((e) => !e.marker && e.action === a).map((e) => e.title), action)
+const logLength = (page: Page) => celestoryEval(page, (l) => l.useShell.getState().perfLog.length)
+const titlesOf = (page: Page, action: string) => celestoryEval(page, (l, a) => l.useShell.getState().perfLog.filter((e) => !e.marker && e.action === a).map((e) => e.title), action)
 
 describe('performance analyzer', () => {
-  const lumen = useLumen({ route: { sample: '1' } })
+  const celestory = useCelestory({ route: { sample: '1' } })
 
   it('lays out the toolbar without clipping or overlap at any pane width', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     await page.getByRole('toolbar', { name: 'Panes' }).getByRole('button', { name: 'Performance analyzer' }).click()
     const pane = page.locator(PANE)
     await pane.waitFor()
@@ -58,18 +58,18 @@ describe('performance analyzer', () => {
     expect(await top('Export')).toBe(await top('Clear'))
     // the previous default width (saved in existing profiles) and the narrowest the pane allows: buttons wrap, never clip
     for (const width of [300, 200]) {
-      await lumenEval(page, (l, w) => l.useShell.getState().setPane('performance', { width: w }), width)
+      await celestoryEval(page, (l, w) => l.useShell.getState().setPane('performance', { width: w }), width)
       await expect.poll(() => pane.evaluate((p) => Math.round(p.getBoundingClientRect().width))).toBe(width)
       expect(await toolbarProblems(page)).toEqual([])
     }
     // a saved width below the pane's minimum is clamped when rendering
-    await lumenEval(page, (l) => l.useShell.getState().setPane('performance', { width: 60 }))
+    await celestoryEval(page, (l) => l.useShell.getState().setPane('performance', { width: 60 }))
     await expect.poll(() => pane.evaluate((p) => Math.round(p.getBoundingClientRect().width))).toBe(200)
-    await lumenEval(page, (l) => l.useShell.getState().setPane('performance', { width: 320 }))
+    await celestoryEval(page, (l) => l.useShell.getState().setPane('performance', { width: 320 }))
   })
 
   it('records refresh, slicer and page actions; rows expand into query / display / other; sorts; copies; exports; stops; clears', async () => {
-    const { page, app, tmp } = lumen()
+    const { page, app, tmp } = celestory()
     const pane = page.locator(PANE)
     const start = pane.getByRole('button', { name: 'Start recording', exact: true })
     const stop = pane.getByRole('button', { name: 'Stop', exact: true })

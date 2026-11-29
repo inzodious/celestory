@@ -9,7 +9,7 @@ export type CellType = 'number' | 'text' | 'date' | 'boolean' | 'blank'
 export interface CodeCell {
   /** raw value: numbers as numbers, dates as ISO strings (`2024-01-31` or `2024-01-31T08:00:00`), blank = null */
   value: number | string | boolean | null
-  /** text formatted with the field's format string (Lumen's formatter, as native visuals) */
+  /** text formatted with the field's format string (Celestory's formatter, as native visuals) */
   formatted: string
   type: CellType
   /** cross-highlight: the value under the other visual's highlight (null = not highlighted); absent when none active */

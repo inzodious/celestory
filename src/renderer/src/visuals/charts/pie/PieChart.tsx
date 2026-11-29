@@ -45,7 +45,7 @@ export interface Slice {
   detail?: string
   value: number
   color: string
-  /** Lumen gradient fill drawn instead of `color` (the solid fallback) */
+  /** Celestory gradient fill drawn instead of `color` (the solid fallback) */
   gradient?: GradientFill
   labelColor?: string
   highlight?: number | null

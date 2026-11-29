@@ -3,13 +3,13 @@ import { mkdtempSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { zipSync, strToU8 } from 'fflate'
-import { clientAddress, createLumenServer, isPrivateAddress } from './server.mjs'
+import { clientAddress, createCelestoryServer, isPrivateAddress } from './server.mjs'
 import { isSafePath, readZip } from './zip.mjs'
 
 const TOKEN = 'test-token-0123456789'
 
 function site(title, extra = {}) {
-  return zipSync({ 'index.html': strToU8('<!doctype html><title>viewer</title>'), 'assets/app.js': strToU8('console.log(1)'), 'report.wbi': new Uint8Array([1, 2, 3]), 'lumen-publish.json': strToU8(JSON.stringify({ format: 'lumen-publish', title, pages: [{ name: 'p', displayName: 'Overview' }] })), ...extra })
+  return zipSync({ 'index.html': strToU8('<!doctype html><title>viewer</title>'), 'assets/app.js': strToU8('console.log(1)'), 'report.wbi': new Uint8Array([1, 2, 3]), 'celestory-publish.json': strToU8(JSON.stringify({ format: 'celestory-publish', title, pages: [{ name: 'p', displayName: 'Overview' }] })), ...extra })
 }
 
 describe('zip reader', () => {
@@ -28,13 +28,13 @@ describe('zip reader', () => {
   })
 })
 
-describe('Lumen Server', () => {
+describe('Celestory Server', () => {
   let server
   let base
   let dataDir
   beforeAll(async () => {
-    dataDir = mkdtempSync(join(tmpdir(), 'lumen-server-'))
-    server = createLumenServer({ dataDir, token: TOKEN, title: 'Team dashboards' })
+    dataDir = mkdtempSync(join(tmpdir(), 'celestory-server-'))
+    server = createCelestoryServer({ dataDir, token: TOKEN, title: 'Team dashboards' })
     await new Promise((r) => server.listen(0, '127.0.0.1', r))
     base = `http://127.0.0.1:${server.address().port}`
   })
@@ -43,11 +43,11 @@ describe('Lumen Server', () => {
   const put = (slug, body, headers = {}) => fetch(`${base}/api/dashboards/${slug}`, { method: 'PUT', body, headers: { authorization: `Bearer ${TOKEN}`, 'content-type': 'application/zip', ...headers } })
 
   it('refuses to start without a real token', () => {
-    expect(() => createLumenServer({ dataDir, token: 'short' })).toThrow(/LUMEN_SERVER_TOKEN/)
+    expect(() => createCelestoryServer({ dataDir, token: 'short' })).toThrow(/CELESTORY_SERVER_TOKEN/)
   })
 
   it('reports health without sign-in and refuses the API without the token', async () => {
-    expect(await (await fetch(`${base}/api/health`)).json()).toMatchObject({ ok: true, name: 'lumen-server' })
+    expect(await (await fetch(`${base}/api/health`)).json()).toMatchObject({ ok: true, name: 'celestory-server' })
     expect((await fetch(`${base}/api/dashboards`)).status).toBe(401)
     expect((await fetch(`${base}/api/dashboards`, { headers: { authorization: 'Bearer wrong-token-0123456789' } })).status).toBe(401)
   })
@@ -62,13 +62,13 @@ describe('Lumen Server', () => {
     expect(await r.text()).toContain('viewer')
     r = await fetch(`${base}/d/sales/assets/app.js`)
     expect(r.headers.get('cache-control')).toMatch(/immutable/)
-    expect((await fetch(`${base}/d/sales/lumen-publish.json`)).headers.get('cache-control')).toBe('no-cache')
+    expect((await fetch(`${base}/d/sales/celestory-publish.json`)).headers.get('cache-control')).toBe('no-cache')
     expect((await fetch(`${base}/d/sales`, { redirect: 'manual' })).headers.get('location')).toBe('/d/sales/')
     const home = await (await fetch(`${base}/`)).text()
     expect(home).toContain('Team dashboards')
     expect(home).toContain('href="/d/sales/"')
     // replace: old files go away, status 200
-    r = await put('sales', zipSync({ 'index.html': strToU8('v2'), 'lumen-publish.json': strToU8('{"title":"Sales v2"}') }))
+    r = await put('sales', zipSync({ 'index.html': strToU8('v2'), 'celestory-publish.json': strToU8('{"title":"Sales v2"}') }))
     expect(r.status).toBe(200)
     expect((await fetch(`${base}/d/sales/assets/app.js`)).status).toBe(404)
     const list = await (await fetch(`${base}/api/dashboards`, { headers: { authorization: `Bearer ${TOKEN}` } })).json()
@@ -84,10 +84,21 @@ describe('Lumen Server', () => {
     expect((await put('x', Buffer.from('nope'))).status).toBe(400)
   })
 
+  it('accepts dashboards, headers and password cookies from Lumen, its former name', async () => {
+    const pw = Buffer.from('old').toString('base64')
+    const lumenSite = zipSync({ 'index.html': strToU8('<!doctype html>'), 'report.wbi': new Uint8Array([1]), 'lumen-publish.json': strToU8(JSON.stringify({ format: 'lumen-publish', title: 'Legacy' })) })
+    const r = await put('legacy', lumenSite, { 'x-lumen-access': 'password', 'x-lumen-password': pw })
+    expect(r.status).toBe(201)
+    expect(await r.json()).toMatchObject({ title: 'Legacy', access: 'password' })
+    const login = await fetch(`${base}/d/legacy/login`, { method: 'POST', body: 'password=old', headers: { 'content-type': 'application/x-www-form-urlencoded' }, redirect: 'manual' })
+    const cookie = login.headers.get('set-cookie').split(';')[0].replace(/^celestory_/, 'lumen_')
+    expect((await fetch(`${base}/d/legacy/report.wbi`, { headers: { cookie } })).status).toBe(200)
+  })
+
   it('protects a dashboard with a password and keeps the browser signed in', async () => {
-    expect((await put('finance', site('Finance'), { 'x-lumen-access': 'password' })).status).toBe(400)
+    expect((await put('finance', site('Finance'), { 'x-celestory-access': 'password' })).status).toBe(400)
     const pw = Buffer.from('s3cret ünïcode').toString('base64')
-    expect((await put('finance', site('Finance'), { 'x-lumen-access': 'password', 'x-lumen-password': pw })).status).toBe(201)
+    expect((await put('finance', site('Finance'), { 'x-celestory-access': 'password', 'x-celestory-password': pw })).status).toBe(201)
     let r = await fetch(`${base}/d/finance/`)
     expect(await r.text()).toContain('type="password"')
     expect((await fetch(`${base}/d/finance/report.wbi`)).status).toBe(401)
@@ -103,22 +114,22 @@ describe('Lumen Server', () => {
     // republishing without a password keeps it; a new password signs everyone out
     expect((await put('finance', site('Finance'))).status).toBe(200)
     expect((await fetch(`${base}/d/finance/report.wbi`, { headers: { cookie } })).status).toBe(200)
-    await put('finance', site('Finance'), { 'x-lumen-access': 'password', 'x-lumen-password': Buffer.from('other').toString('base64') })
+    await put('finance', site('Finance'), { 'x-celestory-access': 'password', 'x-celestory-password': Buffer.from('other').toString('base64') })
     expect((await fetch(`${base}/d/finance/report.wbi`, { headers: { cookie } })).status).toBe(401)
     expect(await (await fetch(`${base}/`)).text()).toContain('Password protected')
     // a forged cookie is refused
-    expect((await fetch(`${base}/d/finance/report.wbi`, { headers: { cookie: `lumen_finance=${Date.now() + 1e9}.forged` } })).status).toBe(401)
+    expect((await fetch(`${base}/d/finance/report.wbi`, { headers: { cookie: `celestory_finance=${Date.now() + 1e9}.forged` } })).status).toBe(401)
   })
 
   it('slows down password guessing', async () => {
-    await put('guess', site('Guess'), { 'x-lumen-access': 'password', 'x-lumen-password': Buffer.from('right').toString('base64') })
+    await put('guess', site('Guess'), { 'x-celestory-access': 'password', 'x-celestory-password': Buffer.from('right').toString('base64') })
     let last
     for (let i = 0; i < 11; i++) last = await fetch(`${base}/d/guess/login`, { method: 'POST', body: 'password=wrong', headers: { 'content-type': 'application/x-www-form-urlencoded' } })
     expect(last.status).toBe(429)
   })
 
   it('counts wrong passwords per visitor behind a proxy', async () => {
-    await put('proxied', site('Proxied'), { 'x-lumen-access': 'password', 'x-lumen-password': Buffer.from('right').toString('base64') })
+    await put('proxied', site('Proxied'), { 'x-celestory-access': 'password', 'x-celestory-password': Buffer.from('right').toString('base64') })
     const attempt = (ip) => fetch(`${base}/d/proxied/login`, { method: 'POST', body: 'password=wrong', headers: { 'content-type': 'application/x-www-form-urlencoded', 'cf-connecting-ip': ip } })
     let last
     for (let i = 0; i < 11; i++) last = await attempt('203.0.113.5')
@@ -146,11 +157,11 @@ describe('Lumen Server', () => {
   it('keeps page previews and shows them on the home page, but never a locked dashboard\'s to strangers', async () => {
     const jpg = new Uint8Array([0xff, 0xd8, 0xff, 0xd9])
     const manifest = (title) => strToU8(JSON.stringify({ title, pages: [{ name: 'a', displayName: 'Overview' }, { name: 'b', displayName: 'Detail' }], previews: [{ page: 'a', displayName: 'Overview', src: 'previews/0.jpg', width: 960, height: 540 }, { page: 'b', displayName: 'Detail', src: 'previews/1.jpg' }, { src: '../evil.jpg' }, { src: 'previews/9.jpg' }] }))
-    let r = await put('pics', site('Pics', { 'lumen-publish.json': manifest('Pics <b>'), 'previews/0.jpg': jpg, 'previews/1.jpg': jpg }))
+    let r = await put('pics', site('Pics', { 'celestory-publish.json': manifest('Pics <b>'), 'previews/0.jpg': jpg, 'previews/1.jpg': jpg }))
     const meta = await r.json()
     expect(meta.previews.map((p) => p.src)).toEqual(['/d/pics/previews/0.jpg', '/d/pics/previews/1.jpg'])
     expect((await fetch(`${base}/d/pics/previews/0.jpg`)).headers.get('content-type')).toBe('image/jpeg')
-    r = await put('pics-locked', site('Locked pics', { 'lumen-publish.json': manifest('Locked pics'), 'previews/0.jpg': jpg, 'previews/1.jpg': jpg }), { 'x-lumen-access': 'password', 'x-lumen-password': Buffer.from('pw').toString('base64') })
+    r = await put('pics-locked', site('Locked pics', { 'celestory-publish.json': manifest('Locked pics'), 'previews/0.jpg': jpg, 'previews/1.jpg': jpg }), { 'x-celestory-access': 'password', 'x-celestory-password': Buffer.from('pw').toString('base64') })
     expect(r.status).toBe(201)
     expect((await fetch(`${base}/d/pics-locked/previews/0.jpg`)).status).toBe(401)
     const html = await (await fetch(`${base}/`)).text()
@@ -163,7 +174,7 @@ describe('Lumen Server', () => {
   })
 
   it('hides the listing when asked', async () => {
-    const s = createLumenServer({ dataDir: mkdtempSync(join(tmpdir(), 'lumen-server-')), token: TOKEN, listing: false })
+    const s = createCelestoryServer({ dataDir: mkdtempSync(join(tmpdir(), 'celestory-server-')), token: TOKEN, listing: false })
     await new Promise((r) => s.listen(0, '127.0.0.1', r))
     expect((await fetch(`http://127.0.0.1:${s.address().port}/`)).status).toBe(404)
     s.close()

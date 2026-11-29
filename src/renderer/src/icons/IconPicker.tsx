@@ -65,7 +65,7 @@ export function IconPickerHost() {
 // ---------------------------------------------------------------------------------------------
 
 const CELL = 48
-const LAST_SET_KEY = 'lumen.iconPicker.set'
+const LAST_SET_KEY = 'celestory.iconPicker.set'
 
 type Category = 'recent' | 'curated' | `curated:${string}` | 'all'
 /** The style part of a reference (what the controls edit), per set. */

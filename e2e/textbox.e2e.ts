@@ -3,7 +3,7 @@
  * other paragraphs' run styles, the way Power BI Desktop's text box editor does.
  */
 import { describe, expect, it } from 'vitest'
-import { useLumen, visualStatuses, lumenEval, deselectAll, rendererErrors } from './harness'
+import { useCelestory, visualStatuses, celestoryEval, deselectAll, rendererErrors } from './harness'
 
 const H = { fontFamily: 'Segoe UI Semibold', fontSize: '13pt', color: '#1F3A5F' }
 const B = { fontFamily: 'Segoe UI Semibold', fontSize: '10pt', color: '#1F3A5F' }
@@ -17,14 +17,14 @@ const PARAGRAPHS = [
 ]
 
 describe('text box editing', () => {
-  const lumen = useLumen({ route: { sample: '1' } })
+  const celestory = useCelestory({ route: { sample: '1' } })
 
   it('deleting the heading paragraph keeps the text box editable and the other runs styled', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     const name = (await visualStatuses(page)).find((v) => v.type === 'textbox')!.name
     expect(name).toBeTruthy()
     // setup (not under test): give the demo text box a heading, a spacer and label + definition lines
-    await lumenEval(
+    await celestoryEval(
       page,
       (l, a) =>
         l.useApp.getState().mutateReport('Set text', (r) => {
@@ -33,7 +33,7 @@ describe('text box editing', () => {
       { name, paragraphs: PARAGRAPHS }
     )
     const paragraphs = () =>
-      lumenEval(page, (l, n) => l.useApp.getState().project!.report!.pages.flatMap((p) => p.visuals).find((v) => v.name === n)!.json.visual.objects.general[0].properties.paragraphs, name)
+      celestoryEval(page, (l, n) => l.useApp.getState().project!.report!.pages.flatMap((p) => p.visuals).find((v) => v.name === n)!.json.visual.objects.general[0].properties.paragraphs, name)
     const content = page.locator(`.wbi-page [data-visual="${name}"] .wbi-vc-content`)
     await expect.poll(() => content.innerText()).toContain('How to read the table')
     const errorsBefore = (await rendererErrors(page)).length

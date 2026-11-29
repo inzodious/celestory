@@ -1,17 +1,17 @@
 /**
- * Icons in reports: storing an icon's picture in a visual the way Power BI stores images, plus the editable Lumen
+ * Icons in reports: storing an icon's picture in a visual the way Power BI stores images, plus the editable Celestory
  * reference kept beside it. Pure: the picture itself (an SVG document) is produced by the renderer from the icon
  * library's React component (renderer/src/icons/picture.ts) and handed in here as a string.
  *
- * Power BI knows nothing about Lumen's icons, so every icon is **baked**: its picture is stored in the form Power BI
- * itself uses for that visual's image (a report saved by Lumen opens in Power BI Desktop and shows the same picture):
+ * Power BI knows nothing about Celestory's icons, so every icon is **baked**: its picture is stored in the form Power BI
+ * itself uses for that visual's image (a report saved by Celestory opens in Power BI Desktop and shows the same picture):
  *
  *   image visual         form 'resource': the SVG becomes a registered resource
  *                        (StaticResources/RegisteredResources/<item>.svg, listed in report.json
  *                        resourcePackages[RegisteredResources] as type Image) referenced by
  *                        `objects.general[0].properties.imageUrl = { expr: { ResourcePackageItem } }` — the form
  *                        Power BI writes for an uploaded image (every image visual in Microsoft's sample
- *                        reports, and Lumen's Insert ▸ Image) and the only image source this visual has. A visual
+ *                        reports, and Celestory's Insert ▸ Image) and the only image source this visual has. A visual
  *                        that already uses the newer `objects.image[0].properties.sourceFile` shape keeps it.
  *   new card (image /    form 'dataUri': the visual's "Image URL" literal (`imageType: 'imageUrl'`,
  *   cardImage objects)   `imageUrl: 'data:image/svg+xml;base64,…'`). The card's image slots take a URL or a
@@ -20,15 +20,15 @@
  *                        as they do when the URL comes from a measure ("Select from data" + Image URL category).
  *
  * The editable reference lives in the visual's `annotations` (visualContainer schema: an array of
- * `{ name, value }` strings that Power BI preserves and ignores), name `Lumen_Icon`, value a JSON string:
+ * `{ name, value }` strings that Power BI preserves and ignores), name `Celestory_Icon`, value a JSON string:
  *
  *   { "version": 2, "icons": [ { "slot": { "object": "general", "property": "imageUrl", "form": "resource" },
  *       "icon": { "set": "lucide", "name": "chart-column", "color": "theme:1" },
  *       "bake": "<fingerprint of the baked bytes / data URI>", "resource": "<item name>" } ] }
  *
  * On open (and before every save) a binding whose image no longer matches its fingerprint — the image was
- * changed in Power BI, or by an image edit in Lumen — is stale: the image wins and the binding is dropped
- * (pruneStaleIcons). So is a binding to a set Lumen no longer offers (REMOVED_ICON_SET_IDS): its picture stays as
+ * changed in Power BI, or by an image edit in Celestory — is stale: the image wins and the binding is dropped
+ * (pruneStaleIcons). So is a binding to a set Celestory no longer offers (REMOVED_ICON_SET_IDS): its picture stays as
  * a plain image. Bindings that use theme colours are re-baked when the theme changes (rebakeIcons).
  */
 import type { ReportDocument } from '../report/types'
@@ -41,9 +41,11 @@ import { parseIconRef, serializeIconRef, usesThemeColors } from './ref'
 import { REMOVED_ICON_SET_IDS, type IconRef, type IconSetId } from './types'
 import { cloneDeep } from '../clone'
 
-export const ICON_ANNOTATION = 'Lumen_Icon'
-/** Item names of baked icon resources start with this (only those are ever deleted by Lumen). */
-export const ICON_RESOURCE_PREFIX = 'LumenIcon_'
+export const ICON_ANNOTATION = 'Celestory_Icon'
+/** Item names of baked icon resources start with this (only those are ever deleted by Celestory). */
+export const ICON_RESOURCE_PREFIX = 'CelestoryIcon_'
+/** Baked icons in reports saved by Lumen, Celestory's former name. */
+const LEGACY_ICON_RESOURCE_PREFIX = 'LumenIcon_'
 const RESOURCE_DIR = 'StaticResources/RegisteredResources/'
 /** Intrinsic size of baked pictures (they scale: every slot fits the image into its box). */
 export const BAKE_SIZE = 256
@@ -118,7 +120,7 @@ function literalString(raw: any): string | undefined {
 /** An annotation entry: a usable binding, a binding to a removed set, or something unreadable. */
 interface RawBinding {
   binding?: IconBinding
-  /** the entry references a set Lumen no longer offers */
+  /** the entry references a set Celestory no longer offers */
   removedSet?: string
 }
 
@@ -156,7 +158,7 @@ export function readIconBindings(visualJson: any): IconBinding[] {
   return readRawBindings(visualJson).flatMap((r) => (r.binding ? [r.binding] : []))
 }
 
-/** Write (or remove, when empty) the visual's `Lumen_Icon` annotation; other annotations are kept in place. Mutates. */
+/** Write (or remove, when empty) the visual's `Celestory_Icon` annotation; other annotations are kept in place. Mutates. */
 export function writeIconBindings(visualJson: any, bindings: IconBinding[]): void {
   const list: any[] = Array.isArray(visualJson.annotations) ? visualJson.annotations : []
   const i = list.findIndex((a) => a?.name === ICON_ANNOTATION)
@@ -255,9 +257,9 @@ function itemReferenced(report: ReportDocument, itemName: string): boolean {
   return has(rest)
 }
 
-/** Remove a baked icon resource (only Lumen's own, and only when nothing references it any more). */
+/** Remove a baked icon resource (only Celestory's own, and only when nothing references it any more). */
 export function releaseIconResource(report: ReportDocument, itemName: string | undefined): void {
-  if (!itemName || !itemName.startsWith(ICON_RESOURCE_PREFIX) || itemReferenced(report, itemName)) return
+  if (!itemName || !(itemName.startsWith(ICON_RESOURCE_PREFIX) || itemName.startsWith(LEGACY_ICON_RESOURCE_PREFIX)) || itemReferenced(report, itemName)) return
   delete report.resources[RESOURCE_DIR + itemName]
   const pkgs: any[] = report.report?.resourcePackages ?? []
   const pkg = pkgs.find((p) => p.name === 'RegisteredResources')
@@ -307,10 +309,10 @@ const isTrue = (raw: any) => raw?.expr?.Literal?.Value === 'true'
  * image shown: `imageType` 'imageUrl', `show` on.
  *
  * A data-bound source in that entry (`imageData` = "Select from data", or a measure-bound `imageUrl`) is REMOVED, not
- * left beside the literal: Lumen's card reader goes by `imageType`, but whether Power BI ever prefers a binding that
+ * left beside the literal: Celestory's card reader goes by `imageType`, but whether Power BI ever prefers a binding that
  * is still present cannot be checked here, and a stale binding would also keep its query running. What the slot held
  * before the first icon (`imageType`, `imageUrl`, `imageData`, absent = null) is kept in the binding (`restore`, saved
- * in the Lumen_Icon annotation) and written back when the icon is removed or the source is switched back to "Select
+ * in the Celestory_Icon annotation) and written back when the icon is removed or the source is switched back to "Select
  * from data" / "Image URL" — so the user's binding comes back, also after save and reopen. Undo restores the entry
  * exactly (the edit is one immer step). Re-bakes keep the first `restore`. Returns it.
  */
@@ -335,7 +337,7 @@ function writeDataUri(visualJson: any, slot: IconSlot, uri: string, restore?: Re
 
 /**
  * Bake `ref` into `slot` of a visual (mutates the report draft): stores `svg` (the icon's picture, a standalone SVG
- * document rendered from the icon component) where Power BI reads the image, and the Lumen binding next to it.
+ * document rendered from the icon component) where Power BI reads the image, and the Celestory binding next to it.
  */
 export function bakeIcon(report: ReportDocument, visualJson: any, slot: IconSlot, ref: IconRef, svg: string): void {
   const bindings = readIconBindings(visualJson)
@@ -405,16 +407,16 @@ export function iconSetsInReport(report: ReportDocument): Set<IconSetId> {
   return out
 }
 
-/** True when any visual carries a Lumen icon annotation (cheap pre-check). */
+/** True when any visual carries a Celestory icon annotation (cheap pre-check). */
 export function hasIconBindings(report: ReportDocument): boolean {
   for (const v of visualsOf(report)) if (Array.isArray(v.json?.annotations) && v.json.annotations.some((a: any) => a?.name === ICON_ANNOTATION)) return true
   return false
 }
 
 export interface IconPruneResult {
-  /** bindings whose picture was replaced outside Lumen */
+  /** bindings whose picture was replaced outside Celestory */
   stale: number
-  /** bindings to sets Lumen no longer offers (their pictures stay, as plain images) */
+  /** bindings to sets Celestory no longer offers (their pictures stay, as plain images) */
   removed: number
   /** those sets' ids (sorted) */
   removedSets: string[]
@@ -457,7 +459,7 @@ function migrateMisplacedIcons(visualJson: any): number {
 
 /**
  * Drop bindings whose image no longer matches (changed in Power BI, or replaced by an image edit): the image wins.
- * Also drops bindings to sets Lumen no longer offers, keeping their pictures as plain images, and first moves card
+ * Also drops bindings to sets Celestory no longer offers, keeping their pictures as plain images, and first moves card
  * icons stored in the wrong entry by an earlier build (migrateMisplacedIcons). Mutates.
  */
 export function pruneStaleIcons(report: ReportDocument): IconPruneResult {

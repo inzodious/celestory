@@ -2,21 +2,21 @@
 
 > **Applies to:** Developers
 
-This article collects what Lumen does not do, what it approximates, and the open ideas recorded in
+This article collects what Celestory does not do, what it approximates, and the open ideas recorded in
 [BACKLOG.md](../BACKLOG.md). It is a map for contributors looking for work and a caution list for anyone relying on
-Lumen's output. It makes no promises and gives no dates: an item here may never be built.
+Celestory's output. It makes no promises and gives no dates: an item here may never be built.
 
 ## Out of scope today
 
 | Area | State |
 |---|---|
-| Writing `.pbix` and `.pbit` | Experimental. A `.pbix` with a data model written by Lumen opened in Power BI Desktop 2.159; the other variants are not yet verified there. The default report layout in a `.pbix` is still the legacy `Report/Layout` form. See [Round-trip with Power BI Desktop](../files-and-compatibility/round-trip-with-power-bi-desktop.md). |
-| Power BI service | No publishing to the service, no workspaces, no scheduled refresh. **Publish** makes web dashboards (folder, zip, static hosts, Lumen Server). |
+| Writing `.pbix` and `.pbit` | Experimental. A `.pbix` with a data model written by Celestory opened in Power BI Desktop 2.159; the other variants are not yet verified there. The default report layout in a `.pbix` is still the legacy `Report/Layout` form. See [Round-trip with Power BI Desktop](../files-and-compatibility/round-trip-with-power-bi-desktop.md). |
+| Power BI service | No publishing to the service, no workspaces, no scheduled refresh. **Publish** makes web dashboards (folder, zip, static hosts, Celestory Server). |
 | DirectQuery and live connections | Not implemented. The model keeps a partition's `directQuery` mode and **Get data** offers a DirectQuery option, but such tables import no rows: visuals over them show no data until the table is switched to Import and refreshed. |
 | Platforms | Linux and Windows. No macOS build. |
 | Distributable packages | `npm run dist` (AppImage, `.deb`) and `npm run dist:win` (installer, portable exe) build them; no release is published yet (see [Build and packaging](build-and-packaging.md#distributable-packages)). |
-| Compatibility with Power BI Desktop | PBIP output and a `.pbix` with Lumen-written data were opened in Power BI Desktop 2.159 by hand. No automated check runs Power BI. |
-| File and network access | The desktop app asks before a report reads or writes outside the folders you opened, and before a query first contacts a new web origin or database server (see [Credentials and privacy](../connect-and-transform/credentials-and-privacy.md#what-lumen-asks-before-it-reads-files-or-connects)). Native DuckDB queries can still read other files by absolute path. |
+| Compatibility with Power BI Desktop | PBIP output and a `.pbix` with Celestory-written data were opened in Power BI Desktop 2.159 by hand. No automated check runs Power BI. |
+| File and network access | The desktop app asks before a report reads or writes outside the folders you opened, and before a query first contacts a new web origin or database server (see [Credentials and privacy](../connect-and-transform/credentials-and-privacy.md#what-celestory-asks-before-it-reads-files-or-connects)). Native DuckDB queries can still read other files by absolute path. |
 
 ## Approximations stated in the code
 
@@ -35,7 +35,7 @@ The main groups:
   narrates the category only, not legend or small-multiple splits (`charts/misc/narrative/collect.ts`).
 - **Undocumented Power BI defaults.** Where Microsoft does not publish a value (new card spacing and column split,
   table row padding and column widths, scatter bubble sizes, button slicer encodings, icon set tints, line label
-  "Auto" position), Lumen uses the closest observed look and records the evidence in
+  "Auto" position), Celestory uses the closest observed look and records the evidence in
   [VISUAL_DEFAULTS.md](../VISUAL_DEFAULTS.md).
 - **Fonts.** Segoe UI is not redistributable; Selawik and the derived "Lumen Sans Semibold" stand in for it
   (`assets/fonts/selawik/`). Text measures close to, not exactly like, Power BI.
@@ -44,7 +44,7 @@ The main groups:
 - **Power Query.** Column profiles and merge match counts use the preview rows (up to 1,000), not the full data
   (`views/powerquery/logic/profile.ts`, `dialogs/CombineDialogs.tsx`). "Include in report refresh" is shown but not
   stored. `Xml.Tables` infers its shape by its own rules (`core/m/lib/sources.ts`).
-- **Performance analyzer.** Durations are split into Lumen's own categories, because the engine runs in the renderer
+- **Performance analyzer.** Durations are split into Celestory's own categories, because the engine runs in the renderer
   (`report/perf.ts`). See [Performance](performance.md).
 - **Mobile layout.** The phone canvas geometry and some layering rules are approximations (`report/mobile/`).
 - **Sample data.** Generated rows are fiction; calculated date tables are not evaluated by the generator, and
@@ -79,7 +79,7 @@ check the code before you start one. Open themes there include:
 - **Canvas and formatting**: further sizing and snapping helpers and a richer dropdown slicer (select-all, chips,
   date presets).
 - **Transitions and animations**: animated visuals when data loads or filters change, and optional page transitions
-  (a Lumen extension, since Power BI Desktop has none), off under reduced motion and in exports.
+  (a Celestory extension, since Power BI Desktop has none), off under reduced motion and in exports.
 - **Model view follow-ups**: obstacle-aware routing of relationship lines, nested table groups, renaming layout tabs,
   arrow-key nudging, persistent card collapse state.
 - **Connectors**: Azure Blob, ADLS Gen2 and OneLake; Google Sheets, BigQuery and Snowflake; privacy levels in full;

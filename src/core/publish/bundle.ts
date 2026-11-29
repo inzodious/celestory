@@ -1,6 +1,6 @@
 /**
  * The data side of a published dashboard: a trimmed copy of the project as a `.wbi` bundle plus the publish manifest.
- * The web viewer (src/renderer/viewer) loads `lumen-publish.json`, then `report.wbi`, and renders the report's
+ * The web viewer (src/renderer/viewer) loads `celestory-publish.json`, then `report.wbi`, and renders the report's
  * reading view with the DAX engine running in the browser. Everything in these files is readable by whoever can
  * open the site.
  */
@@ -14,7 +14,7 @@ import { orderedPageList } from './pages'
 import { motionSummary, stripMotion, type MotionSummary } from '../report/motion'
 import { columnUsage, isColumnKept } from './usage'
 
-export const PUBLISH_MANIFEST = 'lumen-publish.json'
+export const PUBLISH_MANIFEST = 'celestory-publish.json'
 export const PUBLISH_BUNDLE = 'report.wbi'
 export const PUBLISH_FORMAT_VERSION = 1
 
@@ -27,7 +27,7 @@ export interface PublishOptions {
   /** leave out Power Query (M) queries and parameters, which hold server names and paths (default true) */
   stripQueries?: boolean
   /**
-   * keep the report's visual animations and page transitions (Lumen_Motion, core/report/motion.ts) in the published
+   * keep the report's visual animations and page transitions (Celestory_Motion, core/report/motion.ts) in the published
    * dashboard (default true); false publishes it still: animations off, transitions removed
    */
   motion?: boolean
@@ -38,7 +38,7 @@ export interface PublishOptions {
 }
 
 export interface PublishManifest {
-  format: 'lumen-publish'
+  format: 'celestory-publish'
   version: number
   title: string
   /** project name (the folder prefix inside report.wbi) */
@@ -124,7 +124,7 @@ function warningsFor(project: ProjectDocument, model: SemanticModel): string[] {
   const empty = model.tables.filter((t) => !t.calculationGroup && !project.data.tables.has(t.name) && t.partitions.some((p) => p.sourceType !== 'calculated')).map((t) => t.name)
   if (empty.length) out.push(`${empty.length === 1 ? 'Table' : 'Tables'} ${empty.slice(0, 5).join(', ')}${empty.length > 5 ? ` and ${empty.length - 5} more` : ''} ${empty.length === 1 ? 'has' : 'have'} no data; visuals that use them will be blank. Refresh before publishing.`)
   if (model.tables.some((t) => t.partitions.some((p) => p.mode === 'directQuery' || p.mode === 'directLake')))
-    out.push('DirectQuery and Direct Lake tables are published with the data Lumen last loaded; the dashboard does not query the source.')
+    out.push('DirectQuery and Direct Lake tables are published with the data Celestory last loaded; the dashboard does not query the source.')
   return out
 }
 
@@ -148,7 +148,7 @@ export function publishPreview(project: ProjectDocument, opts: PublishOptions = 
   return prepare(project, opts).summary
 }
 
-/** Build `report.wbi` and `lumen-publish.json` for a project with a report. */
+/** Build `report.wbi` and `celestory-publish.json` for a project with a report. */
 export function buildPublishBundle(project: ProjectDocument, opts: PublishOptions = {}): PublishBundle {
   const { model, data, summary } = prepare(project, opts)
   const name = project.name || 'Report'
@@ -160,12 +160,12 @@ export function buildPublishBundle(project: ProjectDocument, opts: PublishOption
   const { files: projectFiles } = pbipProjectFiles(name, model, report)
   const wbi = writeWbi(name, projectFiles, data, { kind: 'publish' })
   const manifest: PublishManifest = {
-    format: 'lumen-publish',
+    format: 'celestory-publish',
     version: PUBLISH_FORMAT_VERSION,
     title: (opts.title ?? '').trim() || name,
     name,
     publishedAt: (opts.now ?? new Date()).toISOString(),
-    generator: 'Lumen',
+    generator: 'Celestory',
     bundle: PUBLISH_BUNDLE,
     pages: orderedPageList(project.report!),
     bytes: wbi.byteLength,

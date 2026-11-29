@@ -88,7 +88,7 @@ export async function savePackage(kind: PackageKind, target: string, opts: { con
       await alertDialog(
         'Saved, with notes',
         <div className="wbi-col" data-testid="package-notes">
-          <div>The file was saved. Lumen could not carry over everything:</div>
+          <div>The file was saved. Celestory could not carry over everything:</div>
           <ul style={{ margin: 0, paddingLeft: 18 }}>
             {notes.slice(0, 12).map((n, i) => (
               <li key={i}>{n}</li>

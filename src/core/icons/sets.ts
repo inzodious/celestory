@@ -1,5 +1,5 @@
 /**
- * The built-in icon sets: what Lumen needs to know about each one without loading it (labels, licences, which
+ * The built-in icon sets: what Celestory needs to know about each one without loading it (labels, licences, which
  * controls apply). The artwork is the library's own React components, loaded on demand by the renderer
  * (renderer/src/icons/registry.ts holds the matching loader for every id here).
  *

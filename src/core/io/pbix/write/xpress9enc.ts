@@ -1,5 +1,5 @@
 /**
- * XPress9 encoder — Lumen's own encoder, written against the stream format as decoded by the TypeScript
+ * XPress9 encoder — Celestory's own encoder, written against the stream format as decoded by the TypeScript
  * port of Microsoft's MIT-licensed Xpress9 decoder in `../datamodel/xpress9.ts` (see
  * `../datamodel/THIRD_PARTY.md`). No encoder source was ported: every choice below is derived from
  * what that decoder reads and checks, and from the block headers of real Power BI Desktop files.
@@ -22,7 +22,7 @@
  *   msb bits), the short-symbol and long-length Huffman code-length tables, then the LZ77 symbols.
  *
  * Parameters mirror what recent Power BI Desktop files carry (flags high bits 0x6C000): window 2^22,
- * 4 MTF entries, plain pointers of at least 4 bytes, MTF pointers of at least 2 bytes. Lumen keeps every
+ * 4 MTF entries, plain pointers of at least 4 bytes, MTF pointers of at least 2 bytes. Celestory keeps every
  * back-reference within 2^21 bytes (half the declared window), a conservative choice that any decoder
  * holding the declared window can satisfy.
  *

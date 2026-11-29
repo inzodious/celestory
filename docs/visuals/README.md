@@ -1,10 +1,10 @@
-# Visuals in Lumen
+# Visuals in Celestory
 
 > **Applies to:** Creators · Analysts
 
-This section describes each family of visuals Lumen can draw: what each one is for, the field wells it takes, the formatting options that matter, how it interacts with the rest of the page, and where it differs from Power BI Desktop. Start with the gallery below to pick a visual, then open its article.
+This section describes each family of visuals Celestory can draw: what each one is for, the field wells it takes, the formatting options that matter, how it interacts with the rest of the page, and where it differs from Power BI Desktop. Start with the gallery below to pick a visual, then open its article.
 
-Every screenshot in this section was taken in Lumen from the built-in sample report (**Try a sample** on the start screen, or **File > New > Sample report**; the data is fictional). For the status of every visual type ID, including the ones Lumen only shows as a placeholder, see the [visual support reference](../reference/visual-support.md).
+Every screenshot in this section was taken in Celestory from the built-in sample report (**Try a sample** on the start screen, or **File > New > Sample report**; the data is fictional). For the status of every visual type ID, including the ones Celestory only shows as a placeholder, see the [visual support reference](../reference/visual-support.md).
 
 ## Visual gallery
 
@@ -23,10 +23,10 @@ Every screenshot in this section was taken in Lumen from the built-in sample rep
 | ![Bubble map of Total Sales by country](../images/visuals/maps-map.png) | Map, filled map, Azure map, shape map | Show values by location. | [Maps](maps.md) |
 | ![Decomposition tree of Total Sales split by category and region](../images/visuals/ai-visuals-decomposition-tree.png) | Decomposition tree, key influencers, narrative, Q&A | Explore what drives a number. | [AI visuals](ai-visuals.md) |
 | ![A rounded rectangle shape and a right-arrow button](../images/visuals/elements-overview.png) | Text box, shape, image, button, navigators | Add text, decoration and navigation. | [Elements](elements.md) |
-| ![Four code visuals: a KPI tile with a sparkline, a progress ring, a bar list with drill arrows and a grid of badges](../images/visuals/code-visual-overview.png) | Code visual (Lumen only) | Design your own visual in HTML, CSS or JSX that cross-filters, drills and reads measures as CSS variables. | [Code visual](code-visual.md) |
-| ![Deneb visual drawing a bar chart from a Vega-Lite specification](../images/visuals/custom-visuals-deneb.png) | HTML Content, Deneb, Power Automate, R and Python visuals | Use the custom and script visuals Lumen knows. | [Custom and script visuals](custom-visuals.md) |
+| ![Four code visuals: a KPI tile with a sparkline, a progress ring, a bar list with drill arrows and a grid of badges](../images/visuals/code-visual-overview.png) | Code visual (Celestory only) | Design your own visual in HTML, CSS or JSX that cross-filters, drills and reads measures as CSS variables. | [Code visual](code-visual.md) |
+| ![Deneb visual drawing a bar chart from a Vega-Lite specification](../images/visuals/custom-visuals-deneb.png) | HTML Content, Deneb, Power Automate, R and Python visuals | Use the custom and script visuals Celestory knows. | [Custom and script visuals](custom-visuals.md) |
 
-## How visuals work in Lumen
+## How visuals work in Celestory
 
 - **Adding a visual.** Select a tile in **Visualizations > Build visual** (the gallery) with no visual selected; with a visual selected, the same click changes that visual's type and keeps its fields. See [Add and arrange visuals](../create-reports/add-and-arrange-visuals.md).
 - **Fields.** Drag fields from the **Data** pane into the field wells under the gallery, or select a field's check box. See [The Data pane and field wells](../create-reports/the-data-pane-and-field-wells.md).
@@ -36,12 +36,12 @@ Every screenshot in this section was taken in Lumen from the built-in sample rep
 
 ![The Visualizations pane gallery with one tile per visual type](../images/visuals/visual-gallery-pane.png)
 
-## Visuals Lumen does not render
+## Visuals Celestory does not render
 
 Some types appear in the gallery but draw a hatched placeholder on the canvas: **R script visual**, **Python visual**, **Metrics** and **Paginated report**. Any AppSource or organizational custom visual other than HTML Content, Deneb and Power Automate also shows a placeholder. The report keeps these visuals unchanged when you save. See [Custom and script visuals](custom-visuals.md) and the [visual support reference](../reference/visual-support.md).
 
 > [!WARNING]
-> The gallery shows **Stacked bar chart** twice. The first tile (top left) inserts a visual type that Lumen does not render, so the canvas shows "This visual type isn't supported yet". Use the second **Stacked bar chart** tile, near the end of the gallery, which inserts Power BI's stacked bar chart (`barChart`).
+> The gallery shows **Stacked bar chart** twice. The first tile (top left) inserts a visual type that Celestory does not render, so the canvas shows "This visual type isn't supported yet". Use the second **Stacked bar chart** tile, near the end of the gallery, which inserts Power BI's stacked bar chart (`barChart`).
 
 ## Articles in this section
 

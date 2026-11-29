@@ -50,7 +50,7 @@ function StatusBar() {
       <div className="wbi-pq-status__left">
         {table && <span>{statusCounts(table.columns.length, table.rows.length, table.truncated)}</span>}
         {table && profile && (
-          <span className="wbi-pq-status__profile" title="Lumen profiles the rows of the preview (up to 1000); profiling the entire data set is not available.">
+          <span className="wbi-pq-status__profile" title="Celestory profiles the rows of the preview (up to 1000); profiling the entire data set is not available.">
             Column profiling based on top {PREVIEW_ROW_LIMIT} rows
           </span>
         )}

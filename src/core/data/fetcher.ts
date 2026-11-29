@@ -70,7 +70,7 @@ export function sourcesOfQuery(model: SemanticModel, source: string, queries: Re
 /**
  * Privacy levels (Power BI's formula firewall, simplified): when a query combines sources and one of them
  * is Private — or Organizational data meets a Public source — values computed from one source must not be
- * sent to another inside a folded query. Lumen then evaluates such filters locally (`foldComputed: false`)
+ * sent to another inside a folded query. Celestory then evaluates such filters locally (`foldComputed: false`)
  * instead of refusing the query, and says so. The direction of a flow isn't tracked, so Public data
  * folded into an Organizational source is kept local too: conservative (slower), never different numbers.
  */
@@ -83,13 +83,13 @@ export function privacyPlan(sources: DataSourceRef[], privacyOf: RefreshHost['pr
   if (priv.length) {
     return {
       foldComputed: false,
-      warnings: [`Privacy levels: ${priv.map((x) => dataSourceLabel(x.s)).join(', ')} ${priv.length > 1 ? 'are' : 'is'} Private, so values from ${priv.length > 1 ? 'them' : 'it'} are not sent to the other sources of this query; filters that use them are evaluated in Lumen.`]
+      warnings: [`Privacy levels: ${priv.map((x) => dataSourceLabel(x.s)).join(', ')} ${priv.length > 1 ? 'are' : 'is'} Private, so values from ${priv.length > 1 ? 'them' : 'it'} are not sent to the other sources of this query; filters that use them are evaluated in Celestory.`]
     }
   }
   if (org.length && pub.length) {
     return {
       foldComputed: false,
-      warnings: [`Privacy levels: Organizational data (${org.map((x) => dataSourceLabel(x.s)).join(', ')}) is not sent to Public sources (${pub.map((x) => dataSourceLabel(x.s)).join(', ')}); filters that combine them are evaluated in Lumen.`]
+      warnings: [`Privacy levels: Organizational data (${org.map((x) => dataSourceLabel(x.s)).join(', ')}) is not sent to Public sources (${pub.map((x) => dataSourceLabel(x.s)).join(', ')}); filters that combine them are evaluated in Celestory.`]
     }
   }
   return { foldComputed: true, warnings: [] }
@@ -152,7 +152,7 @@ function connectorError(req: DataRequest, e: unknown): MError {
 
 const SHARE_RE = /^(smb|nfs):\/\/|^\\\\/i
 
-/** `\\host\share\dir` → `smb://host/share/dir` (the form Lumen reports in Folder Path). */
+/** `\\host\share\dir` → `smb://host/share/dir` (the form Celestory reports in Folder Path). */
 export function shareUrlOf(path: string): string {
   if (!path.startsWith('\\\\')) return path.replace(/\/+$/, '')
   return `smb://${path.slice(2).replace(/\\/g, '/').replace(/\/+$/, '')}`
@@ -259,7 +259,7 @@ export function createFetcher(host: RefreshHost): DataFetcher {
       case 'firestore-query':
       case 's3-list':
       case 's3-object': {
-        if (!host.connectors.request) throw new MError('DataSource.Error', 'This connector needs the Lumen desktop app (no connector host is available).')
+        if (!host.connectors.request) throw new MError('DataSource.Error', 'This connector needs the Celestory desktop app (no connector host is available).')
         try {
           return await host.connectors.request(req)
         } catch (e) {
@@ -307,12 +307,12 @@ export function createFetcher(host: RefreshHost): DataFetcher {
       case 'lakehouse-contents':
         throw new MError(
           'DataSource.Error',
-          'Lakehouse.Contents needs the Fabric workspace API, which Lumen does not call. Connect to the lakehouse\'s SQL analytics endpoint instead: Sql.Database("<endpoint>.datawarehouse.fabric.microsoft.com", "<lakehouse>") and navigate with Source{[Schema="dbo",Item="<table>"]}[Data].'
+          'Lakehouse.Contents needs the Fabric workspace API, which Celestory does not call. Connect to the lakehouse\'s SQL analytics endpoint instead: Sql.Database("<endpoint>.datawarehouse.fabric.microsoft.com", "<lakehouse>") and navigate with Source{[Schema="dbo",Item="<table>"]}[Data].'
         )
       case 'sharepoint-files':
         throw new MError(
           'DataSource.Error',
-          `SharePoint.Files isn't supported in Lumen (it needs SharePoint sign-in). Sync the library with OneDrive or download the files, then use Folder.Files("<local folder>") — the result has the same columns (Content, Name, Extension, Folder Path, …).`,
+          `SharePoint.Files isn't supported in Celestory (it needs SharePoint sign-in). Sync the library with OneDrive or download the files, then use Folder.Files("<local folder>") — the result has the same columns (Content, Name, Extension, Folder Path, …).`,
           req.url
         )
     }

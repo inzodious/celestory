@@ -147,7 +147,7 @@ const CHART_TYPES = new Set([
   'pieChart', 'donutChart'
 ])
 
-/** Does Lumen's renderer evaluate CF on this property? (Otherwise it's saved for Power BI only.) */
+/** Does Celestory's renderer evaluate CF on this property? (Otherwise it's saved for Power BI only.) */
 export function cfRendered(visualType: string, t: CFTarget): boolean {
   if (t.container) return CONTAINER_CF.has(`${t.object}.${t.prop}`)
   if (visualType === 'tableEx' || visualType === 'pivotTable') return (t.object === 'values' && ['backColor', 'fontColor', 'icon', 'webURL'].includes(t.prop)) || (t.object === 'columnFormatting' && t.prop === 'dataBars')

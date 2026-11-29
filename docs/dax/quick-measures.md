@@ -2,21 +2,21 @@
 
 > **Applies to:** Creators · Analysts
 
-Quick measures write a DAX measure for you from a template: you pick a calculation and the fields it applies to, and Lumen adds the generated measure to the model, where you can read and edit its DAX. This article lists the templates Lumen has and shows one end to end.
+Quick measures write a DAX measure for you from a template: you pick a calculation and the fields it applies to, and Celestory adds the generated measure to the model, where you can read and edit its DAX. This article lists the templates Celestory has and shows one end to end.
 
 ## Prerequisites
 
-- A report or semantic model open in Lumen.
+- A report or semantic model open in Celestory.
 
 ## Create a quick measure
 
-1. In the **Data** pane, select the table that should hold the new measure (for example **_Measures** in the sample). When nothing is selected, Lumen uses the model's measure table (a table with measures whose columns are all hidden), or else the first visible table.
+1. In the **Data** pane, select the table that should hold the new measure (for example **_Measures** in the sample). When nothing is selected, Celestory uses the model's measure table (a table with measures whose columns are all hidden), or else the first visible table.
 2. Select **Quick measure**: on the **Home** or **Modeling** tab, from the right-click menu of a table or measure in the **Data** pane (**New quick measure**), or from the menu of a field in a visual's field well.
 3. In **Calculation**, pick a template, for example **Year-to-date total**. A short description appears below the list.
 4. Fill in the template's fields. For the year-to-date total:
    - **Base value**: **Total Sales**. When you pick a column instead of a measure, a second list lets you choose its aggregation: **Sum**, **Average**, **Minimum**, **Maximum**, **Count (Not blank)** or **Count (Distinct)**.
    - **Date**: **Date** (from the **Date** table). Only date columns are offered.
-5. Check the generated DAX under **Formula** and change **Name** if you want (Lumen proposes `Total Sales YTD`).
+5. Check the generated DAX under **Formula** and change **Name** if you want (Celestory proposes `Total Sales YTD`).
 6. Select **Add**.
 
 ![The Quick measures dialog: Calculation Year-to-date total, Base value Total Sales, Date Date, Name Total Sales YTD and the formula TOTALYTD([Total Sales], 'Date'[Date])](../images/dax/quick-measures-year-to-date.png)
@@ -77,8 +77,8 @@ Bold names are parameters you type; the default is in parentheses. A filter valu
 
 ## Considerations and limitations
 
-- Lumen has 22 templates. Power BI Desktop offers more (for example quarter-to-date and month-to-date totals); write those by hand, or start from **Year-to-date total** and replace `TOTALYTD` with `TOTALQTD` or `TOTALMTD`.
-- Power BI's rolling average template relies on the automatic date hierarchy (`'Table'[Date].[Date]`). Lumen's version uses `DATESBETWEEN` on the date column itself, so it also works on a model without auto date/time; the results are the same when the date column is continuous.
+- Celestory has 22 templates. Power BI Desktop offers more (for example quarter-to-date and month-to-date totals); write those by hand, or start from **Year-to-date total** and replace `TOTALYTD` with `TOTALQTD` or `TOTALMTD`.
+- Power BI's rolling average template relies on the automatic date hierarchy (`'Table'[Date].[Date]`). Celestory's version uses `DATESBETWEEN` on the date column itself, so it also works on a model without auto date/time; the results are the same when the date column is continuous.
 - Quick measures are ordinary measures once added: editing the DAX does not update the template, and the dialog cannot reopen a quick measure.
 
 ## Related content

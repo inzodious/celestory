@@ -1,9 +1,9 @@
 /**
- * Lumen-only motion: visual animations and page transitions.
+ * Celestory-only motion: visual animations and page transitions.
  *
  * Power BI Desktop animates some visuals on load and on filter changes, but a report cannot configure it, and it has
- * no page transitions at all. Lumen stores its motion settings in PBIR `annotations` (an array of `{ name, value }`
- * strings that Power BI Desktop preserves and ignores) under the name `Lumen_Motion`, value a JSON object, on three
+ * no page transitions at all. Celestory stores its motion settings in PBIR `annotations` (an array of `{ name, value }`
+ * strings that Power BI Desktop preserves and ignores) under the name `Celestory_Motion`, value a JSON object, on three
  * levels. Every key is optional; a level without settings carries no annotation, so untouched reports save unchanged.
  *
  *   report.json  { "animate": false,          // visual animations on load and on data changes (default on)
@@ -41,7 +41,7 @@
  * Power BI animates them, and pages switch without a transition.
  */
 
-export const MOTION_ANNOTATION = 'Lumen_Motion'
+export const MOTION_ANNOTATION = 'Celestory_Motion'
 
 /**
  * fade, slide, rise and zoom bring the new page in; push, depth, wipe, circle and morph also move the page that leaves
@@ -64,7 +64,7 @@ export const VISUAL_ENTRANCES = ['auto', 'fade', 'rise', 'zoom', 'none'] as cons
 export type VisualEntrance = (typeof VISUAL_ENTRANCES)[number]
 
 /**
- * Animation curves. smooth is Lumen's default (a quick start that settles gently), ease-in speeds up, ease-out slows
+ * Animation curves. smooth is Celestory's default (a quick start that settles gently), ease-in speeds up, ease-out slows
  * down, overshoot passes the end a little and comes back.
  */
 export const MOTION_EASINGS = ['smooth', 'linear', 'ease-in', 'ease-out', 'ease-in-out', 'overshoot'] as const

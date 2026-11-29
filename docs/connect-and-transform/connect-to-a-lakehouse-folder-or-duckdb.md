@@ -2,12 +2,12 @@
 
 > **Applies to:** Analysts · Developers
 
-Read Delta tables from a lakehouse folder (the `Tables/` and `Files/` layout of a Microsoft Fabric lakehouse) on a local disk, a mounted share or an S3 bucket, or query a DuckDB database file. Both are Lumen connectors: Power BI Desktop does not have them.
+Read Delta tables from a lakehouse folder (the `Tables/` and `Files/` layout of a Microsoft Fabric lakehouse) on a local disk, a mounted share or an S3 bucket, or query a DuckDB database file. Both are Celestory connectors: Power BI Desktop does not have them.
 
 ## Prerequisites
 
 - **Lakehouse folder (Delta)**: a folder that contains `Tables/<table>/_delta_log` (or `Tables/<schema>/<table>/_delta_log`) and, optionally, `Files/`. It can be a local folder, an `smb://` share address, or an `s3://bucket/path` location.
-- **DuckDB database**: a `.duckdb`, `.db` or `.ddb` file, or a lakehouse folder as above. DuckDB runs inside Lumen (DuckDB-WASM); nothing needs to be installed.
+- **DuckDB database**: a `.duckdb`, `.db` or `.ddb` file, or a lakehouse folder as above. DuckDB runs inside Celestory (DuckDB-WASM); nothing needs to be installed.
 
 ## Load Delta tables from a lakehouse folder
 
@@ -23,7 +23,7 @@ Read Delta tables from a lakehouse folder (the `Tables/` and `Files/` layout of 
 
 ### How Delta tables are read
 
-Lumen replays the table's `_delta_log` (the latest checkpoint plus the JSON commits after it) to find the active Parquet files, then reads them. Supported:
+Celestory replays the table's `_delta_log` (the latest checkpoint plus the JSON commits after it) to find the active Parquet files, then reads them. Supported:
 
 - partitioned tables (partition values are typed from the table schema),
 - column mapping (`name` and `id` modes),
@@ -57,17 +57,17 @@ Steps applied directly to a DuckDB table fold into one SQL statement that DuckDB
 
 ## Considerations and limitations
 
-- **Exercised for this documentation through Lumen's end-to-end tests.** The journeys in `e2e/getdata.e2e.ts` load a Delta table from a generated lakehouse folder, list a lakehouse through DuckDB and load a view, and load a table from a `.duckdb` file; they passed on the build documented here.
-- The `.duckdb` file is opened read-only; Lumen works on an in-memory copy that it reloads when the file's size or modification time changes.
+- **Exercised for this documentation through Celestory's end-to-end tests.** The journeys in `e2e/getdata.e2e.ts` load a Delta table from a generated lakehouse folder, list a lakehouse through DuckDB and load a view, and load a table from a `.duckdb` file; they passed on the build documented here.
+- The `.duckdb` file is opened read-only; Celestory works on an in-memory copy that it reloads when the file's size or modification time changes.
 - SQL statements must be read-only: `SELECT`, `WITH`, `FROM`, `VALUES`, `DESCRIBE`, `SHOW`, `SUMMARIZE`, `PIVOT`, `UNPIVOT`, `TABLE` or `EXPLAIN`. Statements such as `COPY` and `EXPORT` are refused.
 - DuckDB values are converted for Power Query: decimals and 128-bit integers become decimal numbers (doubles), nested values (lists, structs, maps) become JSON text.
 - A query that returns more than 5,000,000 rows fails with *The query returned more than 5,000,000 rows (the row limit).* Filter in the SQL statement or with folded steps.
-- Cancelling a refresh does not stop a DuckDB query that is running; Lumen stops waiting and discards its result. See [Refresh data](refresh-data.md).
-- Queries that use `Lakehouse.Folder`, `DeltaLake.Table` with Lumen options, or `DuckDB.Database` do not refresh in Power BI Desktop.
+- Cancelling a refresh does not stop a DuckDB query that is running; Celestory stops waiting and discards its result. See [Refresh data](refresh-data.md).
+- Queries that use `Lakehouse.Folder`, `DeltaLake.Table` with Celestory options, or `DuckDB.Database` do not refresh in Power BI Desktop.
 
 ## Differences from Power BI Desktop
 
-Power BI Desktop reads a Fabric lakehouse through the Fabric service (`Lakehouse.Contents`) or its SQL analytics endpoint. Lumen does not call the Fabric service: `Lakehouse.Contents` fails with a message that points to the SQL analytics endpoint. Use [Connect to SQL Server and Microsoft Fabric](connect-to-sql-server-and-fabric.md) for a lakehouse in Fabric, or this connector on a downloaded or mounted copy of its files.
+Power BI Desktop reads a Fabric lakehouse through the Fabric service (`Lakehouse.Contents`) or its SQL analytics endpoint. Celestory does not call the Fabric service: `Lakehouse.Contents` fails with a message that points to the SQL analytics endpoint. Use [Connect to SQL Server and Microsoft Fabric](connect-to-sql-server-and-fabric.md) for a lakehouse in Fabric, or this connector on a downloaded or mounted copy of its files.
 
 ## Related content
 

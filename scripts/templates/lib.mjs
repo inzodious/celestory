@@ -4,7 +4,7 @@
  * Each design (scripts/templates/designs/*.mjs) describes a PBIP project in plain JS: sample tables and
  * measures, a custom theme, SVG artwork as registered resources and pages of visuals bound to the sample
  * fields. The build turns the tables into the report's sample dataset and each visual's fields into its
- * `Lumen_SampleData` annotation, so the template ships with empty visuals and no data tables. The helpers here turn
+ * `Celestory_SampleData` annotation, so the template ships with empty visuals and no data tables. The helpers here turn
  * that into the PBIR / TMDL files Power BI Desktop writes. Everything is deterministic: ids and
  * lineage tags are hashes of the template id and the object's name, so a rebuild changes nothing.
  */
@@ -116,7 +116,7 @@ export const as = (f, displayName) => ({ ...f, displayName })
 const VC_SCHEMA = 'https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.8.0/schema.json'
 
 /**
- * Templates keep each visual's fields in its `Lumen_SampleData` annotation (empty visuals drawing a sample). The
+ * Templates keep each visual's fields in its `Celestory_SampleData` annotation (empty visuals drawing a sample). The
  * live dashboards (scripts/dashboards) bind the same fields for real: the visual's own `query`.
  */
 let liveQueries = false
@@ -146,7 +146,7 @@ function containerObjects(o = {}) {
  * One visual container.
  * spec: { type, x, y, w, h, z?, roles?: { Category: [field], Y: [...] }, sort?: { field, dir }, objects?, box?, style?, motion?, hidden?, name? }
  *  - box: container formatting (title, background, border, shadow, padding…)
- *  - style: Lumen-only container effects, saved as the `Lumen_Style` annotation (see report/lumenStyle.ts)
+ *  - style: Celestory-only container effects, saved as the `Celestory_Style` annotation (see report/celestoryStyle.ts)
  */
 export function visual(seed, spec) {
   const name = hex(`${seed}/${spec.name ?? JSON.stringify([spec.type, spec.x, spec.y, spec.w, spec.h])}`)
@@ -183,17 +183,17 @@ export function visual(seed, spec) {
   if (spec.filters) out.filterConfig = { filters: spec.filters }
   if (spec.hidden) out.isHidden = true
   const annotations = []
-  if (spec.style) annotations.push({ name: 'Lumen_Style', value: JSON.stringify(spec.style) })
-  // Lumen-only entrance / delay (src/core/report/motion.ts), e.g. { entrance: 'rise', delay: 120 }
-  if (spec.motion) annotations.push({ name: 'Lumen_Motion', value: JSON.stringify(spec.motion) })
-  if (sample) annotations.push({ name: 'Lumen_SampleData', value: JSON.stringify(sample) })
+  if (spec.style) annotations.push({ name: 'Celestory_Style', value: JSON.stringify(spec.style) })
+  // Celestory-only entrance / delay (src/core/report/motion.ts), e.g. { entrance: 'rise', delay: 120 }
+  if (spec.motion) annotations.push({ name: 'Celestory_Motion', value: JSON.stringify(spec.motion) })
+  if (sample) annotations.push({ name: 'Celestory_SampleData', value: JSON.stringify(sample) })
   if (annotations.length) out.annotations = annotations
   return out
 }
 
 /**
  * A group (PBIR visualGroup) around visuals placed in page coordinates: the children move inside it (positions relative
- * to the group, stacked in the order given). spec: { name, displayName?, z?, motion? } (motion: Lumen_Motion, e.g. a
+ * to the group, stacked in the order given). spec: { name, displayName?, z?, motion? } (motion: Celestory_Motion, e.g. a
  * hover effect that moves the whole group).
  */
 export function group(seed, spec, children) {
@@ -209,7 +209,7 @@ export function group(seed, spec, children) {
     k.position = { ...k.position, x: k.position.x - x, y: k.position.y - y, z: i * 1000, tabOrder: i * 1000 }
   })
   const out = { $schema: VC_SCHEMA, name, position: { x, y, z, height: h, width: w, tabOrder: z }, visualGroup: { displayName: spec.displayName ?? spec.name, groupMode: 'ScaleMode' } }
-  if (spec.motion) out.annotations = [{ name: 'Lumen_Motion', value: JSON.stringify(spec.motion) }]
+  if (spec.motion) out.annotations = [{ name: 'Celestory_Motion', value: JSON.stringify(spec.motion) }]
   return [out, ...kids]
 }
 
@@ -327,13 +327,13 @@ export function measureTable(seed, name, placeholder) {
 }
 
 /**
- * The design's tables and measures as the report's sample dataset (`sampleData.lumen.json`, see
+ * The design's tables and measures as the report's sample dataset (`sampleData.celestory.json`, see
  * src/core/sample/dataset.ts): the rows the empty visuals draw, never part of the model.
  */
 export function sampleDataset(design) {
   const cell = (v, type) => (v === null || v === undefined ? null : type === 'double' ? Math.round(v * 100) / 100 : type === 'int64' ? Math.round(v) : v)
   return {
-    $lumen: 'sampleData',
+    $celestory: 'sampleData',
     version: 1,
     tables: design.tables.map((t) => ({
       name: t.name,

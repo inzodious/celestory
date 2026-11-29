@@ -2,12 +2,12 @@
 
 > **Applies to:** Developers
 
-In this tutorial you add a new visual type to Lumen end to end: its definition, data query, renderer, Format pane cards and defaults, a gallery fixture, unit tests and an end-to-end journey. Read [The visual contract](visual-contract.md) first if you have not.
+In this tutorial you add a new visual type to Celestory end to end: its definition, data query, renderer, Format pane cards and defaults, a gallery fixture, unit tests and an end-to-end journey. Read [The visual contract](visual-contract.md) first if you have not.
 
 The example is a **rank list**: the top N categories of one measure, drawn as labelled horizontal bars, with an **Items** card to choose N. It is deliberately small, but it touches every part a real visual touches. The code below was built and run against this repository: the unit tests, the gallery smoke and Format pane tests, `npm run typecheck` and the end-to-end journey all pass.
 
 > [!NOTE]
-> The rank list is a teaching example and is not part of Lumen. Its visual type, `lumenRankList`, is invented: Power BI Desktop has no such type. A real addition implements a type Power BI writes, with Power BI's role and object names (see [Before you open a pull request](#before-you-open-a-pull-request)).
+> The rank list is a teaching example and is not part of Celestory. Its visual type, `celestoryRankList`, is invented: Power BI Desktop has no such type. A real addition implements a type Power BI writes, with Power BI's role and object names (see [Before you open a pull request](#before-you-open-a-pull-request)).
 
 ## What you build
 
@@ -32,7 +32,7 @@ The example is a **rank list**: the top N categories of one measure, drawn as la
 
 Write down three things before any code:
 
-1. **The visual type**: the PBIR `visualType` string. For the example, `lumenRankList`.
+1. **The visual type**: the PBIR `visualType` string. For the example, `celestoryRankList`.
 2. **The field wells**: a `Category` well (a grouping column, at most one) and a `Values` well (a measure, at most one), shown as **Category** and **Value**. Use Power BI's own role names when you implement a Power BI visual: the role name is what a `.pbix` or PBIP file stores in `visual.query.queryState`.
 3. **The formatting objects and properties**: `rankList.maxItems` (an integer, default 5), `dataPoint.fill` (bar color, default the theme's first data color) and `labels.show` / `labels.fontSize` / `labels.color` (value labels, defaulting to the theme's `label` text class). Object and property names are what the visual's `objects` bag stores, so again, reuse Power BI's names for a Power BI visual.
 
@@ -58,7 +58,7 @@ import { FormatReader } from '../common/fmtProps'
 import { getProjections, labelOf, runVisualQuery, valueId } from '../common/query'
 import { textClassDefaults } from '../common/textStyle'
 
-export const RANK_LIST_TYPE = 'lumenRankList'
+export const RANK_LIST_TYPE = 'celestoryRankList'
 
 export interface RankListFormat {
   maxItems: number
@@ -296,14 +296,14 @@ import { S, proj } from '../common/sampleData'
 
 export const galleryEntries: NonChartGalleryEntry[] = [
   {
-    id: 'lumenRankList-default',
+    id: 'celestoryRankList-default',
     title: 'Rank list — top 5 products by sales',
     width: 320,
     height: 180,
     visualJson: {
       name: 'gallery-ranklist',
       visual: {
-        visualType: 'lumenRankList',
+        visualType: 'celestoryRankList',
         query: {
           queryState: {
             Category: { projections: [proj(S.col('Product'), 'Sales.Product')] },
@@ -344,7 +344,7 @@ const json = galleryEntries[0].visualJson
 
 describe('rank list', () => {
   it('is registered with its wells and format cards', () => {
-    const def = getVisual('lumenRankList')!
+    const def = getVisual('celestoryRankList')!
     expect(def.roles.map((r) => r.name)).toEqual(['Category', 'Values'])
     expect(def.formatCards.map((c) => c.object)).toEqual(['rankList', 'dataPoint', 'labels'])
   })
@@ -374,7 +374,7 @@ describe('rank list', () => {
 
   it('reports the defaults the Format pane shows', () => {
     const seen: Record<string, unknown> = {}
-    recordFallbacks((o, p, v) => (seen[`${o}.${p}`] = v), () => getVisual('lumenRankList')!.formatDefaults!(json, theme))
+    recordFallbacks((o, p, v) => (seen[`${o}.${p}`] = v), () => getVisual('celestoryRankList')!.formatDefaults!(json, theme))
     expect(seen).toEqual({
       'rankList.maxItems': 5,
       'dataPoint.fill': theme.dataColors[0],
@@ -388,7 +388,7 @@ describe('rank list', () => {
     const ctx0 = createMockHost({ engine, theme })
     const first = queryRankList(json, ctx0, 5).rows[0]
     const ctx = createMockHost({ engine, theme, state: createMockState({ selection: [first.identity] }) })
-    const Comp = getVisual('lumenRankList')!.component
+    const Comp = getVisual('celestoryRankList')!.component
     const html = renderToStaticMarkup(<Comp visual={{ name: 'v', json }} pageName="p" width={320} height={180} ctx={ctx} />)
     expect(html.match(/role="listitem"/g)).toHaveLength(5)
     expect(html.match(/opacity="0.4"/g)).toHaveLength(4)
@@ -414,13 +414,13 @@ A new UI feature needs a journey in `e2e/*.e2e.ts`. The journey launches the bui
 ```ts
 /** Rank list (tutorial visual): insert it from the gallery, bind two fields, check the rows and a Format pane edit. */
 import { describe, expect, it } from 'vitest'
-import { useLumen, settle, lumenEval, dataPaneRow, waitIdle } from './harness'
+import { useCelestory, settle, celestoryEval, dataPaneRow, waitIdle } from './harness'
 
 describe('rank list', () => {
-  const lumen = useLumen({ route: { sample: '1' } })
+  const celestory = useCelestory({ route: { sample: '1' } })
 
   it('shows the top 5 categories and follows Number of items', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     // a new blank page
     await page.evaluate(() => (document.body.dataset.wbiReady = '0'))
     await page.locator('.wbi-tab-add').click()
@@ -428,7 +428,7 @@ describe('rank list', () => {
     // insert from the Visualizations gallery
     await page.getByRole('tab', { name: 'Build visual' }).click()
     await page.getByRole('listbox', { name: 'Visual types' }).getByRole('option', { name: 'Rank list', exact: true }).click()
-    const vc = page.locator('.wbi-page .wbi-vc[data-type="lumenRankList"]')
+    const vc = page.locator('.wbi-page .wbi-vc[data-type="celestoryRankList"]')
     await expect.poll(() => vc.count()).toBe(1)
     // bind the wells: drag a column onto Category and a measure onto Value
     const well = (title: string) => page.locator('.wbi-well').filter({ has: page.locator('.wbi-well__title', { hasText: new RegExp(`^${title}$`) }) }).first().locator('.wbi-well__drop')
@@ -448,9 +448,9 @@ describe('rank list', () => {
     await settle(page)
     await expect.poll(() => vc.locator('[role="listitem"]').count()).toBe(3)
     // the value is written to the visual's objects (the pane writes every number as a PBIR double literal)
-    const stored = await lumenEval(page, (l) => {
+    const stored = await celestoryEval(page, (l) => {
       const s = l.useApp.getState()
-      const v = s.project!.report!.pages.find((p) => p.name === s.activePage)!.visuals.find((x) => x.json.visual?.visualType === 'lumenRankList')!
+      const v = s.project!.report!.pages.find((p) => p.name === s.activePage)!.visuals.find((x) => x.json.visual?.visualType === 'celestoryRankList')!
       return v.json.visual.objects.rankList[0].properties.maxItems
     })
     expect(stored).toEqual({ expr: { Literal: { Value: '3D' } } })
@@ -477,7 +477,7 @@ For a real visual, also check the following:
 
 - **Fidelity.** Match Power BI Desktop's rendering and defaults, and record each default and its evidence in [VISUAL_DEFAULTS.md](../VISUAL_DEFAULTS.md). Where you approximate, say so in a code comment and, where it matters, in the UI. See [Fidelity workflow](fidelity-workflow.md).
 - **PBIR names.** Role, object and property names must be the ones Power BI writes, or files will not round-trip.
-- **Category.** `category` decides container defaults: `chart` and `map` show the title by default when the type matches `TITLE_ON_BY_DEFAULT` in `report/chrome.ts`; other categories, and chart types that do not match it (such as `lumenRankList`), start with the title off.
+- **Category.** `category` decides container defaults: `chart` and `map` show the title by default when the type matches `TITLE_ON_BY_DEFAULT` in `report/chrome.ts`; other categories, and chart types that do not match it (such as `celestoryRankList`), start with the title off.
 - **Interactions.** Set `supportsHighlight` only if the visual draws `highlightFilters` (cross-highlighting); otherwise other visuals filter it. Set `supportsDrill` and `drillable` roles only if it implements drill.
 - **Reference documentation.** Add the visual to the visual support reference ([visual-support.md](../reference/visual-support.md)) and to the creator articles in [../visuals/](../visuals/README.md).
 

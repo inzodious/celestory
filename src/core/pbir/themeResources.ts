@@ -2,11 +2,11 @@
  * Base theme resources of a report. Power BI writes the base theme it applied as a file
  * (`StaticResources/SharedResources/BaseThemes/<name>.json`), registers it in `report.json` `resourcePackages`
  * (`SharedResources` / item type `BaseTheme`) and records `reportVersionAtImport` in `themeCollection.baseTheme`
- * (required by the report schema). Reports Lumen creates reference `CY24SU10` by name only; `withBaseThemeResource`
+ * (required by the report schema). Reports Celestory creates reference `CY24SU10` by name only; `withBaseThemeResource`
  * completes the reference before a save so saved reports carry what Desktop's own files carry.
  *
- * Approximation: Lumen does not know the exact `reportVersionAtImport` Desktop would record for a new report; it writes
- * DEFAULT_REPORT_VERSION_AT_IMPORT, the value Lumen's legacy-layout conversion derives from layout version 5.61 (the
+ * Approximation: Celestory does not know the exact `reportVersionAtImport` Desktop would record for a new report; it writes
+ * DEFAULT_REPORT_VERSION_AT_IMPORT, the value Celestory's legacy-layout conversion derives from layout version 5.61 (the
  * version current Desktop records for CY24SU10 in legacy layouts).
  */
 import type { ResourceFile } from '../report/types'
@@ -24,7 +24,7 @@ export interface ThemedReport {
 }
 
 /**
- * Complete the base theme reference of `report`: `reportVersionAtImport`, the theme file (when Lumen has the theme's
+ * Complete the base theme reference of `report`: `reportVersionAtImport`, the theme file (when Celestory has the theme's
  * JSON: `json`, or the bundled CY24SU10) and its `resourcePackages` item. Inputs are not mutated.
  */
 export function withBaseThemeResource(report: any, resources: Record<string, ResourceFile>, json?: unknown): ThemedReport {

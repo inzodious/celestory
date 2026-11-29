@@ -2,7 +2,7 @@
 
 > **Applies to:** Creators
 
-Lumen has two built-in icon libraries, so you can put an icon on a page or on a card without preparing image files.
+Celestory has two built-in icon libraries, so you can put an icon on a page or on a card without preparing image files.
 This article shows how to insert an icon, style it, put it on a card, and what is saved in the report.
 
 ![Four KPI cards with icons: a dollar sign in a circle next to Total Sales $6M, a percent sign next to Margin % 46.7%, a shopping cart next to Orders 12K and two people next to Customers 1K, all in the theme's first color.](../images/create-reports/tutorial-design-a-dashboard-page-cards.png)
@@ -18,7 +18,7 @@ This article shows how to insert an icon, style it, put it on a card, and what i
 | **Lucide** | 1,541 | Single-color line icons on a 24 px grid | **Color** (a theme color or any color), **Stroke width** (0.5 to 3, default 2), **Padding (%)** |
 | **Fluent Color** | 196 | Microsoft's multi-color Fluent icons | **Padding (%)** only: the icons keep their own colors |
 
-Both are open-source libraries drawn by Lumen itself (Lucide under the ISC licence, Fluent under MIT). A new Lucide icon
+Both are open-source libraries drawn by Celestory itself (Lucide under the ISC licence, Fluent under MIT). A new Lucide icon
 is drawn in the theme's foreground color.
 
 ## Insert an icon
@@ -53,7 +53,7 @@ End, Page Up and Page Down to move, Enter to choose and Esc to close.
 3. Select the icon box to choose another icon, or change **Color**, **Stroke width** and **Padding (%)**.
 4. To go back to a picture file, set **Source** to **Image file**, or select **Remove icon**.
 
-![The Image card of the Format pane for an icon: Source set to Icon, an icon box showing Trending up from Lucide, Color, Stroke width, Padding (%), the note "Saved with a picture of the icon that Power BI shows as an image; Lumen keeps the icon editable.", a Remove icon link and Image fit.](../images/create-reports/icons-format-pane.png)
+![The Image card of the Format pane for an icon: Source set to Icon, an icon box showing Trending up from Lucide, Color, Stroke width, Padding (%), the note "Saved with a picture of the icon that Power BI shows as an image; Celestory keeps the icon editable.", a Remove icon link and Image fit.](../images/create-reports/icons-format-pane.png)
 
 ## Put an icon on a card
 
@@ -76,21 +76,21 @@ changes with it, in the same undo step. An icon with a fixed color, and every Fl
 
 ## What is saved
 
-Power BI Desktop has no icon feature, so Lumen saves every icon in two forms:
+Power BI Desktop has no icon feature, so Celestory saves every icon in two forms:
 
 - **A picture** of the icon, stored the way Power BI stores that visual's image: an SVG file registered as an image
   resource for the image visual, and an SVG data URI in the image URL of a card's image slot. This is what Power BI is
   designed to show.
 - **A reference** to the icon (library, name, color, stroke width, padding) in an annotation of the visual named
-  `Lumen_Icon`, which Power BI is designed to keep and ignore (not verified). Lumen uses it to keep the icon editable.
+  `Celestory_Icon`, which Power BI is designed to keep and ignore (not verified). Celestory uses it to keep the icon editable.
 
-When you save, Lumen refreshes the pictures. If the picture was replaced in another tool, the image wins and the icon
+When you save, Celestory refreshes the pictures. If the picture was replaced in another tool, the image wins and the icon
 becomes a plain picture when the report is opened again.
 
 > [!NOTE]
 > Saved reports with icons validate against Microsoft's published report schemas, and the round trip (save, reopen,
-> edit) is tested in Lumen. Whether Power BI Desktop shows the pictures has **not been verified**: there is no Power BI
-> Desktop on Linux. Icons are saved in PBIP projects and `.wbi` bundles; Lumen does not write `.pbix` files.
+> edit) is tested in Celestory. Whether Power BI Desktop shows the pictures has **not been verified**: there is no Power BI
+> Desktop on Linux. Icons are saved in PBIP projects and `.wbi` bundles; Celestory does not write `.pbix` files.
 
 ## Considerations and limitations
 

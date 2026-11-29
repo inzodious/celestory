@@ -1,5 +1,5 @@
 /**
- * Lumen Server's design system: one page shell for every HTML page the server renders (gallery, collections,
+ * Celestory Server's design system: one page shell for every HTML page the server renders (gallery, collections,
  * dashboard details, password and sign-in pages, account and the admin console), so they share one look and one
  * navigation:
  *
@@ -8,7 +8,7 @@
  *   - breadcrumbs under it
  *   - in the admin console, a sidebar (a tab bar on phones)
  *
- * Themes: 'lumen' (default) and 'hemline' (deep green, brass and ivory with Bodoni Moda / Jost), light and dark, with
+ * Themes: 'celestory' (default) and 'hemline' (deep green, brass and ivory with Bodoni Moda / Jost), light and dark, with
  * the site's accent colour on top. Pure strings: no assets, no dependencies.
  */
 
@@ -54,12 +54,12 @@ export const ICON = {
 }
 
 export const THEMES = {
-  lumen: { label: 'Lumen', note: 'Clean neutrals with a teal accent.', accent: '#117865', swatch: ['#0d0f10', '#117865', '#f4f3f1'] },
+  celestory: { label: 'Celestory', note: 'Clean neutrals with a teal accent.', accent: '#117865', swatch: ['#0d0f10', '#117865', '#f4f3f1'] },
   hemline: { label: 'Hemline', note: 'Deep green, brass and ivory, with Bodoni Moda headings.', accent: '#b08d57', swatch: ['#1e3a2b', '#b08d57', '#f3eee3'] }
 }
 
 function themeCss(site) {
-  const t = THEMES[site?.theme] ? site.theme : 'lumen'
+  const t = THEMES[site?.theme] ? site.theme : 'celestory'
   const base =
     t === 'hemline'
       ? `:root{--bg:#f3eee3;--bg2:#ebe4d4;--surface:#fffdf8;--surface2:#f8f3e8;--fg:#1b2a21;--fg2:#3f4c43;--fg3:#6d766e;--line:#1e3a2b1f;--line2:#1e3a2b12;--brand:#1e3a2b;--brand-fg:#f3eee3;--accent:#9a7640;--accent-fg:#fff;--head:'Bodoni Moda',Georgia,serif;--body:'Jost','Segoe UI',system-ui,sans-serif;--radius:14px;--glow1:#b08d57;--glow2:#1e3a2b;--glow3:#6f8f5a}
@@ -219,10 +219,10 @@ const SHELL_SCRIPT = `
   const rel = (iso) => { const s = (Date.now() - new Date(iso).getTime()) / 1000; if (!isFinite(s)) return ''; for (const [u, n] of [['year', 31536000], ['month', 2592000], ['week', 604800], ['day', 86400], ['hour', 3600], ['minute', 60]]) if (s >= n) return rtf.format(-Math.floor(s / n), u); return 'just now' }
   for (const el of document.querySelectorAll('[data-rel]')) { const r = rel(el.dataset.rel); if (r) { el.title = new Date(el.dataset.rel).toLocaleString(); el.textContent = (el.dataset.prefix ?? '') + r } }
   // toast
-  window.lumenToast = (msg) => { const t = $('.toast'); if (!t) return; t.querySelector('span').textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600) }
-  const flash = document.body.dataset.flash; if (flash) setTimeout(() => window.lumenToast(flash), 150)
+  window.celestoryToast = (msg) => { const t = $('.toast'); if (!t) return; t.querySelector('span').textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600) }
+  const flash = document.body.dataset.flash; if (flash) setTimeout(() => window.celestoryToast(flash), 150)
   // copy buttons
-  for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', async (e) => { e.preventDefault(); const v = b.dataset.copy.startsWith('#') ? $(b.dataset.copy).textContent : b.dataset.copy; const abs = v.startsWith('/') ? location.origin + v : v; try { await navigator.clipboard.writeText(abs); window.lumenToast('Copied') } catch { window.lumenToast('Copy failed') } })
+  for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', async (e) => { e.preventDefault(); const v = b.dataset.copy.startsWith('#') ? $(b.dataset.copy).textContent : b.dataset.copy; const abs = v.startsWith('/') ? location.origin + v : v; try { await navigator.clipboard.writeText(abs); window.celestoryToast('Copied') } catch { window.celestoryToast('Copy failed') } })
   // command palette
   const pal = $('.pal'); if (!pal) return
   const input = $('.pal-in input', pal), list = $('.pal-list', pal)
@@ -278,7 +278,7 @@ function initial(user) {
  */
 export function shell(o) {
   const site = o.site ?? { title: 'Dashboards' }
-  const theme = THEMES[site.theme] ? site.theme : 'lumen'
+  const theme = THEMES[site.theme] ? site.theme : 'celestory'
   const navItems = [
     ['/', 'Dashboards', 'dashboards', ICON.dash],
     ['/collections', 'Collections', 'collections', ICON.folder],
@@ -303,7 +303,7 @@ export function shell(o) {
       ? [
           { g: 'Admin', t: 'Manage dashboards', u: '/admin', i: 'gear', k: 'admin console edit' },
           { g: 'Admin', t: 'Site settings', u: '/admin/settings', i: 'gear', k: 'title theme accent' },
-          { g: 'Admin', t: 'Connected computers', u: '/account', i: 'laptop', k: 'lumen keys' },
+          { g: 'Admin', t: 'Connected computers', u: '/account', i: 'laptop', k: 'celestory keys' },
           { g: 'Admin', t: 'Sign out', u: '/auth/logout', i: 'out' }
         ]
       : o.authEnabled
@@ -322,7 +322,7 @@ export function shell(o) {
     : ''
   const main = o.admin ? `<div class="adm">${side}<main class="adm-main" id="main"><div class="wrap">${crumbs}${o.body}</div></main></div>` : `<main class="page" id="main"><div class="wrap">${crumbs}${o.body}</div></main>`
   const icons = Object.fromEntries(PAL_ICONS.map((k) => [k, ICON[k]]))
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="generator" content="Lumen Server">${o.admin ? '<meta name="robots" content="noindex">' : ''}<title>${esc(o.title ? `${o.title} · ${site.title}` : site.title)}</title>
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="generator" content="Celestory Server">${o.admin ? '<meta name="robots" content="noindex">' : ''}<title>${esc(o.title ? `${o.title} · ${site.title}` : site.title)}</title>
 <link rel="icon" href="data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#117865"/><path fill="#fff" d="M6 18v-7h2.5v7H6Zm4.75 0V6h2.5v12h-2.5ZM15.5 18v-5H18v5h-2.5Z"/></svg>')}">
 ${FONTS[theme] ?? ''}<style>${themeCss(site)}${BASE_CSS}${o.css ?? ''}</style>${o.head ?? ''}</head>
 <body class="${o.bodyClass ?? ''}"${o.flash ? ` data-flash="${esc(o.flash)}"` : ''}>
@@ -330,7 +330,7 @@ ${FONTS[theme] ?? ''}<style>${themeCss(site)}${BASE_CSS}${o.css ?? ''}</style>${
 <div class="aurora" aria-hidden="true"><b></b><b></b><b></b></div>
 <header class="topbar"><button class="btn quiet icon burger" type="button" aria-label="Menu" aria-expanded="false">${ICON.menu}</button><a class="brand" href="/"><span class="logo">${ICON.logo}</span><span>${esc(site.title)}</span></a><nav class="nav" aria-label="Main">${nav}</nav><div class="spacer"></div><button class="searchbtn" type="button" data-palette aria-label="Search dashboards (press /)">${ICON.search}<span>Search dashboards…</span><kbd>/</kbd></button>${acct}</header>
 ${main}
-${o.admin ? '' : `<footer class="foot"><a href="/">All dashboards</a><a href="/collections">Collections</a>${o.user ? '<a href="/admin">Admin</a>' : ''}<span>Published with Lumen</span></footer>`}
+${o.admin ? '' : `<footer class="foot"><a href="/">All dashboards</a><a href="/collections">Collections</a>${o.user ? '<a href="/admin">Admin</a>' : ''}<span>Published with Celestory</span></footer>`}
 <div class="pal" role="dialog" aria-modal="true" aria-label="Search"><div class="pal-box"><div class="pal-in">${ICON.search}<input type="text" placeholder="Search dashboards, pages, collections…" aria-label="Search" autocomplete="off"><kbd>Esc</kbd></div><div class="pal-list" role="listbox"></div><div class="pal-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> to move</span><span><kbd>↵</kbd> to open</span><span><kbd>/</kbd> or <kbd>Ctrl K</kbd> anywhere</span></div></div></div>
 <div class="toast" role="status" aria-live="polite">${ICON.check}<span></span></div>
 <script type="application/json" id="pal-data">${inlineJson(index)}</script>

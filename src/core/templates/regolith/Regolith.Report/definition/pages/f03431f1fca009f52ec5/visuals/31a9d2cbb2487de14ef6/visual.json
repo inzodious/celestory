@@ -207,11 +207,11 @@
   },
   "annotations": [
     {
-      "name": "Lumen_Motion",
+      "name": "Celestory_Motion",
       "value": "{\"pinned\":true}"
     },
     {
-      "name": "Lumen_SampleData",
+      "name": "Celestory_SampleData",
       "value": "{\"query\":{\"queryState\":{\"Data\":{\"projections\":[{\"field\":{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Entity\":\"_Ops\"}},\"Property\":\"Period\"}},\"queryRef\":\"_Ops.Period\",\"nativeQueryRef\":\"Period\"}]}}}}"
     }
   ]

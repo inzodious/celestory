@@ -1,5 +1,5 @@
 /**
- * Floating toolbar of the model diagram (Lumen additions to Power BI's Model view): pointer mode (pan / select
+ * Floating toolbar of the model diagram (Celestory additions to Power BI's Model view): pointer mode (pan / select
  * with a marquee), the layout's relationship line style, group / ungroup, snapping and "export as image".
  */
 import type { ReactElement, ReactNode } from 'react'

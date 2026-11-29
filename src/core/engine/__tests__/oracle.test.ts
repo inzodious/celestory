@@ -4,7 +4,7 @@
  *   - grand totals of SUM / MIN / MAX / COUNT / DISTINCTCOUNT of every numeric column and COUNTROWS of every table,
  *   - every measure that is a plain aggregation of one column,
  *   - SUM of fact columns grouped by a dimension column through each active many-to-one relationship.
- * Location: see samples.ts (LUMEN_SAMPLES_DIR...). Skipped when absent.
+ * Location: see samples.ts (CELESTORY_SAMPLES_DIR...). Skipped when absent.
  */
 import { describe, expect, it } from 'vitest'
 import type { Scalar } from '../../model/data'

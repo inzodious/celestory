@@ -17,7 +17,7 @@
  * `{ style: 'raw' }` and are written back untouched.
  *
  * Not supported (yet): "Percent" / "Percentile" bound types for gradients and rules. Power BI encodes
- * them with visual-level aggregate expressions that Lumen's CF evaluators don't compute, so the dialog
+ * them with visual-level aggregate expressions that Celestory's CF evaluators don't compute, so the dialog
  * offers Lowest / Highest / Middle / Number only rather than writing values that would render wrong.
  */
 import type { Scalar } from '@core/model/data'
@@ -677,7 +677,7 @@ export function defaultGradient(input: CFInput): GradientModel {
   return { style: 'gradient', input, min: { kind: 'lowest', color: 'minColor' }, max: { kind: 'highest', color: 'maxColor' }, nullStrategy: 'asZero' }
 }
 
-/** PBI's initial three-band rules (thresholds editable; Lumen writes them as numbers). */
+/** PBI's initial three-band rules (thresholds editable; Celestory writes them as numbers). */
 export function defaultRules(input: CFInput, values: CFColor[]): RulesModel {
   const bands: Array<[number, number, RuleOp]> = [
     [0, 33, 'lt'],

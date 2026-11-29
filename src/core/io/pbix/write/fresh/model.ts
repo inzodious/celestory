@@ -1,6 +1,6 @@
 /**
- * Stage E: a complete `DataModel` written by Lumen from its in-memory model and data, for a model that never came from
- * a `.pbix` (a PBIP project refreshed from its sources, a model built in Lumen, ...).
+ * Stage E: a complete `DataModel` written by Celestory from its in-memory model and data, for a model that never came from
+ * a `.pbix` (a PBIP project refreshed from its sources, a model built in Celestory, ...).
  *
  * Output: the inner files of the database folder (VertiPaq column files and system tables, see ../vertipaq/) and its
  * `metadata.sqlitedb`, with every object and storage row laid out as the November 2025 Desktop file and the Microsoft
@@ -63,7 +63,7 @@ export function freshModelSupport(model: SemanticModel, data: DataStore): string
   const tableNames = new Set(model.tables.map((t) => t.name.toLowerCase()))
   for (const t of model.tables) {
     const where = `table '${t.name}'`
-    if (t.partitions.length > 1) out.push(`${where} has ${t.partitions.length} partitions (Lumen writes one partition per table)`)
+    if (t.partitions.length > 1) out.push(`${where} has ${t.partitions.length} partitions (Celestory writes one partition per table)`)
     for (const p of t.partitions) {
       if (p.mode && p.mode !== 'import' && p.mode !== 'default') out.push(`${where} uses ${p.mode} storage (only import tables are written)`)
       if (!['m', 'calculated', 'calculationGroup', 'query'].includes(p.sourceType)) out.push(`${where} has a ${p.sourceType} partition`)
@@ -216,7 +216,7 @@ export function buildFreshModel(model: SemanticModel, data: DataStore, opts: Fre
     MaxParallelismPerQuery: 0
   })
   const modelAnn: Record<string, string> = { ...(model.annotations ?? {}) }
-  // no auto date/time tables: Lumen writes none, and this tells Desktop not to add them (absent = on)
+  // no auto date/time tables: Celestory writes none, and this tells Desktop not to add them (absent = on)
   if (!('__PBI_TimeIntelligenceEnabled' in modelAnn)) modelAnn.__PBI_TimeIntelligenceEnabled = '0'
   annotations(OBJ.Model, modelId, modelAnn)
   add('Culture', { ID: nextId(), ModelID: modelId, Name: model.culture ?? 'en-US', LinguisticMetadataID: 0, ModifiedTime: ft, StructureModifiedTime: ft })

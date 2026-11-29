@@ -2,7 +2,7 @@
 
 > **Applies to:** Analysts · Developers
 
-Power Query parameters hold a value, such as a server name, a date or a threshold, that several queries use. Custom functions are queries written as M functions that other queries call. Lumen supports both in the Power Query editor; they are saved in the model like Power BI Desktop saves them.
+Power Query parameters hold a value, such as a server name, a date or a threshold, that several queries use. Custom functions are queries written as M functions that other queries call. Celestory supports both in the Power Query editor; they are saved in the model like Power BI Desktop saves them.
 
 ## Create a parameter
 
@@ -18,7 +18,7 @@ Power Query parameters hold a value, such as a server name, a date or a threshol
 
 ![The Manage Parameters dialog with a New button and Parameter1 on the left, and Name, Description, Required, Type, Suggested Values and Current Value fields on the right.](../images/connect-and-transform/parameters-and-functions-manage-parameters.png)
 
-The parameter appears in the **Queries** pane. Its preview shows the current value. Lumen saves it as Power BI does: a query whose value carries `meta [IsParameterQuery = true, Type = "…", IsParameterQueryRequired = …]`.
+The parameter appears in the **Queries** pane. Its preview shows the current value. Celestory saves it as Power BI does: a query whose value carries `meta [IsParameterQuery = true, Type = "…", IsParameterQueryRequired = …]`.
 
 ## Use a parameter in a query
 
@@ -76,7 +76,7 @@ Function and parameter queries are never loaded as tables: **Enable load** is un
 
 ## Considerations and limitations
 
-- **Partly exercised for this documentation.** The queries above were run in Lumen on the built-in sample (the function version in the Advanced editor of the running app; the parameter version through Lumen's M engine with `MinPrice` defined as a parameter value). The **Manage Parameters** dialog was opened for the screenshot. **Invoke** is described from the code.
+- **Partly exercised for this documentation.** The queries above were run in Celestory on the built-in sample (the function version in the Advanced editor of the running app; the parameter version through Celestory's M engine with `MinPrice` defined as a parameter value). The **Manage Parameters** dialog was opened for the screenshot. **Invoke** is described from the code.
 - The ribbon command **Invoke Custom Function** (which adds a column by calling a function on each row) is not available; use **Add Column > Custom Column** with `each PriceBand([List Price])` instead.
 - Parameters cannot be edited from Report view; use the Power Query editor.
 - Incremental refresh uses the `RangeStart` and `RangeEnd` parameters; see [Refresh data](refresh-data.md).

@@ -1,22 +1,22 @@
-# Get started with Lumen
+# Get started with Celestory
 
 > **Applies to:** Creators · Analysts · Developers
 
-Start here if you are new to Lumen. These articles explain what Lumen is, how to install it on Linux, how to open
+Start here if you are new to Celestory. These articles explain what Celestory is, how to install it on Linux, how to open
 a report, how the window is laid out and how to build and save a first report with the built-in sample.
 
 ## Overview
 
 | Article | What you learn |
 |---|---|
-| [What is Lumen?](what-is-lumen.md) | What Lumen does, who it is for, and what it is not |
+| [What is Celestory?](what-is-celestory.md) | What Celestory does, who it is for, and what it is not |
 | [Coming from Power BI Desktop](coming-from-power-bi-desktop.md) | What is the same, what differs and what is missing |
 
 ## Install
 
 | Article | What you learn |
 |---|---|
-| [Install Lumen on Linux](install-on-linux.md) | Build from source, run, add a desktop entry and file associations, update, uninstall |
+| [Install Celestory on Linux](install-on-linux.md) | Build from source, run, add a desktop entry and file associations, update, uninstall |
 
 ## Quickstart and tutorial
 
@@ -30,4 +30,4 @@ a report, how the window is laid out and how to build and save a first report wi
 
 | Article | What you learn |
 |---|---|
-| [Save your work and file types](save-and-file-types.md) | Save, Save as, and which formats Lumen can write |
+| [Save your work and file types](save-and-file-types.md) | Save, Save as, and which formats Celestory can write |

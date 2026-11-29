@@ -2,7 +2,7 @@
 
 > **Applies to:** Creators · Analysts
 
-In Lumen you can shape the relationship lines of the model diagram: choose a line style, bend a line around other tables with pinch points, and attach a line end to any side of its table. This is a Lumen feature; Power BI Desktop draws its lines automatically. Read this article to learn every gesture. Each one described here was checked with real mouse input on the built-in sample.
+In Celestory you can shape the relationship lines of the model diagram: choose a line style, bend a line around other tables with pinch points, and attach a line end to any side of its table. This is a Celestory feature; Power BI Desktop draws its lines automatically. Read this article to learn every gesture. Each one described here was checked with real mouse input on the built-in sample.
 
 ## Terms
 
@@ -80,7 +80,7 @@ Right-click a line for **Properties** (the relationship editor), **Make inactive
 - **Reset line** removes the line's pinch points, moved ends and own style.
 - **Reset all lines** (right-click the empty canvas) does that for every line of the layout.
 - Double-click a line to open the relationship editor.
-- Select a line and press Delete to delete the relationship (Lumen asks first).
+- Select a line and press Delete to delete the relationship (Celestory asks first).
 - An inactive relationship is drawn dashed.
 
 ![The Product to Sales relationship drawn dashed after Make inactive](../images/model-data/relationship-lines-and-pinch-points-inactive.png)
@@ -97,7 +97,7 @@ When a [table group](table-groups.md) is collapsed, the lines of its tables atta
 
 ## Where the routing is saved
 
-Line styles, pinch points and moved ends are saved per layout in `diagramLayout.lumen.json`, next to Power BI's `diagramLayout.json`, when you save a PBIP project or a `.wbi` bundle. Power BI Desktop does not read this file, so it shows its own automatic lines; it is expected to leave the file alone, but that has not been verified. See [Model view overview](model-view-overview.md#what-lumen-saves-where).
+Line styles, pinch points and moved ends are saved per layout in `diagramLayout.celestory.json`, next to Power BI's `diagramLayout.json`, when you save a PBIP project or a `.wbi` bundle. Power BI Desktop does not read this file, so it shows its own automatic lines; it is expected to leave the file alone, but that has not been verified. See [Model view overview](model-view-overview.md#what-celestory-saves-where).
 
 ## Considerations and limitations
 

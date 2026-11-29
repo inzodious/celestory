@@ -1,8 +1,8 @@
 /**
- * Edits of a diagram's Lumen data (line routing + table groups) — pure functions over `LumenDiagram`
+ * Edits of a diagram's Celestory data (line routing + table groups) — pure functions over `CelestoryDiagram`
  * (see @core/io/diagramSidecar). The view applies them to a copy inside one undoable store edit.
  */
-import type { GroupBounds, GroupColor, GroupDef, GroupMember, LineStyle, LumenDiagram, RouteDef } from '@core/io/diagramSidecar'
+import type { GroupBounds, GroupColor, GroupDef, GroupMember, LineStyle, CelestoryDiagram, RouteDef } from '@core/io/diagramSidecar'
 import { isRouteEmpty, newGroupIdentity } from '@core/io/diagramSidecar'
 import { translateRoute } from './routing'
 
@@ -13,7 +13,7 @@ import { translateRoute } from './routing'
  */
 export const DEFAULT_LINE_STYLE: LineStyle = 'curved'
 
-export function groupOf(d: LumenDiagram, table: string): GroupDef | undefined {
+export function groupOf(d: CelestoryDiagram, table: string): GroupDef | undefined {
   return d.groups?.find((g) => g.tables.some((m) => m.name === table))
 }
 
@@ -22,7 +22,7 @@ const member = (name: string, tags: ReadonlyMap<string, string | undefined>): Gr
   return tag ? { name, lineageTag: tag } : { name }
 }
 
-function dropEmptyGroups(d: LumenDiagram): void {
+function dropEmptyGroups(d: CelestoryDiagram): void {
   if (!d.groups) return
   d.groups = d.groups.filter((g) => g.tables.length)
   if (!d.groups.length) delete d.groups
@@ -32,7 +32,7 @@ function dropEmptyGroups(d: LumenDiagram): void {
  * Put `tables` into a new group (they leave the groups they were in; groups left empty disappear).
  * Returns the new group's id, or null when there is nothing to group.
  */
-export function createGroup(d: LumenDiagram, tables: string[], tags: ReadonlyMap<string, string | undefined>, name?: string): string | null {
+export function createGroup(d: CelestoryDiagram, tables: string[], tags: ReadonlyMap<string, string | undefined>, name?: string): string | null {
   const names = [...new Set(tables)]
   if (!names.length) return null
   const identity = newGroupIdentity(d)
@@ -43,14 +43,14 @@ export function createGroup(d: LumenDiagram, tables: string[], tags: ReadonlyMap
 }
 
 /** Remove containers (their tables stay where they are). */
-export function ungroup(d: LumenDiagram, ids: string[]): void {
+export function ungroup(d: CelestoryDiagram, ids: string[]): void {
   if (!d.groups) return
   d.groups = d.groups.filter((g) => !ids.includes(g.id))
   if (!d.groups.length) delete d.groups
 }
 
 /** Move tables between groups: table → group id (null = no group). Groups left empty disappear. */
-export function setMembership(d: LumenDiagram, changes: ReadonlyMap<string, string | null>, tags: ReadonlyMap<string, string | undefined>): void {
+export function setMembership(d: CelestoryDiagram, changes: ReadonlyMap<string, string | null>, tags: ReadonlyMap<string, string | undefined>): void {
   for (const [table, target] of changes) {
     const current = groupOf(d, table)
     if ((current?.id ?? null) === target) continue
@@ -65,7 +65,7 @@ export function setMembership(d: LumenDiagram, changes: ReadonlyMap<string, stri
   dropEmptyGroups(d)
 }
 
-export function patchGroup(d: LumenDiagram, id: string, patch: { name?: string; color?: GroupColor; collapsed?: boolean; bounds?: GroupBounds | null }): void {
+export function patchGroup(d: CelestoryDiagram, id: string, patch: { name?: string; color?: GroupColor; collapsed?: boolean; bounds?: GroupBounds | null }): void {
   const g = d.groups?.find((x) => x.id === id)
   if (!g) return
   if (patch.name !== undefined && patch.name.trim()) g.name = patch.name.trim()
@@ -84,7 +84,7 @@ export function patchGroup(d: LumenDiagram, id: string, patch: { name?: string; 
 }
 
 /** Store (or, when empty, forget) the routing of one relationship. */
-export function setRoute(d: LumenDiagram, relationship: string, route: RouteDef | undefined): void {
+export function setRoute(d: CelestoryDiagram, relationship: string, route: RouteDef | undefined): void {
   if (!route || isRouteEmpty(route)) {
     if (d.routes) {
       delete d.routes[relationship]
@@ -99,13 +99,13 @@ export function setRoute(d: LumenDiagram, relationship: string, route: RouteDef 
  * Layout default line style. A style equal to `fallback` (what the layout would use anyway: the user's
  * preferred default, else the built-in one) is not stored.
  */
-export function setLineStyle(d: LumenDiagram, style: LineStyle, fallback: LineStyle = DEFAULT_LINE_STYLE): void {
+export function setLineStyle(d: CelestoryDiagram, style: LineStyle, fallback: LineStyle = DEFAULT_LINE_STYLE): void {
   if (style === fallback) delete d.lineStyle
   else d.lineStyle = style
 }
 
 /** The style a relationship line is drawn in: its own override, else the layout default, else `fallback`. */
-export function effectiveStyle(d: LumenDiagram, route: RouteDef | undefined, fallback: LineStyle = DEFAULT_LINE_STYLE): LineStyle {
+export function effectiveStyle(d: CelestoryDiagram, route: RouteDef | undefined, fallback: LineStyle = DEFAULT_LINE_STYLE): LineStyle {
   return route?.style ?? d.lineStyle ?? fallback
 }
 
@@ -117,7 +117,7 @@ export function effectiveStyle(d: LumenDiagram, route: RouteDef | undefined, fal
  *  - the manual extent of a group whose members all move.
  * Returns only the entries that change.
  */
-export function followMove(d: LumenDiagram, moving: ReadonlySet<string>, dx: number, dy: number, relationships: ReadonlyArray<{ name: string; fromTable: string; toTable: string }>): { routes: Record<string, RouteDef>; bounds: Record<string, GroupBounds> } {
+export function followMove(d: CelestoryDiagram, moving: ReadonlySet<string>, dx: number, dy: number, relationships: ReadonlyArray<{ name: string; fromTable: string; toTable: string }>): { routes: Record<string, RouteDef>; bounds: Record<string, GroupBounds> } {
   const routes: Record<string, RouteDef> = {}
   const bounds: Record<string, GroupBounds> = {}
   if (dx === 0 && dy === 0) return { routes, bounds }
@@ -132,7 +132,7 @@ export function followMove(d: LumenDiagram, moving: ReadonlySet<string>, dx: num
 }
 
 /** Apply a `followMove` result to the diagram. */
-export function applyFollow(d: LumenDiagram, follow: { routes: Record<string, RouteDef>; bounds: Record<string, GroupBounds> }): void {
+export function applyFollow(d: CelestoryDiagram, follow: { routes: Record<string, RouteDef>; bounds: Record<string, GroupBounds> }): void {
   for (const [k, r] of Object.entries(follow.routes)) setRoute(d, k, r)
   for (const [id, b] of Object.entries(follow.bounds)) patchGroup(d, id, { bounds: b })
 }

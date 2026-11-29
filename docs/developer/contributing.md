@@ -45,7 +45,7 @@ pull request should say and what reviewers look for. It describes the convention
    ```
 
    For rendering changes, also look at the result: `scripts/capture.sh` for one view, `scripts/sweep.sh` for whole
-   reports. If you have Microsoft's public sample files, run the oracle tests with `LUMEN_SAMPLES_DIR` set.
+   reports. If you have Microsoft's public sample files, run the oracle tests with `CELESTORY_SAMPLES_DIR` set.
 
 6. **Commit in logical steps.** Use the message style of the history (below).
 
@@ -91,7 +91,7 @@ Reviewers check, and you can check first:
 - [ ] `src/core` imports no DOM or Node API (apart from `io/nodefs.ts` and tests).
 - [ ] Formatting is resolved through `src/core/report/props.ts`, and Format pane writes go through the entry rule in
       `src/core/report/entries.ts`.
-- [ ] Untouched files still save byte-identically; Lumen-only data is written only when non-default.
+- [ ] Untouched files still save byte-identically; Celestory-only data is written only when non-default.
 - [ ] Approximations are stated in a comment and, where it matters, in the UI; no silently wrong numbers.
 - [ ] Contract changes are additive or explicitly agreed.
 - [ ] No private data: no third-party report content, names, paths, hostnames or ids in code, tests, fixtures,
@@ -105,7 +105,7 @@ Reviewers check, and you can check first:
 
 - The repository has no continuous-integration configuration (no `.github/` folder). The checks above run on your
   machine; say in the pull request which ones you ran.
-- Optional test layers (`LUMEN_SAMPLES_DIR`, `LUMEN_CORPUS_DIR`, `LUMEN_IT`) need data or Docker that a contributor
+- Optional test layers (`CELESTORY_SAMPLES_DIR`, `CELESTORY_CORPUS_DIR`, `CELESTORY_IT`) need data or Docker that a contributor
   may not have. Say which layers you could not run.
 - Nothing is tested on Windows or macOS, and saved files are not tested in Power BI Desktop. If you can check a
   saved file in Power BI Desktop, report the result in the pull request.

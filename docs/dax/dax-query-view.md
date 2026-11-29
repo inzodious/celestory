@@ -6,7 +6,7 @@ DAX query view lets you write DAX queries against the open model and see their r
 
 ## Prerequisites
 
-- A report or semantic model open in Lumen.
+- A report or semantic model open in Celestory.
 - Select **DAX query view** in the view switcher on the left edge of the window (the fourth icon).
 
 ## Write and run a query
@@ -98,7 +98,7 @@ START AT "S"
 
 ## Quick queries
 
-The **Data** pane on the right of DAX query view lists the model's tables, columns and measures. Double-click a field to insert its reference at the cursor. Right-click it for queries that Lumen writes for you in a new query tab, with the same wording as Power BI Desktop:
+The **Data** pane on the right of DAX query view lists the model's tables, columns and measures. Double-click a field to insert its reference at the cursor. Right-click it for queries that Celestory writes for you in a new query tab, with the same wording as Power BI Desktop:
 
 | Right-click on | Quick queries |
 |---|---|
@@ -136,7 +136,7 @@ The query returns **69.8%**: with no filters, `[Sales LY]` covers 2023–2024 (t
 ## Related content
 
 - [The formula bar and the DAX editor](the-formula-bar-and-dax-editor.md)
-- [Evaluation context in Lumen](evaluation-context-in-lumen.md)
+- [Evaluation context in Celestory](evaluation-context-in-celestory.md)
 - [Troubleshoot a measure](troubleshoot-a-measure.md)
 - [User-defined functions](user-defined-functions.md)
 - [DAX queries on Microsoft Learn](https://learn.microsoft.com/dax/dax-queries)

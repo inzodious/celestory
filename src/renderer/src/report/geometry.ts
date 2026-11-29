@@ -120,7 +120,7 @@ export interface SizeMatch {
   rects: Rect[]
 }
 
-/** Page layout guides (Lumen extension, not a PBI feature): page margin and the gutter between visuals, page px; 0 = off. */
+/** Page layout guides (Celestory extension, not a PBI feature): page margin and the gutter between visuals, page px; 0 = off. */
 export interface LayoutGuides {
   margin: number
   gutter: number

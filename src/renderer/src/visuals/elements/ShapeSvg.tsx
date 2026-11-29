@@ -22,9 +22,9 @@ export interface ShapeSvgProps {
   radius?: number
   fill?: string
   stroke?: string
-  /** Lumen gradient fill drawn instead of `fill` (which stays the solid fallback) */
+  /** Celestory gradient fill drawn instead of `fill` (which stays the solid fallback) */
   fillPaint?: SvgPaint
-  /** Lumen gradient outline drawn instead of `stroke` */
+  /** Celestory gradient outline drawn instead of `stroke` */
   strokePaint?: SvgPaint
   strokeWidth?: number
   rotation?: number

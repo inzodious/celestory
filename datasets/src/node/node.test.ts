@@ -23,7 +23,7 @@ import { generateUniverse } from './generate.ts'
 import type { GenerateResult } from './generate.ts'
 
 const OPTS = { seed: 42, scale: 'tiny' as const, today: DEFAULT_TODAY }
-const root = mkdtempSync(join(tmpdir(), 'lumen-datasets-'))
+const root = mkdtempSync(join(tmpdir(), 'celestory-datasets-'))
 
 afterAll(() => rmSync(root, { recursive: true, force: true }))
 
@@ -241,7 +241,7 @@ describe.each(UNIVERSES.map((u) => [u.id, u] as const))('lakehouse output %s', (
     expect(visuals).toBe(u.report.reduce((n, p) => n + p.visuals.length, 0))
   })
 
-  it('opens end-to-end in Lumen (openProject on the .pbip)', async () => {
+  it('opens end-to-end in Celestory (openProject on the .pbip)', async () => {
     const doc = await openProject(join(out, u.id, `${u.name}.pbip`), nodeFs)
     expect(doc.source.kind).toBe('pbip')
     expect(doc.diagnostics.filter((d) => d.level === 'error')).toEqual([])

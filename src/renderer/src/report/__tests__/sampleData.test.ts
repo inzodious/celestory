@@ -27,7 +27,7 @@ function readTemplate(id: string): Record<string, Uint8Array> {
   return out
 }
 
-const ON = { annotations: [{ name: 'Lumen_SampleData', value: 'on' }] }
+const ON = { annotations: [{ name: 'Celestory_SampleData', value: 'on' }] }
 const title = (text: string) => ({ title: [{ properties: { show: { expr: { Literal: { Value: 'true' } } }, text: { expr: { Literal: { Value: `'${text.replace(/'/g, "''")}'` } } } } }] })
 const empty = (visualType: string, extra: any = {}) => ({ name: 'v1', visual: { visualType, ...extra } })
 
@@ -49,14 +49,14 @@ describe('which visuals draw sample data', () => {
     expect(sampleStatus(withField, column, ON)).toBeNull()
     expect(sampleDrawFor(empty('textbox'), getVisual('textbox'), ON, undefined)).toBeNull()
     expect(sampleDrawFor(empty('shape'), getVisual('shape'), ON, undefined)).toBeNull()
-    const cleared = { ...empty('clusteredColumnChart'), annotations: [{ name: 'Lumen_SampleData', value: '{"off":true}' }] }
+    const cleared = { ...empty('clusteredColumnChart'), annotations: [{ name: 'Celestory_SampleData', value: '{"off":true}' }] }
     expect(sampleStatus(cleared, column, ON)).toBe('off')
     expect(sampleDrawFor(cleared, column, ON, undefined)).toBeNull()
   })
 
   it('a stored sample whose fields are not in the sample dataset falls back to the generic one', () => {
     const spec = { query: { queryState: { Category: { projections: [{ field: { Column: { Expression: { SourceRef: { Entity: 'Gone' } }, Property: 'X' } }, queryRef: 'Gone.X' }] } } } }
-    const v = { ...empty('donutChart'), annotations: [{ name: 'Lumen_SampleData', value: JSON.stringify(spec) }] }
+    const v = { ...empty('donutChart'), annotations: [{ name: 'Celestory_SampleData', value: JSON.stringify(spec) }] }
     expect(sampleDrawFor(v, getVisual('donutChart'), ON, undefined)?.source).toBe('generic')
   })
 

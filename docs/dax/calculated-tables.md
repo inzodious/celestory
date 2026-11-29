@@ -2,17 +2,17 @@
 
 > **Applies to:** Creators · Analysts
 
-A calculated table is a table whose rows come from a DAX table expression instead of a data source. Use one for a date table, a list of scenarios, a bridge between two tables or a summary you want to relate to other tables. This article shows how to create one in Lumen and how its columns are determined.
+A calculated table is a table whose rows come from a DAX table expression instead of a data source. Use one for a date table, a list of scenarios, a bridge between two tables or a summary you want to relate to other tables. This article shows how to create one in Celestory and how its columns are determined.
 
 ## Prerequisites
 
-- A report or semantic model open in Lumen.
+- A report or semantic model open in Celestory.
 
 ## Create a calculated table
 
 1. Select **New table**. It is on the **Modeling** tab and the **Table tools** tab in Report view, and on the **Home** tab in Table view and Model view.
 
-   Lumen adds a table named `Table` and puts the cursor in the formula bar after `Table = `.
+   Celestory adds a table named `Table` and puts the cursor in the formula bar after `Table = `.
 2. Type a name and a table expression, for example:
 
    ```dax
@@ -24,7 +24,7 @@ A calculated table is a table whose rows come from a DAX table expression instea
 
 ![Formula bar with the Category Channel table expression and the live row count "8 rows"](../images/dax/calculated-tables-formula-bar.png)
 
-Lumen evaluates the expression, creates one column per result column with its name and data type (here **Category** and **Channel**, both text), and loads the rows. The table appears in the **Data** pane with a calculated-table icon. When you edit the expression later, Lumen adds, removes or retypes columns to match the new result.
+Celestory evaluates the expression, creates one column per result column with its name and data type (here **Category** and **Channel**, both text), and loads the rows. The table appears in the **Data** pane with a calculated-table icon. When you edit the expression later, Celestory adds, removes or retypes columns to match the new result.
 
 ## Examples
 
@@ -102,7 +102,7 @@ DATATABLE (
 
 For a table you type or paste by hand, **Home > Enter data** is often simpler; see [Connect and transform data](../connect-and-transform/README.md).
 
-## Calculated tables Lumen creates for you
+## Calculated tables Celestory creates for you
 
 Some commands create calculated tables with a fixed shape:
 

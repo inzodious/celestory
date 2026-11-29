@@ -15,7 +15,7 @@ does not produce what you expected.
 - The default selection is every page except tooltip pages; hidden pages are included. Use **Visible only** to leave
   hidden pages out, or **Current page** for one page.
 - Pages are exported in report order.
-- Lumen draws each page again, off screen, at the report's page size, waits until every visual on it has finished
+- Celestory draws each page again, off screen, at the report's page size, waits until every visual on it has finished
   rendering, and then captures it. The pages do not have to be opened first.
 
 | Format | Result |
@@ -29,10 +29,10 @@ PowerPoint and HTML embed the pages as images at 2× resolution.
 
 ## "Export complete, but some pages were not fully rendered"
 
-Lumen does not wait forever for a page. If a visual is still loading after the page's time limit (about 12 seconds
+Celestory does not wait forever for a page. If a visual is still loading after the page's time limit (about 12 seconds
 for the page to report that it is ready, with a 20-second safety limit per render job above that: one job per page for
 images, PowerPoint and HTML, one job for all pages of a PDF), the page is exported
-as far as it was drawn and Lumen says so. It never drops a page silently. The warning stays on screen until you close
+as far as it was drawn and Celestory says so. It never drops a page silently. The warning stays on screen until you close
 it and reads, for example:
 
 > Export complete, but some pages were not fully rendered. These pages were exported before every visual finished
@@ -41,7 +41,7 @@ it and reads, for example:
 The number in parentheses is how many visuals were still loading; a page without a number timed out at the safety
 limit. What to do:
 
-1. Open the named page in Lumen and wait until all its visuals show data. Slow visuals usually run heavy measures
+1. Open the named page in Celestory and wait until all its visuals show data. Slow visuals usually run heavy measures
    over large tables.
 2. Use the **Performance analyzer** (**View > Show panes > Performance analyzer**) to find the slow visual.
 3. Export only the slow page (**Current page**) to give it the whole time limit without the others.
@@ -65,16 +65,16 @@ message gives the reason. Choose another folder or close the file and try again.
 
 **Export data** (in a visual's **More options** menu or **Data / Drill > Export data**) writes the data of one visual
 as `.xlsx` or `.csv`. The row limits follow Power BI's limits for summarized data: **150,000 rows** for Excel and
-**30,000 rows** for CSV. When a visual has more rows, only the first ones are exported and Lumen says
+**30,000 rows** for CSV. When a visual has more rows, only the first ones are exported and Celestory says
 "Only the first n rows were exported (XLSX limit)". A visual without exportable data shows
 "This visual doesn't have data that can be exported."
 
 ## Differences from Power BI Desktop
 
-- Power BI Desktop's own **Export to PDF** leaves hidden pages out; Lumen includes them by default and lets you
+- Power BI Desktop's own **Export to PDF** leaves hidden pages out; Celestory includes them by default and lets you
   choose.
-- PowerPoint export in Lumen places page images on slides; the charts are not editable in PowerPoint.
-- Lumen adds PNG and HTML export, which Power BI Desktop does not have.
+- PowerPoint export in Celestory places page images on slides; the charts are not editable in PowerPoint.
+- Celestory adds PNG and HTML export, which Power BI Desktop does not have.
 
 ## Related content
 

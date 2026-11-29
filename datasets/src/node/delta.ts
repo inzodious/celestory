@@ -180,7 +180,7 @@ export class DeltaTableWriter {
           isolationLevel: 'Serializable',
           isBlindAppend: false,
           operationMetrics: { numFiles: String(this.adds.length), numOutputRows: String(this.rows), numOutputBytes: String(this.bytes) },
-          engineInfo: 'lumen-datasets/1.0',
+          engineInfo: 'celestory-datasets/1.0',
           txnId: uuidFrom(`${this.spec.name}/txn`)
         }
       },

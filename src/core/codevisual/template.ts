@@ -132,7 +132,7 @@ export function parseTemplate(src: string): Node[] {
     } else if (trimmed === 'else' || trimmed.startsWith('else ')) {
       items.push({ kind: 'else', body: trimmed.slice(4).trim(), at: open, bodyAt: bodyAt + 4 })
     } else if (trimmed[0] === '>' || trimmed[0] === '&' || trimmed[0] === '^') {
-      err(`{{${trimmed[0]}…}} is not supported in Lumen templates`, open)
+      err(`{{${trimmed[0]}…}} is not supported in Celestory templates`, open)
     } else {
       items.push({ kind: 'out', body: trimmed, at: open, bodyAt })
     }
@@ -346,7 +346,7 @@ function parsePath(w: string, at: number): Expr {
 // ---------------------------------------------------------------------------------------------
 
 export interface TemplateEnv {
-  /** Lumen's formatter (the same one native visuals use) */
+  /** Celestory's formatter (the same one native visuals use) */
   format(value: unknown, formatString?: string): string
   /** a registered report resource (image) by name, as a data: URI; undefined when unknown */
   resource?(name: string): string | undefined

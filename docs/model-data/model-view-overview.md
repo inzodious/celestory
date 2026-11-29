@@ -75,22 +75,22 @@ The pointer mode, the snapping switch and your preferred default line style are 
 
 The **Home** tab in Model view has **New measure**, **Quick measure**, **New column**, **New table** and **Manage relationships**. Selecting a table, column or measure adds the contextual **Table tools**, **Column tools** or **Measure tools** tab, as in Power BI Desktop. The **Modeling** tab (parameters, calculation groups, roles, **View as**, **Mark as date table**) is shown in Report view only.
 
-## What Lumen saves where
+## What Celestory saves where
 
 | What | Where | Read by Power BI Desktop |
 |---|---|---|
 | Card positions and sizes, layouts (tabs) | `diagramLayout.json` in the `*.SemanticModel` folder, Power BI's own format | Designed to be; not verified |
-| Line styles, pinch points, manual line ends, table groups | `diagramLayout.lumen.json` beside it | No: Power BI Desktop is expected to ignore the file (not verified) |
+| Line styles, pinch points, manual line ends, table groups | `diagramLayout.celestory.json` beside it | No: Power BI Desktop is expected to ignore the file (not verified) |
 | Pointer mode, snapping, preferred default line style | Your user profile on this computer | Not part of the report |
 | Collapsed table cards | Not saved | — |
 
-Both diagram files are written when you save a PBIP project or a `.wbi` bundle. `diagramLayout.lumen.json` is written only when you customised something, and is removed again when nothing custom is left, so an untouched model saves exactly as it was opened. A PBIX file cannot be saved by Lumen; saving offers PBIP or `.wbi` instead. The file format is described in [ARCHITECTURE.md](../ARCHITECTURE.md#model-diagram-sidecar-diagramlayoutlumenjson).
+Both diagram files are written when you save a PBIP project or a `.wbi` bundle. `diagramLayout.celestory.json` is written only when you customised something, and is removed again when nothing custom is left, so an untouched model saves exactly as it was opened. A PBIX file cannot be saved by Celestory; saving offers PBIP or `.wbi` instead. The file format is described in [ARCHITECTURE.md](../ARCHITECTURE.md#model-diagram-sidecar-diagramlayoutcelestoryjson).
 
 Every diagram edit (moving cards, bending lines, grouping, arranging) is one undo step: Ctrl+Z undoes it and Ctrl+Y redoes it.
 
 ## Differences from Power BI Desktop
 
-- Editable relationship lines, table groups, **Auto arrange**, the mini map placement, image export and the editing tips card are Lumen additions.
+- Editable relationship lines, table groups, **Auto arrange**, the mini map placement, image export and the editing tips card are Celestory additions.
 - The **Modeling** ribbon tab is not shown in Model view; use **Home**, the contextual tabs, the right-click menus, or switch to Report view.
 - Collapsing a table card lasts only until you leave the view; Power BI Desktop stores it.
 

@@ -24,7 +24,7 @@ import { customVisualDisplayName, customVisualLabel } from '../visuals/custom/cu
 import { useApp } from '../state/store'
 import { useInteraction } from '../state/interaction'
 import { borderCss, gradientBorderLayer, resolveChrome, titleAreaGaps, type ChromeSpec, type TextSpec } from './chrome'
-import { lumenStyleCss, lumenStyleOf } from '@core/report/lumenStyle'
+import { celestoryStyleCss, celestoryStyleOf } from '@core/report/celestoryStyle'
 import { EASING_CSS, motionFamily, visualMotion } from '@core/report/motion'
 import { hoverProps } from './motion/hover'
 import { VisualAnimator, type AnimatorOptions } from './motion/animator'
@@ -128,7 +128,7 @@ function UnknownVisual({ visualType, report }: { visualType: string; report?: Re
       <div className="wbi-unknown-type" title={visualType}>
         {short}
       </div>
-      <div className="wbi-unknown-note">{isCustom ? "This custom visual isn't supported in Lumen" : "This visual type isn't supported yet"}</div>
+      <div className="wbi-unknown-note">{isCustom ? "This custom visual isn't supported in Celestory" : "This visual type isn't supported yet"}</div>
     </div>
   )
 }
@@ -310,7 +310,7 @@ export const VisualContainer = memo(function VisualContainer(props: VisualContai
   useEffect(() => () => void (hideTimer.current && clearTimeout(hideTimer.current)), [])
   const outerRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
-  // Lumen gradient fills on whatever the visual draws with a gradient property's fallback color (gradientPaint.ts)
+  // Celestory gradient fills on whatever the visual draws with a gradient property's fallback color (gradientPaint.ts)
   const paints = useMemo(() => activeGradients(visual.json, theme), [visual.json, theme])
   useLayoutEffect(() => {
     const el = outerRef.current
@@ -335,7 +335,7 @@ export const VisualContainer = memo(function VisualContainer(props: VisualContai
     return () => ro.disconnect()
   }, [])
 
-  // Lumen visual animations (report/motion/animator.ts): entrance once mounted, morph after data changes
+  // Celestory visual animations (report/motion/animator.ts): entrance once mounted, morph after data changes
   const engineNow = useApp((s) => s.engine)
   const animOpts: AnimatorOptions | null = useMemo(() => {
     const m = env.motion
@@ -459,10 +459,10 @@ export const VisualContainer = memo(function VisualContainer(props: VisualContai
     ? { position: 'absolute', inset: 0 }
     : { position: 'absolute', left: rect.x, top: rect.y, width: rect.width, height: rect.height, zIndex: props.z }
   const spotDim = env.spotlight && env.spotlight !== visual.name
-  // Lumen-only effects (gradient, frosted glass, glow, rotation) from the `Lumen_Style` annotation
+  // Celestory-only effects (gradient, frosted glass, glow, rotation) from the `Celestory_Style` annotation
   const fx = useMemo(() => {
-    const s = lumenStyleOf(visual.json)
-    return s ? lumenStyleCss(s, chrome.background) : undefined
+    const s = celestoryStyleOf(visual.json)
+    return s ? celestoryStyleCss(s, chrome.background) : undefined
   }, [visual.json, chrome.background])
   const shadows = [chrome.shadow?.css, fx?.glow].filter(Boolean).join(', ')
   const box: CSSProperties = {
@@ -511,7 +511,7 @@ export const VisualContainer = memo(function VisualContainer(props: VisualContai
     }
   }
 
-  // Lumen hover effect (Animation pane / General ▸ Animation): reading view and published dashboards only
+  // Celestory hover effect (Animation pane / General ▸ Animation): reading view and published dashboards only
   const hoverFx = useMemo(() => (!env.editing && env.interactive ? hoverProps(env.page, visual) : undefined), [env.editing, env.interactive, env.page, visual])
 
   return (

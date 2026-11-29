@@ -1,5 +1,5 @@
 /**
- * Auto arrange for the model diagram (Lumen addition; Power BI has a plain "auto-layout"). Pure TypeScript, no
+ * Auto arrange for the model diagram (Celestory addition; Power BI has a plain "auto-layout"). Pure TypeScript, no
  * DOM and no layout library.
  *
  *  1. Understand the model: every table is classified from its relationships (`classify`): fact-like (the many

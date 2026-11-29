@@ -1,6 +1,6 @@
 /**
  * A new Analysis Services backup (ABF) from a list of database files: the write-side counterpart of
- * `../../datamodel/abf.ts` for a database that Lumen built itself (`../abfwrite.ts` only re-packs an existing ABF).
+ * `../../datamodel/abf.ts` for a database that Celestory built itself (`../abfwrite.ts` only re-packs an existing ABF).
  *
  * Layout, as in the November 2025 Desktop file (the 2023 samples differ only in versions and paths):
  *   [0, 72)          UTF-16LE BOM + "STREAM_STORAGE_SIGNATURE_)!@#$%^&*("

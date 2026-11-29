@@ -2,19 +2,19 @@
 
 > **Applies to:** Analysts
 
-A calculation group is a special table whose rows, called calculation items, rewrite whatever measure a visual shows: for example a `YTD` item turns every measure into its year-to-date value. This article shows how to create and edit a calculation group in Lumen and checks the result with a DAX query on the built-in sample.
+A calculation group is a special table whose rows, called calculation items, rewrite whatever measure a visual shows: for example a `YTD` item turns every measure into its year-to-date value. This article shows how to create and edit a calculation group in Celestory and checks the result with a DAX query on the built-in sample.
 
 ## Prerequisites
 
-- A model open in Lumen. The steps use the sample.
+- A model open in Celestory. The steps use the sample.
 - Familiarity with `SELECTEDMEASURE()`; see [Microsoft Learn: Calculation groups](https://learn.microsoft.com/analysis-services/tabular-models/calculation-groups).
 
 ## Create a calculation group
 
 1. Switch to **Report view** and open the **Modeling** tab.
 2. Select **Calculation group**.
-3. If the model does not discourage implicit measures yet, Lumen asks to turn on **Discourage implicit measures**, as Power BI does: visuals will no longer aggregate columns automatically. Select **Yes**.
-4. Lumen adds a table named **Calculation group** with one item, **Calculation item** (`SELECTEDMEASURE()`), and opens the **Calculation group** dialog.
+3. If the model does not discourage implicit measures yet, Celestory asks to turn on **Discourage implicit measures**, as Power BI does: visuals will no longer aggregate columns automatically. Select **Yes**.
+4. Celestory adds a table named **Calculation group** with one item, **Calculation item** (`SELECTEDMEASURE()`), and opens the **Calculation group** dialog.
 
 ![The Modeling tab in Report view: Manage relationships, New measure, Quick measure, New column, New table, New parameter, Calculation group, Manage roles, View as and Mark as date table](../images/model-data/model-data-modeling-ribbon.png)
 
@@ -82,8 +82,8 @@ ORDER BY 'Date'[Month], 'Time calc'[Name]
 ## Considerations and limitations
 
 - A calculation group table has no rows to show in Table view; Table view says so.
-- Calculation group tables cannot take part in relationships created in Lumen.
-- For how Lumen applies calculation items (precedence, recursion, `SELECTEDMEASURE`, format strings), see [Known differences from the Power BI engine](../dax/known-differences-from-the-power-bi-engine.md).
+- Calculation group tables cannot take part in relationships created in Celestory.
+- For how Celestory applies calculation items (precedence, recursion, `SELECTEDMEASURE`, format strings), see [Known differences from the Power BI engine](../dax/known-differences-from-the-power-bi-engine.md).
 
 ## Related content
 

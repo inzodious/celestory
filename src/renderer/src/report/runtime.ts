@@ -148,7 +148,7 @@ export function setDrill(pageName: string, visualName: string, state: DrillState
 }
 
 /**
- * A code visual also saves its drill state in its visual.json (`lumenCode.drill`, core/codevisual/drill.ts), so it is
+ * A code visual also saves its drill state in its visual.json (`celestoryCode.drill`, core/codevisual/drill.ts), so it is
  * kept on save / reopen and undo covers it. Native visuals keep drill state at runtime only.
  */
 function persistCodeVisualDrill(pageName: string, visualName: string, state: DrillState): void {

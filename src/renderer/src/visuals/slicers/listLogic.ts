@@ -48,7 +48,7 @@ export interface ClickOptions {
   ctrlMulti: boolean
   /** "Single select" on (PBI `strictSingleSelect`) */
   strictSingle: boolean
-  /** Force selection (Lumen extra): a click that would leave nothing selected is ignored */
+  /** Force selection (Celestory extra): a click that would leave nothing selected is ignored */
   force?: boolean
 }
 

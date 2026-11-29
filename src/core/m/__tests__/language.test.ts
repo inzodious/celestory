@@ -223,7 +223,7 @@ describe("evaluation", () => {
     expect(mError('((x as number) => x)("abc")').message).toBe('We cannot convert the value "abc" to type Number.');
     expect(mError("Text.Trim(1)").message).toBe("We cannot convert the value 1 to type Text.");
     expect(mError("if 1 then 2 else 3").message).toBe("We cannot convert the value 1 to type Logical.");
-    expect(mError('Table.FuzzyJoin(x, "a", x, "b")').message).toContain("not supported in Lumen yet");
+    expect(mError('Table.FuzzyJoin(x, "a", x, "b")').message).toContain("not supported in Celestory yet");
     const e = mError('let\n  a = 1,\n  b = Text.Upper(a)\nin b');
     expect(e.pos).toEqual({ line: 3, col: 7 });
   });

@@ -14,7 +14,7 @@ import { harness, type Harness } from './harness'
 let out = ''
 let ok = false
 try {
-  out = mkdtempSync(join(tmpdir(), 'lumen-lh-'))
+  out = mkdtempSync(join(tmpdir(), 'celestory-lh-'))
   execFileSync('node', ['datasets/src/node/cli.ts', 'generate', 'starlite', '--scale', 'tiny', '--out', out], { stdio: 'pipe', timeout: 120_000 })
   ok = true
 } catch {

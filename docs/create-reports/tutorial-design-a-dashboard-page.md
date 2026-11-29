@@ -4,7 +4,7 @@
 
 In this tutorial you build a one-page sales dashboard on the built-in sample: a row of KPI cards with icons, two
 slicers, a combo chart, a matrix, a theme, and a PDF of the result. It takes about 30 minutes and touches most of the
-report-building features of Lumen.
+report-building features of Celestory.
 
 ![The finished Dashboard page: four KPI cards with icons (Total Sales $6M, Margin % 46.7%, Orders 12K, Customers 1K) and two dropdown slicers for Year and Region along the top, a combo chart of Total Sales columns and a Margin % line by month on the left, and a matrix of Total Sales by category and year on the right, in the Innovate theme's light blue and yellow.](../images/create-reports/tutorial-design-a-dashboard-page-final.png)
 
@@ -18,7 +18,7 @@ In this tutorial, you:
 
 ## Prerequisites
 
-- Lumen installed and running. See [Get started](../get-started/README.md).
+- Celestory installed and running. See [Get started](../get-started/README.md).
 - The built-in sample: select **File > New > Sample report**, or **Try a sample** on the start screen. It is a
   fictional bike and outdoor retailer with sales from 2023 to 2025.
 
@@ -146,7 +146,7 @@ A notification says **Export complete** and offers **Show in folder**. The PDF h
 dashboard, and its text can be selected. The other export formats are described in
 [Export a report](export-a-report.md).
 
-To keep your work, save the report with **File > Save as** as a Power BI project (`.pbip`) or a Lumen bundle (`.wbi`).
+To keep your work, save the report with **File > Save as** as a Power BI project (`.pbip`) or a Celestory bundle (`.wbi`).
 
 ## What you learned
 
@@ -158,9 +158,9 @@ To keep your work, save the report with **File > Save as** as a Power BI project
 
 ## Considerations and limitations
 
-- The numbers come from the sample's generated data and can differ slightly between Lumen versions.
-- If an edit fails, Lumen shows an error message titled *Couldn't complete "…"* and leaves the page unchanged; see
-  [Frequently asked questions](../troubleshooting/faq.md#using-lumen).
+- The numbers come from the sample's generated data and can differ slightly between Celestory versions.
+- If an edit fails, Celestory shows an error message titled *Couldn't complete "…"* and leaves the page unchanged; see
+  [Frequently asked questions](../troubleshooting/faq.md#using-celestory).
 
 ## Related content
 

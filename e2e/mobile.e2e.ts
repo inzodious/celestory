@@ -1,12 +1,12 @@
 /** Mobile layout: place a visual on the phone canvas, format it for mobile only (Format pane), reset to desktop. */
 import { describe, expect, it } from 'vitest'
-import { useLumen, lumenEval, visualByTitle } from './harness'
+import { useCelestory, celestoryEval, visualByTitle } from './harness'
 
 describe('mobile layout', () => {
-  const lumen = useLumen({ route: { sample: '1' } })
+  const celestory = useCelestory({ route: { sample: '1' } })
 
   it('mobile-only title text: phone shows it, desktop keeps its own; reset restores', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     const name = await visualByTitle(page, 'Sales by category')
     await page.getByRole('radiogroup', { name: 'Layout' }).getByRole('radio', { name: /Mobile layout/ }).click()
     const pane = page.getByRole('complementary', { name: 'Page visuals' })
@@ -27,7 +27,7 @@ describe('mobile layout', () => {
     await input.fill('Category (phone)')
     await input.press('Enter')
     const docs = () =>
-      lumenEval(
+      celestoryEval(
         page,
         (l, n) => {
           const s = l.useApp.getState()

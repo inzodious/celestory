@@ -37,7 +37,7 @@ describe('icon edits in the document', () => {
     expect(svgOf(name)).toContain('stroke-width="1"')
     clearVisualIcon(page().name, name, IMAGE_VISUAL_SLOT)
     expect(activeIcon(report(), visual(name), IMAGE_VISUAL_SLOT)).toBeUndefined()
-    expect(Object.keys(report().resources).some((k) => k.includes('LumenIcon_'))).toBe(false)
+    expect(Object.keys(report().resources).some((k) => k.includes('CelestoryIcon_'))).toBe(false)
     useApp.getState().undo()
     expect(activeIcon(report(), visual(name), IMAGE_VISUAL_SLOT)?.icon).toEqual({ set: 'lucide', name: 'chart-pie', color: '#00AA00', strokeWidth: 1 })
   })

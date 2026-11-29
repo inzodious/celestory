@@ -82,12 +82,12 @@ export const DESTINATION_KINDS: DestinationKindInfo[] = [
     siteIsPath: true
   },
   {
-    kind: 'lumen-server',
-    label: 'Lumen Server',
-    help: 'Your own server for dashboards (server/ in the Lumen repository, run with Docker). It lists the dashboards it holds and can limit each one to a password or to approved Google accounts.',
+    kind: 'celestory-server',
+    label: 'Celestory Server',
+    help: 'Your own server for dashboards (server/ in the Celestory repository, run with Docker). It lists the dashboards it holds and can limit each one to a password or to approved Google accounts.',
     fields: [
       { key: 'url', label: 'Server address', placeholder: 'https://dashboards.example.com', required: true },
-      { key: 'token', label: 'Server token', secret: true, required: true, hint: 'Filled in by Sign in with Google. On a server without Google sign-in, paste its LUMEN_SERVER_TOKEN.' }
+      { key: 'token', label: 'Server token', secret: true, required: true, hint: 'Filled in by Sign in with Google. On a server without Google sign-in, paste its CELESTORY_SERVER_TOKEN.' }
     ],
     siteLabel: 'Dashboard name',
     siteHint: 'The address becomes <server>/d/<dashboard name>/.',
@@ -137,7 +137,7 @@ export const useDestinations = create<{ list: PublishDestination[]; loaded: bool
   }
 }))
 
-const SITES_KEY = 'lumen.publish.sites'
+const SITES_KEY = 'celestory.publish.sites'
 
 /** The site name last used for this report at this destination (per user). */
 export function rememberedSite(reportKey: string, destinationId: string): string | undefined {

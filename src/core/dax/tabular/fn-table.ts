@@ -1245,7 +1245,7 @@ defineFn(
 defineFn('KMEANSCLUSTERING', () => {
   throw new DaxError(
     'UNSUPPORTED',
-    'KMEANSCLUSTERING (the Power BI clustering feature) cannot be recomputed in Lumen: Power BI computes clusters with its own algorithm.'
+    'KMEANSCLUSTERING (the Power BI clustering feature) cannot be recomputed in Celestory: Power BI computes clusters with its own algorithm.'
   )
 }, { table: true })
 

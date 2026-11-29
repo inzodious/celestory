@@ -2,13 +2,13 @@
 
 > **Applies to:** Developers
 
-This article describes how Lumen holds a report in memory: the `ReportDocument` type, pages, visual containers,
+This article describes how Celestory holds a report in memory: the `ReportDocument` type, pages, visual containers,
 formatting objects and their selectors, how a formatting property is resolved, and how a write finds the entry to
 change. Read it before you write code that reads or edits `visual.json` or `page.json`.
 
 ## PBIR JSON is the model
 
-Lumen does not invent a parallel report model. The in-memory document is the PBIR JSON of a Power BI report
+Celestory does not invent a parallel report model. The in-memory document is the PBIR JSON of a Power BI report
 (*PBIR* is the Power BI enhanced report format: one JSON file per page and per visual), loosely typed and kept as
 it was read. Editing a report means mutating that JSON; saving it means writing it back. Older layouts are
 converted into the same shape when they are loaded (see [File format input and output](file-format-io.md)).
@@ -46,7 +46,7 @@ export interface ReportDocument {
 
 ## Pages
 
-A `PageDocument` holds the folder name (`name`) and the parsed `page.json` (`json`). The fields Lumen reads most:
+A `PageDocument` holds the folder name (`name`) and the parsed `page.json` (`json`). The fields Celestory reads most:
 `displayName`, `displayOption` (`FitToPage`, `FitToWidth`, `ActualSize`), `width` and `height` (default 1280 x
 720), `visibility` (`HiddenInViewMode` for a hidden page), `filterConfig.filters` (page-level filters), `objects`
 (page background, wallpaper, and so on) and `pageBinding` (drill-through and tooltip pages).
@@ -148,7 +148,7 @@ formatting); `isDataBound` detects those and `decodeValue` returns them raw for 
 ### The `{ id: 'default' }` group rule
 
 Current Power BI writes `selector: { id: 'default' }` for the default formatting of the new card and other
-new-format visuals; older reports and Lumen leave the selector out. Every reader treats the two alike and takes
+new-format visuals; older reports and Celestory leave the selector out. Every reader treats the two alike and takes
 the **first** entry, in array order, that holds the property.
 
 A writer that matched selectors exactly would put an edit of a `{ id: 'default' }` report into a new selector-less

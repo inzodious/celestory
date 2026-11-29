@@ -2,14 +2,14 @@
 
 > **Applies to:** Developers
 
-This article explains how Lumen is put together: its processes, its source layers and the path a report takes from
+This article explains how Celestory is put together: its processes, its source layers and the path a report takes from
 a file on disk to pixels on the canvas. Read it first; every other developer article zooms into one part of this
 picture. The contract tables in [ARCHITECTURE.md](../ARCHITECTURE.md) list the files that form the integration
 surface.
 
 ## Processes
 
-Lumen is an Electron application with three kinds of code, each in its own process or context.
+Celestory is an Electron application with three kinds of code, each in its own process or context.
 
 | Process | Source | Runs | Responsibilities |
 |---|---|---|---|
@@ -21,7 +21,7 @@ The renderer runs with `contextIsolation: true`, `nodeIntegration: false` and `w
 (`createWindow()` in `src/main/index.ts`). It never touches Node APIs directly; anything that needs the operating
 system goes through `window.wbi`. See [The host bridge and IPC](the-host-bridge-and-ipc.md).
 
-![The Lumen window with the built-in sample open: title bar, ribbon, the report canvas with cards, charts and a table, and the Filters, Visualizations and Data panes. Everything in the window is drawn by the renderer process.](../images/developer/architecture-overview-renderer.png)
+![The Celestory window with the built-in sample open: title bar, ribbon, the report canvas with cards, charts and a table, and the Filters, Visualizations and Data panes. Everything in the window is drawn by the renderer process.](../images/developer/architecture-overview-renderer.png)
 
 > [!NOTE]
 > There are no web workers today. The DAX engine, the M engine and the file decoders run on the renderer's main
@@ -162,7 +162,7 @@ The same binary runs in three automation modes, chosen by environment variables 
 - **Capture** (`WBI_CAPTURE`): render one route and save a PNG. Used by `scripts/capture.sh`.
 - **Sweep** (`WBI_SWEEP`): the renderer opens a report, renders every page and writes status JSON and PNGs. Used by
   `scripts/sweep.sh`. See [The sweep](the-sweep.md).
-- **End-to-end** (`LUMEN_E2E=1`): a throwaway profile and test hooks on `window.__lumen`, driven by Playwright. See
+- **End-to-end** (`CELESTORY_E2E=1`): a throwaway profile and test hooks on `window.__celestory`, driven by Playwright. See
   [End-to-end tests](end-to-end-tests.md).
 
 All three wait on the readiness signals in `src/renderer/src/app/readiness.ts` (`body[data-wbi-ready]` and
@@ -178,7 +178,7 @@ All three wait on the readiness signals in `src/renderer/src/app/readiness.ts` (
 - **Two DAX engines in the tree.** The production engine is `src/core/dax/tabular/`. The files directly in
   `src/core/dax/` are an older, vendored engine kept as a reference; the `#/modeling-test` developer route and some
   tests still use it. New work goes into `dax/tabular`.
-- **PBIX writing is experimental.** Lumen's ABF, XPress9 and VertiPaq writers produce the DataModel; see
+- **PBIX writing is experimental.** Celestory's ABF, XPress9 and VertiPaq writers produce the DataModel; see
   [File-format I/O](file-format-io.md#writing-a-datamodel-stage-e).
 - **Main checks every file path and new source.** Renderer requests through `fs:*`, connectors and publish go
   through `src/main/access.ts`, which asks before anything outside the folders the user opened.

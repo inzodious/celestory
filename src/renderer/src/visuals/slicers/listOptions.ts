@@ -27,7 +27,7 @@ export interface OrderOptions {
 
 /**
  * Order items. The engine returns values in the column's sort order (Sort by column honored); PBI's
- * sortDefinition only flips it. Lumen sorts: by label, by row count, by a measure; blanks stay last
+ * sortDefinition only flips it. Celestory sorts: by label, by row count, by a measure; blanks stay last
  * for count/measure sorts. "Selected first" is a stable partition applied last.
  */
 export function orderItems<T extends OrderableItem>(items: T[], o: OrderOptions): T[] {

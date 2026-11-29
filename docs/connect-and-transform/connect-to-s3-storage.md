@@ -5,7 +5,7 @@
 List and read files in an Amazon S3 bucket or any S3-compatible object store: MinIO (including NAS apps such as TrueNAS), Garage, Cloudflare R2, Backblaze B2 and others. The connector works like the Folder connector, and also finds Delta tables in the bucket.
 
 > [!NOTE]
-> **Not exercised against a live server for this documentation.** The connector is covered by Lumen's integration tests against a MinIO container (`LUMEN_IT=1`), which were not run for this article, and by unit tests of bucket listing and Delta reads. This article is written from the code (`src/renderer/src/dialogs/getdata/ConnectorDialogs.tsx`, `src/main/ipc/connectors/s3.ts`, `src/core/m/lib/connectors.ts`) and those tests.
+> **Not exercised against a live server for this documentation.** The connector is covered by Celestory's integration tests against a MinIO container (`CELESTORY_IT=1`), which were not run for this article, and by unit tests of bucket listing and Delta reads. This article is written from the code (`src/renderer/src/dialogs/getdata/ConnectorDialogs.tsx`, `src/main/ipc/connectors/s3.ts`, `src/core/m/lib/connectors.ts`) and those tests.
 
 ## Prerequisites
 
@@ -34,18 +34,18 @@ The credentials are saved in the credential store for the endpoint when you sele
 - **Combine files**: **Combined CSV files (n files)** and **Combined Parquet files (n files)** when the prefix holds several files of that kind. The query filters the list on the extension, reads each file and appends them with `Table.Combine`.
 - **Files**: up to 300 individual CSV, TSV, text, Parquet and JSON files, each read with the matching function (JSON files with `Table.FromRecords(Json.Document(…))`).
 
-The query starts with `AmazonS3.Contents("<bucket>", [Endpoint="…", Region="…", Prefix="…"])`; `ForcePathStyle=false` is added when you clear **Path-style addressing**. `AmazonS3.Contents` is a Lumen connector; Power BI Desktop does not have it.
+The query starts with `AmazonS3.Contents("<bucket>", [Endpoint="…", Region="…", Prefix="…"])`; `ForcePathStyle=false` is added when you clear **Path-style addressing**. `AmazonS3.Contents` is a Celestory connector; Power BI Desktop does not have it.
 
 ## Considerations and limitations
 
-- Listings are paged; object bodies are downloaded whole when a query needs them. Nothing is folded: filters on file contents run in Lumen.
-- Cancelling a refresh does not stop a download that is running; Lumen stops waiting and discards the result. See [Refresh data](refresh-data.md).
+- Listings are paged; object bodies are downloaded whole when a query needs them. Nothing is folded: filters on file contents run in Celestory.
+- Cancelling a refresh does not stop a download that is running; Celestory stops waiting and discards the result. See [Refresh data](refresh-data.md).
 - **Default credential chain** works with AWS only; other services need keys or a profile.
 - Delta tables with deletion vectors are refused, as with [lakehouse folders](connect-to-a-lakehouse-folder-or-duckdb.md).
 
 ## Differences from Power BI Desktop
 
-Power BI Desktop has no S3 connector. A report that uses `AmazonS3.Contents` refreshes only in Lumen.
+Power BI Desktop has no S3 connector. A report that uses `AmazonS3.Contents` refreshes only in Celestory.
 
 ## Related content
 

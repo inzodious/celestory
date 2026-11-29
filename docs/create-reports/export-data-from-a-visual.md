@@ -9,7 +9,7 @@ it, what the file contains and the row limits.
 
 ## Prerequisites
 
-- A report open in Lumen with a data visual (chart, table, matrix, card, slicer, map, AI visual). Text boxes, shapes,
+- A report open in Celestory with a data visual (chart, table, matrix, card, slicer, map, AI visual). Text boxes, shapes,
   images and buttons have no data; their **Export data** entry is disabled.
 
 ## Export the data

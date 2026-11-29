@@ -19,7 +19,7 @@ export function buildMenu(win: BrowserWindow): void {
         { label: 'Save As…', click: send('file.saveAs') },
         { label: 'Export PDF…', click: send('file.export.pdf') },
         { type: 'separator' },
-        { label: 'About Lumen', click: send('help.about') },
+        { label: 'About Celestory', click: send('help.about') },
         { role: 'quit', label: 'Exit' }
       ]
     },

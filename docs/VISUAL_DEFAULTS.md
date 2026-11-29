@@ -1,6 +1,6 @@
 # Visual defaults (base theme CY24SU10)
 
-What an **unformatted** visual looks like in Lumen (fields added, nothing set in the format pane) compared with
+What an **unformatted** visual looks like in Celestory (fields added, nothing set in the format pane) compared with
 Power BI Desktop's defaults, property by property. Defaults resolve in this order: `visual.objects` → theme
 `visualStyles` (custom theme, then the base theme `src/core/report/themes/CY24SU10.json`) → the fallback in code
 (`visuals/common/fmtProps.ts` `PBI`, per-visual format cards).
@@ -17,7 +17,7 @@ Text sizes are in points (1pt = 4/3 px at 100% zoom).
 
 ## Charts (column, bar, line, area, combo, ribbon, waterfall, funnel, scatter, pie, donut, treemap, maps, gauge, KPI)
 
-| Visual | Property | Lumen value | PBI default | Source |
+| Visual | Property | Celestory value | PBI default | Source |
 |---|---|---|---|---|
 | all charts | Axis titles | shown; `title` text class (DIN 12pt #252423) | `title` class; `categoryAxis/valueAxis.showAxisTitle: true` | CY24SU10.json `visualStyles.*.*.categoryAxis/valueAxis`; Learn text classes ("Category axis title", "Value axis title"); sampled #252423 on a PBI render (Learn column-formatting.png) |
 | all charts | Category axis labels | Segoe UI 9pt #605E5C; a report theme whose `label` class sets another size (or face) draws them at that size (face); a theme `lightLabel` class wins | #605E5C (`lightLabel`, which inherits face and size from `label`); Learn's class table implies 10pt | Learn text classes (derived classes override only their own properties) + structural colors; pixel heights on Learn column-formatting.png match the 9pt value-axis labels (±1px), so 9pt is kept for the base theme's 10pt label. Cartesian charts only (waterfall / scatter keep 9pt) |
@@ -32,7 +32,7 @@ Text sizes are in points (1pt = 4/3 px at 100% zoom).
 | combo | Secondary value axis | own automatic range and ticks (not on the primary gridlines, zeros not level); `valueAxis.alignZeros` extends the axes so the zeros line up | same | Power BI render of a combo chart with a negative line |
 | all charts | Data labels (outside / on lines / stacked totals / funnel, waterfall outside / map category labels) | Segoe UI 9pt **#605E5C** (was #252423) | `smallLightLabel` #605E5C 9pt | Learn text classes ("Data labels"); sampled #605E5C on pie detail labels and scatter category labels in Learn column-formatting.png |
 | all charts | Data labels inside bars / slices | contrast color (white on dark fills, #252423 on light) | contrast with the fill | Learn structural colors (label background when inside/outside) + PBI renders |
-| all charts | Visual title | DIN 12pt #252423 (`title` text class), regular weight | `title` class | CY24SU10.json text classes; a Power BI Desktop render of the Retail Analysis sample (Learn column-cross.png, scale derived from the selected visual's frame vs its layout size) measures cap height ≈ 12 px and x-height ≈ 8.4 px at 100% = 12pt, not the 14pt Learn's `largeTitle` row implies. Lumen has no DIN face bundled: the title falls back to the Segoe-metric font (glyphs sit ≈ 1 px lower, text runs wider) |
+| all charts | Visual title | DIN 12pt #252423 (`title` text class), regular weight | `title` class | CY24SU10.json text classes; a Power BI Desktop render of the Retail Analysis sample (Learn column-cross.png, scale derived from the selected visual's frame vs its layout size) measures cap height ≈ 12 px and x-height ≈ 8.4 px at 100% = 12pt, not the 14pt Learn's `largeTitle` row implies. Celestory has no DIN face bundled: the title falls back to the Segoe-metric font (glyphs sit ≈ 1 px lower, text runs wider) |
 | line / area | Line width / markers | 3px (theme `lineStyles.strokeWidth`), markers off | 3px | CY24SU10.json `visualStyles.*.*.lineStyles` |
 | line | Forecast | gray #605E5C solid 2px line, band fill = line color at 80% transparency, 10 points, 95%, automatic seasonality | `forecast.matchSeriesInterpolation: true`; line color = firstLevelElements per Learn structural table | CY24SU10.json `lineChart.forecast`; Learn structural colors ("Line chart forecast line color"); transform parameters from real PBIR (Microsoft BCApps reports). Line color kept gray like the other analytics lines (Learn says foreground #252423; unverified on a render) |
 | column / bar | Inner padding / minimum category width | 20% / 20px | 20% / 20px | PBI format pane defaults (`categoryAxis.innerPadding`, `preferredCategoryWidth`) |
@@ -61,9 +61,9 @@ Text sizes are in points (1pt = 4/3 px at 100% zoom).
 
 ## Visual container (title, subtitle, divider, spacing, padding)
 
-| Element | Property | Lumen value | PBI default | Source |
+| Element | Property | Celestory value | PBI default | Source |
 |---|---|---|---|---|
-| container | Padding | data visuals: top 0, right / bottom / left 5 px; elements (text box, shape, image, buttons, navigators): 5 px all around | not published ("default values vary by visual type") | Measured on the Power BI Desktop render of the Retail Analysis sample (four chart / map visuals without padding settings): title text starts 3.2–3.3 px below the container's top edge and ≈ 6 px from its left edge; Lumen lands within 1 px with 0 / 5. Element padding is **unverified** (kept from before: the text box on the same render sits lower than 0 px would give) |
+| container | Padding | data visuals: top 0, right / bottom / left 5 px; elements (text box, shape, image, buttons, navigators): 5 px all around | not published ("default values vary by visual type") | Measured on the Power BI Desktop render of the Retail Analysis sample (four chart / map visuals without padding settings): title text starts 3.2–3.3 px below the container's top edge and ≈ 6 px from its left edge; Celestory lands within 1 px with 0 / 5. Element padding is **unverified** (kept from before: the text box on the same render sits lower than 0 px would give) |
 | title | Font | the stored family decides the face: "Segoe UI Semibold" (also as `'Segoe UI Semibold', wf_segoe-ui_semibold, helvetica, arial, sans-serif`) = weight 600, never bold; Bold / Italic / Underline are separate flags; size in points (also when stored as a string) | same | Format pane font list; PBIR literals |
 | fonts | Segoe UI Semibold stand-in | 'Lumen Sans Semibold': Selawik Regular outlines emboldened to ≈ 0.102 em stems, Selawik Semibold advances / kerning (`scripts/fonts/make-semibold.py`) | Segoe UI Semibold | Selawik's own Semibold is ≈ 84% of the way from Regular to Bold in stem width, so semibold titles / headers read as bold next to bold text. On a Power BI render, semibold title stems measure ≈ 1.3× the regular stems (ratio stem / cap height), Selawik Semibold would give 1.6×; title widths match Selawik Semibold's advances. **Approximation** (perceptual), not Segoe UI's outlines |
 | title | Line height | the font's own (`normal`; Segoe UI 1.33) | not set by Power BI | Measured: a 9pt Segoe title + 5 px spacing puts the subtitle's line 21 px lower |
@@ -76,7 +76,7 @@ Text sizes are in points (1pt = 4/3 px at 100% zoom).
 
 ## Tables, matrices and cards
 
-| Visual | Property | Lumen value | PBI default | Source |
+| Visual | Property | Celestory value | PBI default | Source |
 |---|---|---|---|---|
 | table / matrix | Values font | Segoe UI 10pt `foreground` (#252423) | Segoe UI 10pt #252423 (`label` class) | Learn "Create custom report themes" text-class table (label: table and matrix values / grid) |
 | table / matrix | Column header font | Segoe UI 10pt regular, `foreground` | `label` class (regular). Structural table also lists "table and matrix header font color" under secondLevelElements (#605E5C); current-PBI screenshots show headers in the foreground color | Learn text-class + structural-color tables; Learn matrix screenshot (power-bi-matrix-create.png, header text = foreground) |
@@ -119,7 +119,7 @@ Text sizes are in points (1pt = 4/3 px at 100% zoom).
 
 ## Slicers
 
-| Visual | Property | Lumen value | PBI default | Source |
+| Visual | Property | Celestory value | PBI default | Source |
 |---|---|---|---|---|
 | slicer (all styles) | Header font | Segoe UI Semibold 10pt, theme foreground (#252423) | Segoe UI Semibold ≈10pt, #252423 | Learn screenshots (date-picker.png, slider-handles-round.png: cap height ≈9.3 px at 1x, color #242424) + themes doc "firstLevelElements: Slicer header font color". Note: themes doc text-class table lists "Slicer header" under `title` (DIN 12pt); rendered PBI headers don't match that, kept the measured value |
 | slicer (Vertical list, Tile) | Item font | Segoe UI 10pt, foregroundNeutralSecondary (#605E5C) | Segoe UI 10pt #605E5C | Learn report-themes-create-custom: `lightLabel` (#605E5C) → "Slicer items"; `secondLevelElements` → "Slicer item font color"; tile screenshot (select-all-is-not-filtering.png) unselected text #616161. Was #252423 |
@@ -137,17 +137,17 @@ Text sizes are in points (1pt = 4/3 px at 100% zoom).
 | slicer (Date picker) | Restatement (`relativeText`) | Segoe UI 10pt #616161, shown; manual selections show "Selected: <range>" | #616161; "Selected: …" line under manual ranges | Learn date-picker.png, slider-handles-round.png. New |
 | slicer (Date picker) | Calendar button (`calendarButton`) | 22 px square, 1 px #C8C6C4 outline, 4 px corners, #616161 Fluent CalendarLtr / CalendarSync icon, no fill | same (33 px at 150 %) | Learn date-picker.png (measured). New |
 | slicer (Date picker) | Slider | 2 px #707070 track, #242424 selection, 20 px white round handles, #242424 border | #707070 track, white handles with dark border, "Size 20 px" | Learn date-picker.png, slider-handles-round.png (format pane shows 20 px). Selected-range color isn't visible in any screenshot (approximation) |
-| slicer (Date picker) | Flyout | 252 px wide, white, 4 px corners, Fluent shadow; tabs Manual / Relative (2 px #377666 underline); month title + ↑ ↓; 32 px day cells Sun–Sat; selected days #377666 circles, range band #C2D5D1; Apply = #377666, white semibold, 4 px corners | same | Learn date-picker.png and relative-date-range-slicer-filter-01.png (measured colors). Start/end text inputs and Today/First/Last links in the Manual tab are Lumen additions |
+| slicer (Date picker) | Flyout | 252 px wide, white, 4 px corners, Fluent shadow; tabs Manual / Relative (2 px #377666 underline); month title + ↑ ↓; 32 px day cells Sun–Sat; selected days #377666 circles, range band #C2D5D1; Apply = #377666, white semibold, 4 px corners | same | Learn date-picker.png and relative-date-range-slicer-filter-01.png (measured colors). Start/end text inputs and Today/First/Last links in the Manual tab are Celestory additions |
 | slicer (Date picker) | Relative tab | "<Field> is in the [Last]" / "[N] [Months]" / "From [Today/First date/Last date]" / "Offset by [0]" / Apply | same rows | Learn relative-date-range-slicer-filter-01.png |
 | slicer (Relative date) | Range caption | item font −1pt, #605E5C | restated range under the controls | unchanged |
 | advancedSlicerVisual (button slicer) | Buttons | white, 1 px #E1DFDD, 4 px corners, Segoe UI Semibold 11pt #252423 value, 9pt #605E5C label | same | Learn button-slicer-highlight-valid-selections.png (re-measured: border #D1D1D1 AA, label #242424, value #616161); unchanged |
 
 ## Elements (text box, shapes, buttons, navigators, image, smart narrative)
 
-| Visual | Property | Lumen value | PBI default | Source |
+| Visual | Property | Celestory value | PBI default | Source |
 |---|---|---|---|---|
 | Text box | visualHeader.show / general.keepLayerOrder | false / true | false / true | CY24SU10.json visualStyles.textbox |
-| Text box | Run font (no textStyle) | theme `label` text class (default theme: Segoe UI 10pt #252423) | Segoe UI, theme label class (10pt #252423) | CY24SU10.json textClasses.label; measured on a Power BI render of a report whose custom theme sets label = 12pt: its unstyled text box text measures 12–12.7pt (was a fixed 10pt in Lumen) |
+| Text box | Run font (no textStyle) | theme `label` text class (default theme: Segoe UI 10pt #252423) | Segoe UI, theme label class (10pt #252423) | CY24SU10.json textClasses.label; measured on a Power BI render of a report whose custom theme sets label = 12pt: its unstyled text box text measures 12–12.7pt (was a fixed 10pt in Celestory) |
 | Text box | Dynamic value (+ Value / smart narrative) | underlined, 1px, theme data color 1, edit mode only | underlined in theme color 1 in Desktop / service edit mode; plain in reading view | Microsoft Learn "Add text boxes, shapes, and smart narratives" ("The smart narrative underlines values found in the data") + its screenshot; Fabric community threads (underline colour = theme colour #1, not shown in reading view) |
 | Smart narrative (text box) | Summaries | HighPointLowPoint (10001), AggregateSummary (430xx), KPISummary (560xx) computed from engine.summarize | same transforms / template ids | PBIR of the Microsoft "Regional Sales" sample (values `Transform` + `TemplateIdColumnRole` switches); template selection inferred from template texts |
 | Smart narrative (text box) | Paragraph spacing | blank line between summaries | blank line between summaries | Learn smart-narrative screenshot; Regional Sales sample newline switches |
@@ -170,14 +170,14 @@ Text sizes are in points (1pt = 4/3 px at 100% zoom).
 | Bookmark navigator | Styling, selected = last applied bookmark, all bookmarks by default | same as page navigator | same | Learn navigators article ("By default, the bookmark navigator shows all bookmarks"; "The selected button corresponds to the last selected bookmark") |
 | Image | background.show / visualHeader.show / lockAspect.show | false / false / true | false / false / true | CY24SU10.json visualStyles.image |
 | Image | Scaling | Normal | Normal | PBIR `scaling` enum (Normal/Fit/Fill); PBI's format pane starts at Normal — unverified by doc |
-| Narrative (aiNarratives) | Text | Segoe UI 11pt #252423, values underlined in theme colour 1 in edit mode | Copilot-generated text with citations | Lumen approximation: template text from the shared insight engine (no Copilot); styling follows smart narrative |
+| Narrative (aiNarratives) | Text | Segoe UI 11pt #252423, values underlined in theme colour 1 in edit mode | Copilot-generated text with citations | Celestory approximation: template text from the shared insight engine (no Copilot); styling follows smart narrative |
 
 ## Known open questions
 
 * Learn's text-class table (category-axis labels and legend = `lightLabel`, inheriting 10pt; gauge labels 12pt;
   multi-row card 12pt) disagrees with measured renders and the format-pane defaults (9pt / 8pt / ≈ 8–9pt / 10pt).
-  Lumen keeps the measured values.
+  Celestory keeps the measured values.
 * Learn's structural-color table puts axis gridlines and the gauge arc in `thirdLevelElements` (#F3F2F1); renders
-  of the base theme show darker dotted gridlines (≈ #C8C6C4). Lumen keeps #C8C6C4.
+  of the base theme show darker dotted gridlines (≈ #C8C6C4). Celestory keeps #C8C6C4.
 * Newer base themes ("Classic 2026", "Fluent 2") change many of these defaults (axis titles off, solid gridlines,
-  bottom legends, subtitles). Lumen implements the CY24SU10 defaults; reports that embed another base theme use it.
+  bottom legends, subtitles). Celestory implements the CY24SU10 defaults; reports that embed another base theme use it.

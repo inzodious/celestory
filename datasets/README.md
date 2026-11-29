@@ -1,7 +1,7 @@
-# Lumen datasets — fictional lakehouses for BI portfolios
+# Celestory datasets — fictional lakehouses for BI portfolios
 
 Seven made-up companies, each shipped as a **complete Microsoft Fabric–style lakehouse**: messy bronze landing
-files, cleaned silver tables, a gold star schema in **Delta Lake**, a ready-to-open **Power BI / Lumen semantic
+files, cleaned silver tables, a gold star schema in **Delta Lake**, a ready-to-open **Power BI / Celestory semantic
 model (TMDL)** with 38–40 measures, and a starter **PBIR report**. Pair them with your own report templates for
 portfolio work, use them to practise Power Query cleaning, or point DuckDB/Spark at them.
 
@@ -94,7 +94,7 @@ monthly batches, with partition buffers capped, so memory stays bounded.
 
 ## Using the datasets
 
-### Lumen
+### Celestory
 
 Open `<universe>/<Name>.pbip` (File ▸ Open). The model and report load directly. To get data in the app without
 touching disk, generate a sample in memory (pure TypeScript, works in the renderer or a worker):
@@ -166,13 +166,13 @@ could recover, so you can diff your result against it.
 
 ```text
 datasets/src/
-├── core/                 pure TypeScript (no Node APIs): usable from the Lumen renderer
+├── core/                 pure TypeScript (no Node APIs): usable from the Celestory renderer
 │   ├── prng.ts           seeded sfc32 + distributions (normal, log-normal, Poisson, gamma/beta, Zipf…)
 │   ├── calendar.ts       date math, fiscal calendars, holidays, date/time dimension rows
 │   ├── scd2.ts           SCD Type 2 rows + point-in-time key lookup
 │   ├── chaos.ts          bronze issue injectors and the detectors that prove them
 │   ├── schema.ts         TableSpec / IssueDoc / Universe contract, column → model-name labels
-│   ├── runner.ts         context, framework date/time dims, batches → TableData (Lumen's value contract)
+│   ├── runner.ts         context, framework date/time dims, batches → TableData (Celestory's value contract)
 │   ├── validate.ts       grain, FK, SCD2 and non-null validation; check.ts helps write invariants
 │   ├── semantic/         SemanticModel builder, TMDL writer, PBIP/PBIR files
 │   ├── readme.ts         per-universe README (Mermaid ER, catalog, issues, measures)
@@ -184,7 +184,7 @@ datasets/src/
 To add a universe, copy `universes/starlite/`, register it in `universes/index.ts`, and run
 `npx vitest run datasets -t <id>`. The generic suite then enforces the rules: determinism, the tiny budget,
 grain/FK/SCD2 validity, `invariants()`, every documented issue detectable, every DAX reference resolving and
-evaluating in Lumen's engine, TMDL round-trip, Delta/Parquet validity and byte-identical regeneration.
+evaluating in Celestory's engine, TMDL round-trip, Delta/Parquet validity and byte-identical regeneration.
 
 ## Tests
 

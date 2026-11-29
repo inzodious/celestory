@@ -1,15 +1,15 @@
 /**
- * Animation pane (Lumen extension): the page's sequence with a timeline, drag to reorder, the selected visual's start,
+ * Animation pane (Celestory extension): the page's sequence with a timeline, drag to reorder, the selected visual's start,
  * duration, curve and hover effect, page transition timing, and Play. Hover effects play in reading view and stay on
  * the canvas.
  */
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { Page } from 'playwright-core'
-import { OUT_DIR, useLumen, goToPage, lumenEval, settle, deselectAll } from './harness'
+import { OUT_DIR, useCelestory, goToPage, celestoryEval, settle, deselectAll } from './harness'
 
 const motionOf = (json: any): any => {
-  const a = (json?.annotations ?? []).find((x: any) => x.name === 'Lumen_Motion')
+  const a = (json?.annotations ?? []).find((x: any) => x.name === 'Celestory_Motion')
   return a ? JSON.parse(a.value) : {}
 }
 
@@ -26,15 +26,15 @@ async function spin(page: Page, label: string, value: number): Promise<void> {
   await input.press('Enter')
 }
 
-const visualJson = (page: Page, name: string) => lumenEval(page, (l, n) => l.useApp.getState().project!.report!.pages.flatMap((p) => p.visuals).find((v) => v.name === n)!.json, name)
+const visualJson = (page: Page, name: string) => celestoryEval(page, (l, n) => l.useApp.getState().project!.report!.pages.flatMap((p) => p.visuals).find((v) => v.name === n)!.json, name)
 const sequence = (page: Page) => pane(page).locator('.wbi-anim__list > .wbi-anim__row').evaluateAll((rows) => rows.map((r) => r.getAttribute('data-visual')!))
-const shot = (page: Page, name: string) => (process.env['LUMEN_DEMO_SHOTS'] ? page.screenshot({ path: join(process.env['LUMEN_DEMO_SHOTS'], name) }) : page.screenshot({ path: join(OUT_DIR, name) }))
+const shot = (page: Page, name: string) => (process.env['CELESTORY_DEMO_SHOTS'] ? page.screenshot({ path: join(process.env['CELESTORY_DEMO_SHOTS'], name) }) : page.screenshot({ path: join(OUT_DIR, name) }))
 
 describe('animation pane', () => {
-  const lumen = useLumen({ route: { sample: '1' } })
+  const celestory = useCelestory({ route: { sample: '1' } })
 
   it('lists the sequence, reorders it by drag and drop and sets the selected visual', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     await goToPage(page, 'Overview')
     await settle(page)
     await deselectAll(page)
@@ -66,7 +66,7 @@ describe('animation pane', () => {
     await pick(page, 'Page transition', 'Push')
     await spin(page, 'Transition duration (ms)', 700)
     await pick(page, 'Transition curve', 'Overshoot')
-    await expect.poll(() => lumenEval(page, (l) => l.useApp.getState().project!.report!.pages.find((p) => p.json?.displayName === 'Overview')!.json)).toSatisfy((j: any) => {
+    await expect.poll(() => celestoryEval(page, (l) => l.useApp.getState().project!.report!.pages.find((p) => p.json?.displayName === 'Overview')!.json)).toSatisfy((j: any) => {
       const m = motionOf(j)
       return m.transition === 'push' && m.transitionDuration === 700 && m.transitionEasing === 'overshoot'
     })
@@ -78,21 +78,21 @@ describe('animation pane', () => {
   })
 
   it('plays the sequence with a playhead and enlarges a visual on hover inside the canvas', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     const seq = await sequence(page)
-    await lumenEval(page, (l) => l.setMotion('on'))
+    await celestoryEval(page, (l) => l.setMotion('on'))
     await pane(page).getByRole('button', { name: 'Play', exact: true }).click()
     await expect.poll(() => pane(page).locator('.wbi-anim__playhead').count()).toBeGreaterThan(0)
     // the visuals run their entrances with the sequence's delays
     await expect.poll(() => page.evaluate(() => document.getAnimations().filter((a) => a.id === 'wbi-motion').length)).toBeGreaterThan(0)
 
     const target = seq[0]
-    await lumenEval(page, (l, n) =>
+    await celestoryEval(page, (l, n) =>
       l.useApp.getState().mutateReport('Hover', (r) => {
         const v = r.pages.flatMap((p) => p.visuals).find((x) => x.name === n)!
-        v.json.annotations = [...(v.json.annotations ?? []).filter((a: any) => a.name !== 'Lumen_Motion'), { name: 'Lumen_Motion', value: JSON.stringify({ hover: 'enlarge', hoverAmount: 10 }) }]
+        v.json.annotations = [...(v.json.annotations ?? []).filter((a: any) => a.name !== 'Celestory_Motion'), { name: 'Celestory_Motion', value: JSON.stringify({ hover: 'enlarge', hoverAmount: 10 }) }]
       }), target)
-    await lumenEval(page, (l) => l.useApp.getState().setEditMode(false))
+    await celestoryEval(page, (l) => l.useApp.getState().setEditMode(false))
     await settle(page)
     const vc = page.locator(`.wbi-page .wbi-vc[data-visual="${target}"]`)
     await expect.poll(() => vc.getAttribute('data-hover')).toBe('enlarge')
@@ -102,7 +102,7 @@ describe('animation pane', () => {
     expect(await page.locator('.wbi-page').evaluate((e) => getComputedStyle(e).overflow)).toBe('hidden')
     await shot(page, 'hover-enlarge.png')
     await page.mouse.move(2, 2)
-    await lumenEval(page, (l) => {
+    await celestoryEval(page, (l) => {
       l.setMotion(null)
       l.useApp.getState().setEditMode(true)
     })

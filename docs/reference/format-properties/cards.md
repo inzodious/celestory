@@ -312,7 +312,7 @@ PBIR object `image`. The card has an on/off switch (`show`).
 |---|---|---|---|
 | Image source | `imageType` | List: Select from data, Image URL |  |
 | URL | `imageUrl` | Text |  |
-| Icon | `lumenIcon` | Icon |  |
+| Icon | `celestoryIcon` | Icon |  |
 | Position | `position` | List: Left, Right, Top, Bottom |  |
 | Image fit | `fit` | List: Fit, Fill, Stretch, Center |  |
 | Image area size (%) | `imageAreaSize` | Whole number (0 to 100) | 50 |
@@ -337,7 +337,7 @@ PBIR object `cardImage`. The card has an on/off switch (`show`).
 |---|---|---|---|
 | Image source | `imageType` | List: Image URL, Select from data |  |
 | URL | `imageUrl` | Text |  |
-| Icon | `lumenIcon` | Icon |  |
+| Icon | `celestoryIcon` | Icon |  |
 | Image fit | `imageUrlFit` | List: Fit, Fill, Stretch, Center |  |
 | Image fit (data) | `imageDataFit` | List: Fit, Fill, Stretch, Center |  |
 | Image height (px) | `imageHeight` | Whole number (0 to …) |  |

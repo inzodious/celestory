@@ -58,7 +58,7 @@ export function writeParquet(columns: ColumnSpec[], table: TableData, rows?: num
     schema,
     rowGroupSize: 100_000,
     statistics: true,
-    createdBy: 'lumen-datasets (hyparquet-writer)'
+    createdBy: 'celestory-datasets (hyparquet-writer)'
   })
   return new Uint8Array(buf)
 }

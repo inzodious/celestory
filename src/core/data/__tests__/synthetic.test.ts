@@ -1001,11 +1001,11 @@ describe('tmdl-lite', () => {
 })
 
 // ---------------------------------------------------------------------------------------------
-// Optional external corpus of PBIP projects (TMDL + PBIR, no data), read-only. Set LUMEN_CORPUS_DIR to enable.
+// Optional external corpus of PBIP projects (TMDL + PBIR, no data), read-only. Set CELESTORY_CORPUS_DIR to enable.
 // Only generic properties are asserted; nothing from the corpus is named here.
 // ---------------------------------------------------------------------------------------------
 
-const CORPUS = process.env.LUMEN_CORPUS_DIR ?? ''
+const CORPUS = process.env.CELESTORY_CORPUS_DIR ?? ''
 
 function findSemanticModels(dir: string, depth = 0): string[] {
   if (depth > 3 || !existsSync(dir)) return []
@@ -1067,7 +1067,7 @@ async function loadCorpusProject(dir: string): Promise<ProjectDocument> {
   return loadPbipLite(dir)
 }
 
-describe.skipIf(!process.env.LUMEN_CORPUS_DIR)('generateSyntheticData — external corpus', () => {
+describe.skipIf(!process.env.CELESTORY_CORPUS_DIR)('generateSyntheticData — external corpus', () => {
   const models = findSemanticModels(CORPUS)
 
   it('finds the corpus models', () => {

@@ -46,9 +46,9 @@ You can also resize a column by dragging the edge of its header, and double-clic
 ## Differences from Power BI Desktop
 
 - Like Power BI, tables and matrices load 500 rows at a time and load more as you scroll; totals are computed by their own queries and stay exact. Automatic minimum and maximum values of conditional formatting (gradients, data bars) are computed over the rows loaded so far, not over all rows.
-- Sparklines saved in a report render (line or column, markers, colors), but Lumen has no command to add a sparkline. Which marker bit means which marker is not documented by Microsoft and follows the order of Power BI's Format pane.
+- Sparklines saved in a report render (line or column, markers, colors), but Celestory has no command to add a sparkline. Which marker bit means which marker is not documented by Microsoft and follows the order of Power BI's Format pane.
 - Row padding (3 px) and some grid line colors are measured, not published values.
-- The Layout card's **Column width** options are stored in the report's PBIR (`columnHeaders.columnAdjustment`, `columnWidth`); how **Grow to fit** treats columns with a custom width is Lumen's reading of the behaviour.
+- The Layout card's **Column width** options are stored in the report's PBIR (`columnHeaders.columnAdjustment`, `columnWidth`); how **Grow to fit** treats columns with a custom width is Celestory's reading of the behaviour.
 
 ## Related content
 

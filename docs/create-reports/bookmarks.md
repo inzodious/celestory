@@ -4,13 +4,13 @@
 
 A bookmark saves the current state of a report page (filters, slicer selections, the visible page, drill state,
 selected data points and which visuals are shown) so you or your readers can return to it with one click. This article
-shows how to add, apply, update and organize bookmarks in Lumen.
+shows how to add, apply, update and organize bookmarks in Celestory.
 
 ![The Bookmarks pane with two bookmarks, Bikes only and All categories, and the More options menu of the first one open: Update, Rename, Delete, Group, Move up, Move down, the Data, Display and Current page options (ticked), All visuals (ticked) and Selected visuals.](../images/create-reports/bookmarks-pane-menu.png)
 
 ## Prerequisites
 
-- A report open in Lumen. The steps use the **Products** page of the built-in sample.
+- A report open in Celestory. The steps use the **Products** page of the built-in sample.
 - The **Bookmarks** pane open: **View > Bookmarks**, or the **Bookmarks** icon on the pane switcher at the right edge
   of the window.
 
@@ -26,7 +26,7 @@ Add a second bookmark after clearing the slicer (*All categories*) to switch bet
 
 ## Apply a bookmark
 
-Select the bookmark in the pane. Lumen restores the captured state: in the example, **Bikes** is selected again in the
+Select the bookmark in the pane. Celestory restores the captured state: in the example, **Bikes** is selected again in the
 **Category** slicer and the visuals show bikes only. The applied bookmark is highlighted in the pane.
 
 To step through all bookmarks like a slide show, select **View** in the pane. A bar at the bottom of the pane shows the
@@ -70,12 +70,12 @@ Select a group's row to collapse or expand it.
 ## Considerations and limitations
 
 - Bookmarks are saved in the report (PBIR `bookmarks` folder) in the format Power BI Desktop uses, including the
-  compressed form of saved data point selections. Opening a Lumen-saved bookmark in Power BI Desktop has not been
+  compressed form of saved data point selections. Opening a Celestory-saved bookmark in Power BI Desktop has not been
   verified.
 - **Insert** has no **Bookmark navigator** entry. A bookmark navigator that a report already contains is shown and
   works (it marks the bookmark applied last). Use buttons with the **Bookmark** action instead to build a bookmark menu
-  in Lumen.
-- Personal bookmarks (Power BI service) don't exist in Lumen.
+  in Celestory.
+- Personal bookmarks (Power BI service) don't exist in Celestory.
 
 ## Differences from Power BI Desktop
 

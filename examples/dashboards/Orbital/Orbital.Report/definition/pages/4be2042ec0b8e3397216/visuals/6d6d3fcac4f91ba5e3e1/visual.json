@@ -543,7 +543,7 @@
   },
   "annotations": [
     {
-      "name": "Lumen_Style",
+      "name": "Celestory_Style",
       "value": "{\"blur\":14,\"gradient\":{\"angle\":155,\"stops\":[\"#FFFFFF1F\",\"#8B6BFF14\",\"#FFFFFF08\"]},\"glow\":{\"color\":\"#FFB347\",\"size\":22,\"opacity\":0.22}}"
     }
   ]

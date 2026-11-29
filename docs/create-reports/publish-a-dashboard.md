@@ -2,7 +2,7 @@
 
 > **Applies to:** Creators
 
-Lumen publishes a report as an interactive web dashboard: page navigation, slicers, filters, cross-filtering and
+Celestory publishes a report as an interactive web dashboard: page navigation, slicers, filters, cross-filtering and
 cross-highlighting, drill, tooltips and bookmarks work as in the reading view, with the DAX engine running in the
 viewer's browser. The result is a static site, so any web server or static host can serve it.
 
@@ -22,7 +22,7 @@ A folder that already holds a published dashboard is updated in place. A folder 
 
 ## Publish to a hosted destination
 
-Select **Add destination** in the Publish dialog, choose the type, give it a name and enter its settings. Lumen keeps
+Select **Add destination** in the Publish dialog, choose the type, give it a name and enter its settings. Celestory keeps
 tokens and keys encrypted with the system keyring (the same store as data source credentials) and never shows them
 again; **Edit** leaves a saved token in place unless you type a new one. **Check connection** signs in and checks the
 settings without publishing.
@@ -33,7 +33,7 @@ settings without publishing.
 | Netlify | Its own site, `https://<site name>.netlify.app`, created on first publish | none | Personal access token |
 | Cloudflare Pages | Its own Pages project, `https://<project name>.pages.dev`, created on first publish | Account ID | API token with Account ▸ Cloudflare Pages ▸ Edit |
 | S3-compatible storage | A key prefix in a bucket served as a website (AWS S3 static hosting, Cloudflare R2, MinIO) | Bucket, endpoint, region, prefix, public URL | Access key ID and secret access key, or the AWS default credentials |
-| Lumen Server | `<server>/d/<dashboard name>/` on your own server, shown in its gallery | Server address | **Sign in with Google**, or the server's `LUMEN_SERVER_TOKEN` |
+| Celestory Server | `<server>/d/<dashboard name>/` on your own server, shown in its gallery | Server address | **Sign in with Google**, or the server's `CELESTORY_SERVER_TOKEN` |
 
 With a hosted destination selected, the dialog asks for the dashboard's **Folder**, **Site name** or **Project name**
 there. It starts from the title and is remembered per report, so the next publish of the same report updates the
@@ -44,18 +44,18 @@ in the same branch or bucket are left alone, and files of the previous version t
 
 ## Publish to your own server
 
-Lumen Server is a small web server for your own dashboards, in the `server/` folder of the Lumen repository. It runs
+Celestory Server is a small web server for your own dashboards, in the `server/` folder of the Celestory repository. It runs
 as one Docker container (or one Node.js process), keeps each dashboard in a folder, and lists them on its home page.
 To set it up:
 
 1. Copy the `server/` folder to the machine that will host it (a NAS, a home server or a small VPS).
-2. Create a token with `openssl rand -hex 24` and put `LUMEN_SERVER_TOKEN=<token>` in `server/.env`.
+2. Create a token with `openssl rand -hex 24` and put `CELESTORY_SERVER_TOKEN=<token>` in `server/.env`.
 3. Run `docker compose up -d --build` in that folder. The server listens on port 8080.
-4. In Lumen, add a **Lumen Server** destination with the address, for example `http://nas.local:8080`, and the token.
+4. In Celestory, add a **Celestory Server** destination with the address, for example `http://nas.local:8080`, and the token.
    With Google sign-in set up on the server (see `server/README.md`), choose **Sign in with Google** instead: the
-   server opens in your browser, and after you sign in and select **Connect**, Lumen is connected without a token.
+   server opens in your browser, and after you sign in and select **Connect**, Celestory is connected without a token.
 
-With a Lumen Server destination selected, **Who can open it** sets the dashboard's access:
+With a Celestory Server destination selected, **Who can open it** sets the dashboard's access:
 
 - **Keep the current setting** leaves a republished dashboard as it was. A new dashboard starts as the server's
   default: private with Google sign-in, otherwise open to anyone with the link.
@@ -64,7 +64,7 @@ With a Lumen Server destination selected, **Who can open it** sets the dashboard
   salted hash of it.
 - **Only approved Google accounts** asks viewers to sign in with Google (servers with Google sign-in).
 
-When publishing to Lumen Server, Lumen also saves a picture of each page (up to 8) for the server's gallery. The
+When publishing to Celestory Server, Celestory also saves a picture of each page (up to 8) for the server's gallery. The
 server's admin console (`/admin`) changes a dashboard's title, description, tags, visibility, place on the home page
 and embedding afterwards.
 
@@ -76,9 +76,9 @@ and the data are not sent in clear. `server/README.md` lists the server's settin
 
 | File | Content |
 |---|---|
-| `index.html`, `assets/` | The dashboard viewer: Lumen's report canvas and engines, built for the browser. |
+| `index.html`, `assets/` | The dashboard viewer: Celestory's report canvas and engines, built for the browser. |
 | `report.wbi` | The report and its model with the data, in the [`.wbi` bundle](../files-and-compatibility/the-wbi-bundle.md) format. |
-| `lumen-publish.json` | Title, publish time, the visible pages and what moves (`motion`: animations on or off and the page transitions in use). |
+| `celestory-publish.json` | Title, publish time, the visible pages and what moves (`motion`: animations on or off and the page transitions in use). |
 
 Open the dashboard through a web server (`http://` or `https://`). Browsers don't run the viewer from a folder
 opened as a file. To try a published folder locally, run a static server in it, for example
@@ -104,7 +104,7 @@ Publish only data you are allowed to share, and put private dashboards behind a 
 [animations and page transitions](animations-and-page-transitions.md) with it: visuals animate when they appear and
 when a visitor filters, and pages enter with their transition. Clear it to publish a dashboard that doesn't move. The
 dialog says what the dashboard will play. Visitors whose system asks for reduced motion see none, and an embed can add
-`?motion=off` to the dashboard's address. A dashboard published before Lumen had animations gets them when it is
+`?motion=off` to the dashboard's address. A dashboard published before Celestory had animations gets them when it is
 published again.
 
 The dialog lists what it will publish and warns when:
@@ -112,7 +112,7 @@ The dialog lists what it will publish and warns when:
 - the model has row-level security roles: they don't apply to a published dashboard, every viewer sees all rows;
 - a table holds generated sample data;
 - a table has no data, so its visuals will be blank;
-- a table uses DirectQuery or Direct Lake: the dashboard shows the data Lumen last loaded.
+- a table uses DirectQuery or Direct Lake: the dashboard shows the data Celestory last loaded.
 
 ## In the browser
 
@@ -124,9 +124,9 @@ The dialog lists what it will publish and warns when:
 
 - A report with a live connection to a semantic model has no data to publish.
 - GitHub Pages sites are public unless the repository belongs to a GitHub Enterprise organization with private Pages.
-- Lumen Server does not issue HTTPS certificates itself; put it behind a reverse proxy for HTTPS.
-- S3 website hosting, custom domains and access rules are set up on the bucket or the host, not in Lumen.
-- The viewer is the same build as the Lumen that published it. Republish to pick up fixes from a newer Lumen.
+- Celestory Server does not issue HTTPS certificates itself; put it behind a reverse proxy for HTTPS.
+- S3 website hosting, custom domains and access rules are set up on the bucket or the host, not in Celestory.
+- The viewer is the same build as the Celestory that published it. Republish to pick up fixes from a newer Celestory.
 
 ## Related content
 

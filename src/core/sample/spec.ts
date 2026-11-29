@@ -3,10 +3,10 @@
  *
  * A visual with no fields can draw sample data so a report looks populated while it is being designed.
  * Nothing about it is real: the model has no table for it, no field well shows it, and Power BI Desktop
- * sees an empty visual. Two Lumen-only annotations drive it:
+ * sees an empty visual. Two Celestory-only annotations drive it:
  *
- *   report.json `annotations`  Lumen_SampleData = "on" | "off"   whether empty visuals draw sample data
- *   visual.json `annotations`  Lumen_SampleData = JSON            the visual's own sample (optional)
+ *   report.json `annotations`  Celestory_SampleData = "on" | "off"   whether empty visuals draw sample data
+ *   visual.json `annotations`  Celestory_SampleData = JSON            the visual's own sample (optional)
  *
  * The visual value is `{ "query": <PBIR query>, "objects": <PBIR objects>, "off": true }`, every key optional:
  *  - `query` is the query the visual draws its sample with, against the report's sample dataset
@@ -20,7 +20,7 @@
  * removing the fields again brings it back.
  */
 
-export const SAMPLE_DATA_ANNOTATION = 'Lumen_SampleData'
+export const SAMPLE_DATA_ANNOTATION = 'Celestory_SampleData'
 
 export interface VisualSampleSpec {
   query?: any
@@ -48,7 +48,7 @@ function setAnnotation(json: any, value: string | undefined): void {
   else delete json.annotations
 }
 
-/** Does the report draw sample data on its empty visuals? (`Lumen_SampleData` on report.json; absent = off) */
+/** Does the report draw sample data on its empty visuals? (`Celestory_SampleData` on report.json; absent = off) */
 export function reportSampleDataOn(reportJson: any): boolean {
   return annotationValue(reportJson) === 'on'
 }
@@ -58,7 +58,7 @@ export function setReportSampleData(reportJson: any, on: boolean): void {
   setAnnotation(reportJson, on ? 'on' : 'off')
 }
 
-/** The visual's own sample (`Lumen_SampleData` on visual.json), if any. */
+/** The visual's own sample (`Celestory_SampleData` on visual.json), if any. */
 export function visualSampleSpec(visualJson: any): VisualSampleSpec | undefined {
   const raw = annotationValue(visualJson)
   if (raw === undefined) return undefined

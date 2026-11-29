@@ -36,7 +36,7 @@ const FAMILIES = [
   ['ai-visuals', 'AI visuals', ['decompositionTreeVisual', 'keyDriversVisual', 'aiNarratives', 'qnaVisual']],
   ['elements', 'Report elements', ['textbox', 'shape', 'image', 'actionButton', 'pageNavigator', 'bookmarkNavigator']],
   ['custom-visuals', 'Custom visuals', ['htmlContent443BE3AD55E043BF878BED274D3A6865', 'deneb7E15AEF80B9E4D4F8E12924291ECE89A', 'FlowVisual_C29F1DCC_81F5_4973_94AD_0517D44CC06A']],
-  ['code-visual', 'Code visual', ['lumenCodeVisualC0DE5A1E7B3F4E2A9D6C8B1F0E4A7D3C']]
+  ['code-visual', 'Code visual', ['celestoryCodeVisualC0DE5A1E7B3F4E2A9D6C8B1F0E4A7D3C']]
 ]
 
 const TYPE_LABEL = {
@@ -226,7 +226,7 @@ function indexPage(families, containerCards, total) {
     '- **Analytics tab**: constant, min, max, average, median and percentile lines, trend line, forecast, error bars, Find anomalies, ratio line and symmetry shading are edited on the Analytics tab of cartesian charts and scatter charts. See the chart articles in [Visuals](../visuals/README.md).',
     '- **Page formatting** (no visual selected): Page information, Canvas settings, Canvas background, Wallpaper, Filter pane and Filter cards. See [Pages](../create-reports/pages.md).',
     '- **Cards built by the table code**: the Layout, Subtotals and Cell elements cards of tables and matrices (mentioned on their page).',
-    '- **Properties a file can carry but the pane does not offer**: Lumen reads and keeps properties written by Power BI Desktop that have no card here; they still render where the renderer supports them.',
+    '- **Properties a file can carry but the pane does not offer**: Celestory reads and keeps properties written by Power BI Desktop that have no card here; they still render where the renderer supports them.',
     ''
   )
   lines.push('## Related content', '', '- [Format a visual](../create-reports/format-a-visual.md)', '- [Visual titles, borders and backgrounds](../create-reports/visual-titles-borders-and-backgrounds.md)', '- [Themes](../create-reports/themes.md)', '- [Visual support](visual-support.md)', '- [Visuals](../visuals/README.md)', '')

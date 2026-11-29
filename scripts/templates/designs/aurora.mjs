@@ -1,7 +1,7 @@
 /**
  * Aurora: soft, light and iridescent. Blurred pastel light blobs and flowing aurora ribbons behind
- * frosted-glass panels (Lumen_Style blur and gradient), a tall hero slab with the headline figures,
- * a sound-wave illustration, Barlow and Open Sans (bundled with Lumen). Lumen-only: Power BI shows the
+ * frosted-glass panels (Celestory_Style blur and gradient), a tall hero slab with the headline figures,
+ * a sound-wave illustration, Barlow and Open Sans (bundled with Celestory). Celestory-only: Power BI shows the
  * glass as plain translucent white panels.
  */
 import { kit, themeOf, colorMap } from '../kit.mjs'
@@ -143,11 +143,11 @@ export default {
   id: 'aurora',
   name: 'Aurora',
   style: 'Glass',
-  compatibility: 'lumen',
-  lumenFeatures: ['Frosted-glass panels (Lumen_Style blur and gradient)', 'Bundled Barlow type'],
+  compatibility: 'celestory',
+  celestoryFeatures: ['Frosted-glass panels (Celestory_Style blur and gradient)', 'Bundled Barlow type'],
   summary: 'Soft iridescent glass: pastel light blobs, aurora ribbons, frosted panels and a hero slab',
   description:
-    'A creator analytics dashboard in soft, light glass: blurred pastel light and flowing aurora ribbons behind frosted panels, a tall hero slab with streams and three headline figures over a sound-wave illustration, streams over time, top tracks, listeners by region and discovery sources. Uses Lumen-only effects; in Power BI the glass shows as plain translucent white panels.',
+    'A creator analytics dashboard in soft, light glass: blurred pastel light and flowing aurora ribbons behind frosted panels, a tall hero slab with streams and three headline figures over a sound-wave illustration, streams over time, top tracks, listeners by region and discovery sources. Uses Celestory-only effects; in Power BI the glass shows as plain translucent white panels.',
   swatch: [T.bg, T.violet, T.pink, T.aqua],
   theme: themeOf(T),
   measures: { table: '_Pulse', list: measures },

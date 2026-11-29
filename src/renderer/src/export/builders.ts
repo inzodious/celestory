@@ -20,10 +20,10 @@ export interface ExportedPage {
 export interface ExportMeta {
   reportName: string
   exportedAt?: Date
-  /** Lumen page transitions (core/report/motion.ts) by page name, for the HTML viewer; absent = none */
+  /** Celestory page transitions (core/report/motion.ts) by page name, for the HTML viewer; absent = none */
   transitions?: Record<string, string>
   transitionDuration?: number
-  /** a page's own transition duration (ms) and CSS easing, over `transitionDuration` and Lumen's curve */
+  /** a page's own transition duration (ms) and CSS easing, over `transitionDuration` and Celestory's curve */
   transitionTiming?: Record<string, { duration?: number; easing?: string }>
 }
 
@@ -54,8 +54,8 @@ export async function buildPptx(pages: ExportedPage[], meta: ExportMeta): Promis
   const first = pages[0] ?? { width: 1280, height: 720 }
   const W = 13.333
   const H = Math.round(((W * first.height) / Math.max(1, first.width)) * 1000) / 1000
-  pptx.defineLayout({ name: 'LUMEN', width: W, height: H })
-  pptx.layout = 'LUMEN'
+  pptx.defineLayout({ name: 'CELESTORY', width: W, height: H })
+  pptx.layout = 'CELESTORY'
   pptx.author = APP_NAME
   pptx.company = ''
   pptx.title = meta.reportName

@@ -3,7 +3,7 @@ import { mkdtempSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { zipSync, strToU8 } from 'fflate'
-import { createLumenServer } from './server.mjs'
+import { createCelestoryServer } from './server.mjs'
 import { isAllowed, isLoopbackCallback, parseAllowed } from './auth.mjs'
 
 const CLIENT = 'client-123.apps.googleusercontent.com'
@@ -18,7 +18,7 @@ const googleFetch = async (url, init) => {
 }
 
 function site(title) {
-  return zipSync({ 'index.html': strToU8('<!doctype html><title>viewer</title>'), 'lumen-publish.json': strToU8(JSON.stringify({ format: 'lumen-publish', title, pages: [] })) })
+  return zipSync({ 'index.html': strToU8('<!doctype html><title>viewer</title>'), 'celestory-publish.json': strToU8(JSON.stringify({ format: 'celestory-publish', title, pages: [] })) })
 }
 
 const cookiesOf = (r) => (r.headers.getSetCookie?.() ?? []).map((c) => c.split(';')[0]).filter((c) => !c.endsWith('='))
@@ -27,7 +27,7 @@ describe('Google sign-in', () => {
   let server
   let base
   beforeAll(async () => {
-    server = createLumenServer({ dataDir: mkdtempSync(join(tmpdir(), 'lumen-auth-')), google: { clientId: CLIENT, clientSecret: 'shh', publicUrl: 'https://dash.example.com', allowed: ['owner@example.com'] }, fetch: googleFetch })
+    server = createCelestoryServer({ dataDir: mkdtempSync(join(tmpdir(), 'celestory-auth-')), google: { clientId: CLIENT, clientSecret: 'shh', publicUrl: 'https://dash.example.com', allowed: ['owner@example.com'] }, fetch: googleFetch })
     await new Promise((r) => server.listen(0, '127.0.0.1', r))
     base = `http://127.0.0.1:${server.address().port}`
   })
@@ -63,22 +63,24 @@ describe('Google sign-in', () => {
     const r = await signIn('owner@example.com', '/account')
     expect(r.status).toBe(303)
     expect(r.headers.get('location')).toBe('/account')
-    const session = cookiesOf(r).find((c) => c.startsWith('lumen_session='))
+    const session = cookiesOf(r).find((c) => c.startsWith('celestory_session='))
     const account = await fetch(`${base}/account`, { headers: { cookie: session } })
     expect(await account.text()).toContain('owner@example.com')
+    const legacy = await fetch(`${base}/account`, { headers: { cookie: session.replace(/^celestory_session=/, 'lumen_session=') } })
+    expect(await legacy.text()).toContain('owner@example.com')
   })
 
   it('turns away accounts that are not approved and bad states', async () => {
     const r = await signIn('stranger@example.com')
     expect(r.status).toBe(403)
-    expect(cookiesOf(r).some((c) => c.startsWith('lumen_session='))).toBe(false)
+    expect(cookiesOf(r).some((c) => c.startsWith('celestory_session='))).toBe(false)
     expect((await fetch(`${base}/auth/callback?code=good-code&state=forged`, { redirect: 'manual' })).status).toBe(400)
-    expect((await fetch(`${base}/account`, { redirect: 'manual', headers: { cookie: 'lumen_session=e30.forged' } })).status).toBe(302)
+    expect((await fetch(`${base}/account`, { redirect: 'manual', headers: { cookie: 'celestory_session=e30.forged' } })).status).toBe(302)
   })
 
-  it('connects Lumen through the browser, publishes with the key, and disconnects it', async () => {
-    const session = cookiesOf(await signIn()).find((c) => c.startsWith('lumen_session='))
-    const cb = 'http://127.0.0.1:5999/lumen-callback'
+  it('connects Celestory through the browser, publishes with the key, and disconnects it', async () => {
+    const session = cookiesOf(await signIn()).find((c) => c.startsWith('celestory_session='))
+    const cb = 'http://127.0.0.1:5999/celestory-callback'
     const pageRes = await fetch(`${base}/connect?callback=${encodeURIComponent(cb)}&state=s1&name=Horizon`, { headers: { cookie: session } })
     const html = await pageRes.text()
     expect(html).toContain('Horizon')
@@ -95,11 +97,11 @@ describe('Google sign-in', () => {
     const auth = { authorization: `Bearer ${key}` }
     expect(await (await fetch(`${base}/api/me`, { headers: auth })).json()).toMatchObject({ email: 'owner@example.com', via: 'google' })
 
-    expect((await fetch(`${base}/api/dashboards/team`, { method: 'PUT', body: site('Team only'), headers: { ...auth, 'x-lumen-access': 'users' } })).status).toBe(201)
+    expect((await fetch(`${base}/api/dashboards/team`, { method: 'PUT', body: site('Team only'), headers: { ...auth, 'x-celestory-access': 'users' } })).status).toBe(201)
     const anon = await fetch(`${base}/d/team/`, { redirect: 'manual' })
     expect(anon.status).toBe(302)
     expect(anon.headers.get('location')).toBe('/auth/login?next=%2Fd%2Fteam%2F')
-    expect((await fetch(`${base}/d/team/lumen-publish.json`)).status).toBe(401)
+    expect((await fetch(`${base}/d/team/celestory-publish.json`)).status).toBe(401)
     expect((await fetch(`${base}/d/team/`, { headers: { cookie: session } })).status).toBe(200)
     expect(await (await fetch(`${base}/`)).text()).not.toContain('Team only')
     expect(await (await fetch(`${base}/`, { headers: { cookie: session } })).text()).toContain('Team only')
@@ -112,7 +114,7 @@ describe('Google sign-in', () => {
   })
 
   it('keeps new dashboards private, and lets the admin console make one public, featured and embeddable', async () => {
-    const session = cookiesOf(await signIn()).find((c) => c.startsWith('lumen_session='))
+    const session = cookiesOf(await signIn()).find((c) => c.startsWith('celestory_session='))
     const cb = 'http://127.0.0.1:5999/cb'
     const html = await (await fetch(`${base}/connect?callback=${encodeURIComponent(cb)}&state=s`, { headers: { cookie: session } })).text()
     const csrf = /name="csrf" value="([^"]+)"/.exec(html)[1]
@@ -156,9 +158,9 @@ describe('Google sign-in', () => {
     expect(await (await fetch(`${base}/c/monthly`, { headers: { cookie: session } })).text()).toContain('Sales overview')
     expect(await (await fetch(`${base}/collections`, { headers: { cookie: session } })).text()).toContain('href="/c/sales"')
     const viewer = await (await fetch(`${base}/d/sales/`, { headers: { cookie: session } })).text()
-    expect(viewer).toContain('id="lumen-bar"')
+    expect(viewer).toContain('id="celestory-bar"')
     expect(viewer).toContain('href="/admin/d/sales"')
-    expect(await (await fetch(`${base}/d/sales/?embed=1`, { headers: { cookie: session } })).text()).not.toContain('lumen-bar')
+    expect(await (await fetch(`${base}/d/sales/?embed=1`, { headers: { cookie: session } })).text()).not.toContain('celestory-bar')
     const quick = (fields, csrf = token) => fetch(`${base}/admin/d/sales/quick`, { method: 'POST', headers: { cookie: session, 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ csrf, ...fields }) })
     expect((await quick({ field: 'featured', value: 'false' }, 'forged')).status).toBe(400)
     expect(await (await quick({ field: 'featured', value: 'true' })).json()).toMatchObject({ ok: true, f: 'users featured' })
@@ -188,19 +190,19 @@ describe('Google sign-in', () => {
     const cross = await fetch(`${base}/auth/logout`, { redirect: 'manual', headers: { cookie, 'sec-fetch-site': 'cross-site' } })
     expect(cross.status).toBe(303)
     expect(cookiesOf(cross)).toEqual([])
-    expect((cross.headers.getSetCookie?.() ?? []).some((c) => c.startsWith('lumen_session=;'))).toBe(false)
+    expect((cross.headers.getSetCookie?.() ?? []).some((c) => c.startsWith('celestory_session=;'))).toBe(false)
     const own = await fetch(`${base}/auth/logout`, { redirect: 'manual', headers: { cookie, 'sec-fetch-site': 'same-origin' } })
-    expect((own.headers.getSetCookie?.() ?? []).some((c) => c.startsWith('lumen_session=;'))).toBe(true)
+    expect((own.headers.getSetCookie?.() ?? []).some((c) => c.startsWith('celestory_session=;'))).toBe(true)
   })
 
   it('refuses to send a key anywhere but this computer', async () => {
-    const session = cookiesOf(await signIn()).find((c) => c.startsWith('lumen_session='))
+    const session = cookiesOf(await signIn()).find((c) => c.startsWith('celestory_session='))
     expect((await fetch(`${base}/connect?callback=${encodeURIComponent('https://evil.example/cb')}`, { headers: { cookie: session } })).status).toBe(400)
   })
 })
 
-describe('Lumen Server without Google sign-in', () => {
+describe('Celestory Server without Google sign-in', () => {
   it('needs a token or Google sign-in', () => {
-    expect(() => createLumenServer({ dataDir: mkdtempSync(join(tmpdir(), 'lumen-auth-')) })).toThrow(/Google sign-in/)
+    expect(() => createCelestoryServer({ dataDir: mkdtempSync(join(tmpdir(), 'celestory-auth-')) })).toThrow(/Google sign-in/)
   })
 })

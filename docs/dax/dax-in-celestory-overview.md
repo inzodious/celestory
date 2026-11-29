@@ -1,12 +1,12 @@
-# DAX in Lumen
+# DAX in Celestory
 
 > **Applies to:** Creators · Analysts · Developers
 
-This article explains what evaluates your DAX in Lumen, how its results are checked against Power BI, and what that means for the numbers and the speed you see. Read it before you compare a Lumen report with the same report in Power BI Desktop.
+This article explains what evaluates your DAX in Celestory, how its results are checked against Power BI, and what that means for the numbers and the speed you see. Read it before you compare a Celestory report with the same report in Power BI Desktop.
 
-## Lumen has its own DAX engine
+## Celestory has its own DAX engine
 
-Power BI Desktop evaluates DAX with Microsoft's Analysis Services engine (VertiPaq). Lumen cannot use that engine, so it has its own: a columnar, dictionary-encoded engine written in TypeScript (`src/core/dax/tabular`), built to follow the semantics Microsoft documents for DAX. Every visual, card, slicer, tooltip, conditional-formatting rule, the formula bar's live value and DAX query view go through it.
+Power BI Desktop evaluates DAX with Microsoft's Analysis Services engine (VertiPaq). Celestory cannot use that engine, so it has its own: a columnar, dictionary-encoded engine written in TypeScript (`src/core/dax/tabular`), built to follow the semantics Microsoft documents for DAX. Every visual, card, slicer, tooltip, conditional-formatting rule, the formula bar's live value and DAX query view go through it.
 
 What this means in practice:
 
@@ -23,14 +23,14 @@ The engine is tested at several levels. None of the automated checks runs Power 
 |---|---|---|
 | Unit and semantic tests | Each function and language feature against the behaviour Microsoft documents (filter propagation, blank rows of invalid relationships, `ALLSELECTED`, context transition over expanded tables, variable scoping, user-defined function parameter modes, …) | `src/core/dax/tabular/__tests__`, `src/core/engine/__tests__` |
 | Differential test | Every golden measure of a reference star schema, evaluated by this engine and by an earlier engine whose measures are verified cell by cell against a DuckDB SQL oracle | `src/core/engine/__tests__/parity-diff.test.ts` |
-| Microsoft sample files | Opened from Microsoft's public sample `.pbix` files (real data): every measure evaluates at the grand total without error; grand totals of SUM, MIN, MAX, COUNT and DISTINCTCOUNT of every numeric column, plain aggregation measures and sums grouped through each relationship are recomputed independently in plain JavaScript and compared | `src/core/engine/__tests__/samples.test.ts`, `oracle.test.ts` (run with `LUMEN_SAMPLES_DIR`) |
+| Microsoft sample files | Opened from Microsoft's public sample `.pbix` files (real data): every measure evaluates at the grand total without error; grand totals of SUM, MIN, MAX, COUNT and DISTINCTCOUNT of every numeric column, plain aggregation measures and sums grouped through each relationship are recomputed independently in plain JavaScript and compared | `src/core/engine/__tests__/samples.test.ts`, `oracle.test.ts` (run with `CELESTORY_SAMPLES_DIR`) |
 | Published values | Card values on the sample reports compared with the values Microsoft publishes in its "Take a tour of the … sample" pages | `src/renderer/src/app/sweep/__tests__/samples.test.ts`; results in [SWEEP.md](../SWEEP.md) |
 
 The Microsoft sample checks need the sample files on disk and are skipped otherwise; see [Command line and environment](../reference/command-line-and-environment.md).
 
 ## Performance
 
-The engine runs inside Lumen's window process (the renderer), on the same thread as the user interface. Typical report pages evaluate in milliseconds to a few hundred milliseconds. Two limits protect you from runaway queries:
+The engine runs inside Celestory's window process (the renderer), on the same thread as the user interface. Typical report pages evaluate in milliseconds to a few hundred milliseconds. Two limits protect you from runaway queries:
 
 - **Visual queries have a time budget of 15 seconds.** A visual whose query runs longer is stopped and shows partial results with the warning *The query exceeded its time budget (15 s) and was stopped; the results are partial.*
 - **DAX query view has no time budget.** A query you run there runs to completion, and the window does not respond until it finishes. There is no cancel button.
@@ -75,12 +75,12 @@ Result:
 ## Considerations and limitations
 
 - A report that opens without data uses generated sample data (see [Sample data](../connect-and-transform/sample-data.md)); measures then evaluate correctly over values that are not your real data. Compare numbers only on refreshed or embedded data.
-- Opening a Lumen-saved model in Power BI Desktop has not been tested by this project. Lumen writes DAX expressions back as you typed them, so a formula that uses a function Lumen accepts but Power BI does not (see [the Lumen extensions in the function reference](../reference/dax-function-support.md#functions-not-in-microsofts-list)) would fail there.
+- Opening a Celestory-saved model in Power BI Desktop has not been tested by this project. Celestory writes DAX expressions back as you typed them, so a formula that uses a function Celestory accepts but Power BI does not (see [the Celestory extensions in the function reference](../reference/dax-function-support.md#functions-not-in-microsofts-list)) would fail there.
 
 ## Related content
 
 - [Known differences from the Power BI engine](known-differences-from-the-power-bi-engine.md)
 - [DAX function support](../reference/dax-function-support.md)
-- [Evaluation context in Lumen](evaluation-context-in-lumen.md)
+- [Evaluation context in Celestory](evaluation-context-in-celestory.md)
 - [DAX query view](dax-query-view.md)
 - [Architecture](../ARCHITECTURE.md)

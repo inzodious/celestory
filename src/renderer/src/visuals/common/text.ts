@@ -49,7 +49,7 @@ const FONT_STACKS: Record<string, string> = {
 
 export const DEFAULT_FONT_FAMILY = 'Segoe UI'
 
-/** The CSS fallback stack Lumen uses for a Power BI font family name (case-insensitive), if it has one. */
+/** The CSS fallback stack Celestory uses for a Power BI font family name (case-insensitive), if it has one. */
 export function knownFontStack(family: string): string | undefined {
   return FONT_STACKS[family.trim().toLowerCase()]
 }

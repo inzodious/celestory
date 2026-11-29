@@ -65,7 +65,7 @@ The [format properties reference](../reference/format-properties/ribbon-waterfal
 
 ## Considerations and limitations
 
-- A **Y-axis constant line** saved in a waterfall chart is drawn, but Lumen has no place to add or edit one: the waterfall chart has no Analytics tab and the Format pane does not show the card.
+- A **Y-axis constant line** saved in a waterfall chart is drawn, but Celestory has no place to add or edit one: the waterfall chart has no Analytics tab and the Format pane does not show the card.
 - With a **Breakdown** field, the waterfall shows the five largest changes per step by default (ranked by size, **Max breakdowns** accepts 1 to 28); the rest is summed as **Other**.
 
 ## Related content

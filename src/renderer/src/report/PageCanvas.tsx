@@ -78,7 +78,7 @@ export function pageBackgroundStyle(report: ReportDocument, page: PageDocument, 
   const transparency = Number(decodeValue(rawProp(ctx, object, 'transparency'), theme) ?? 0)
   const img = rawProp(ctx, object, 'image')
   const style: CSSProperties = {}
-  // Lumen gradient fill (core/report/gradientFill.ts): `--wbi-bg-gradient`, the solid fallback stays in backgroundColor
+  // Celestory gradient fill (core/report/gradientFill.ts): `--wbi-bg-gradient`, the solid fallback stays in backgroundColor
   const gradient = typeof color === 'string' ? gradientOf(ctx, { object, prop: 'color' }) : undefined
   if (typeof color === 'string') style.backgroundColor = withTransparency(color, transparency)
   if (gradient) (style as any)['--wbi-bg-gradient'] = gradientCss(gradient, transparency)
@@ -495,7 +495,7 @@ export function PageCanvas(props: PageCanvasProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editing, page.name])
 
-  // ---- motion (Lumen: visual animations and page transitions, report/motion) ----------------------
+  // ---- motion (Celestory: visual animations and page transitions, report/motion) ----------------------
   const motionOn = useMotionAllowed()
   const reportJson = report.report
   const motion: CanvasMotion | undefined = useMemo(() => {

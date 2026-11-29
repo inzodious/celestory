@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { AccessDeniedError, AccessGuard, isSafeExternalUrl, webSource, type AccessQuestion } from './access'
 
 function setup(answer: boolean | ((q: AccessQuestion) => boolean) = false) {
-  const base = realpathSync.native(mkdtempSync(join(tmpdir(), 'lumen-access-')))
+  const base = realpathSync.native(mkdtempSync(join(tmpdir(), 'celestory-access-')))
   const home = join(base, 'home')
   const appData = join(base, 'appdata')
   const reports = join(home, 'reports')

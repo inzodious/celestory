@@ -1,5 +1,5 @@
 /**
- * Code visual: the saved drill state (`lumenCode.drill`, JSON text). Native visuals keep drill state at runtime only;
+ * Code visual: the saved drill state (`celestoryCode.drill`, JSON text). Native visuals keep drill state at runtime only;
  * a code visual also saves it in its visual.json so it survives save / reopen and undo covers it.
  *
  *   { "level": 1, "expandedLevel": 2, "path": [ [ { "expr": <SQ expr>, "value": "'Bikes'" } ] ] }

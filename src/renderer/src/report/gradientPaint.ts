@@ -1,5 +1,5 @@
 /**
- * Gradient paint pass: draws Lumen gradient fills (core/report/gradientFill.ts) on any visual, whatever it renders.
+ * Gradient paint pass: draws Celestory gradient fills (core/report/gradientFill.ts) on any visual, whatever it renders.
  *
  * A color property with a gradient keeps a solid fallback that is unique within the visual and its theme
  * (`gradientFallback(…, avoid)`), so wherever the visual drew that exact color, it drew this property. After the
@@ -250,7 +250,7 @@ export class GradientPainter {
     if (a.svg && el instanceof SVGElement)
       for (const [name, o] of Object.entries(a.svg)) {
         const cur = o.style ? el.style.getPropertyValue(name) : el.getAttribute(name)
-        if (!cur?.startsWith('url(#lumen-gf-')) continue
+        if (!cur?.startsWith('url(#celestory-gf-')) continue
         if (o.style) el.style.setProperty(name, o.value)
         else el.setAttribute(name, o.value)
       }

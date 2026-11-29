@@ -1,9 +1,9 @@
 /**
- * Lumen-only visual container effects: gradient fills, frosted glass, glow and rotation.
+ * Celestory-only visual container effects: gradient fills, frosted glass, glow and rotation.
  *
- * Power BI's container formatting has a solid background, a border and a drop shadow. Lumen adds a few
+ * Power BI's container formatting has a solid background, a border and a drop shadow. Celestory adds a few
  * effects on top, stored in the visual's `annotations` (visualContainer schema: an array of `{ name, value }`
- * strings that Power BI Desktop preserves and ignores) under the name `Lumen_Style`, value a JSON object:
+ * strings that Power BI Desktop preserves and ignores) under the name `Celestory_Style`, value a JSON object:
  *
  *   {
  *     "gradient": { "angle": 135, "stops": ["#7B5CFF", "#FF5FA2"] },   // replaces the background color
@@ -17,9 +17,9 @@
  * background, border and shadow), so a template should set those as the plain fallback.
  */
 
-export const LUMEN_STYLE_ANNOTATION = 'Lumen_Style'
+export const CELESTORY_STYLE_ANNOTATION = 'Celestory_Style'
 
-export interface LumenStyle {
+export interface CelestoryStyle {
   gradient?: { angle: number; stops: string[] }
   radial?: { at: string; stops: string[] }
   blur?: number
@@ -40,8 +40,8 @@ function stops(v: unknown): string[] | undefined {
   return s.length >= 2 ? s : undefined
 }
 
-/** Parse and sanitise a `Lumen_Style` value (colors must be hex, numbers are clamped); undefined when empty or invalid. */
-export function parseLumenStyle(value: unknown): LumenStyle | undefined {
+/** Parse and sanitise a `Celestory_Style` value (colors must be hex, numbers are clamped); undefined when empty or invalid. */
+export function parseCelestoryStyle(value: unknown): CelestoryStyle | undefined {
   let o: any = value
   if (typeof value === 'string') {
     try {
@@ -51,7 +51,7 @@ export function parseLumenStyle(value: unknown): LumenStyle | undefined {
     }
   }
   if (!o || typeof o !== 'object' || Array.isArray(o)) return undefined
-  const out: LumenStyle = {}
+  const out: CelestoryStyle = {}
   const g = o.gradient
   const gs = g && stops(g.stops)
   if (gs) out.gradient = { angle: num(g.angle, -360, 360) ?? 180, stops: gs }
@@ -67,12 +67,12 @@ export function parseLumenStyle(value: unknown): LumenStyle | undefined {
   return Object.keys(out).length ? out : undefined
 }
 
-/** The `Lumen_Style` of a visual container JSON, if any. */
-export function lumenStyleOf(visualJson: any): LumenStyle | undefined {
+/** The `Celestory_Style` of a visual container JSON, if any. */
+export function celestoryStyleOf(visualJson: any): CelestoryStyle | undefined {
   const list = visualJson?.annotations
   if (!Array.isArray(list)) return undefined
-  const a = list.find((x: any) => x && x.name === LUMEN_STYLE_ANNOTATION)
-  return a ? parseLumenStyle(a.value) : undefined
+  const a = list.find((x: any) => x && x.name === CELESTORY_STYLE_ANNOTATION)
+  return a ? parseCelestoryStyle(a.value) : undefined
 }
 
 function rgba(hex: string, opacity: number): string {
@@ -84,7 +84,7 @@ function rgba(hex: string, opacity: number): string {
 }
 
 /** CSS for the container box. `background` replaces the solid fill when a gradient is set. */
-export function lumenStyleCss(s: LumenStyle, solid: string | undefined): { background?: string; backdropFilter?: string; glow?: string; transform?: string } {
+export function celestoryStyleCss(s: CelestoryStyle, solid: string | undefined): { background?: string; backdropFilter?: string; glow?: string; transform?: string } {
   const layers: string[] = []
   if (s.radial) layers.push(`radial-gradient(circle at ${s.radial.at}, ${s.radial.stops.join(', ')})`)
   if (s.gradient) layers.push(`linear-gradient(${s.gradient.angle}deg, ${s.gradient.stops.join(', ')})`)

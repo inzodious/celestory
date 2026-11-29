@@ -207,7 +207,7 @@
   },
   "annotations": [
     {
-      "name": "Lumen_SampleData",
+      "name": "Celestory_SampleData",
       "value": "{\"query\":{\"queryState\":{\"Data\":{\"projections\":[{\"field\":{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Entity\":\"_Measures\"}},\"Property\":\"Revenue FY\"}},\"queryRef\":\"_Measures.Revenue FY\",\"nativeQueryRef\":\"Revenue FY\"}]}}}}"
     }
   ]

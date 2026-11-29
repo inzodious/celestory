@@ -8,7 +8,7 @@
  *    Power BI's row-level analysis. Expand by doesn't change counts at this grain and is ignored.
  *  - Analyze = a measure / aggregation → the measure evaluated per combination of Expand-by (if any) and
  *    Explain-by values; each combination is one sample (Power BI evaluates measures at the Expand-by /
- *    Explain-by grain as well, then regresses — Lumen compares segment means).
+ *    Explain-by grain as well, then regresses — Celestory compares segment means).
  * Measures in Explain by are not analyzed (listed in `notes`).
  */
 import type { Scalar } from '@core/model/data'
@@ -92,7 +92,7 @@ export function computeKeyInfluencers(visualJson: any, ctx: VisualHostContext, o
   for (const p of expandParameters(roles.ExplainBy ?? [], ctx)) {
     const f = fieldRef(ctx, p)
     if (p.isMeasure) {
-      notes.push(`${f.label} (measure) isn't analyzed: Lumen explains by columns only.`)
+      notes.push(`${f.label} (measure) isn't analyzed: Celestory explains by columns only.`)
       continue
     }
     const k = JSON.stringify(f.identityExpr)

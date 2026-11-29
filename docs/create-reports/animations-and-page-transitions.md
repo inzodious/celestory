@@ -2,7 +2,7 @@
 
 > **Applies to:** Creators, Viewers
 
-Visuals in Lumen animate when they appear and when their data changes, the way Power BI animates them: columns and
+Visuals in Celestory animate when they appear and when their data changes, the way Power BI animates them: columns and
 bars grow from the axis, lines and areas draw from left to right, pie and donut slices sweep in, markers pop in and card
 values count up. When a filter, slicer or cross-highlight changes the data, each mark moves from its old value to its
 new one. Pages can also enter with a transition when you move between them, which Power BI doesn't offer.
@@ -113,7 +113,7 @@ came from has a pinned visual of the same type (or a pinned group) in the same p
 is copied to every page. It works with every transition, and with drill-through zoom and Back. A pinned visual has no
 entrance animation.
 
-During the transition, Lumen shows a still picture of the old page's sidebar. When the transition ends, the new page's
+During the transition, Celestory shows a still picture of the old page's sidebar. When the transition ends, the new page's
 own sidebar takes over with a short cross-fade, so a page navigator moves its highlight to the new page at that point.
 A pinned visual with no match on the old page moves with its page.
 
@@ -121,7 +121,7 @@ The HTML export plays transitions on whole-page pictures, so pinned visuals move
 
 ## When nothing moves
 
-Lumen plays no animation or transition when:
+Celestory plays no animation or transition when:
 
 - the system asks for reduced motion (on Linux, GNOME **Settings > Accessibility > Reduce animation**; on Windows,
   **Settings > Accessibility > Visual effects > Animation effects** off). A visitor of a published dashboard with this
@@ -134,7 +134,7 @@ Lumen plays no animation or transition when:
 
 [Publish a dashboard](publish-a-dashboard.md) keeps the report's animations and transitions: the viewer reads the
 same settings from the report. Clear **Keep visual animations and page transitions** in the Publish dialog to publish
-a dashboard that doesn't move. The page pictures Lumen saves for Lumen Server's gallery are taken without motion.
+a dashboard that doesn't move. The page pictures Celestory saves for Celestory Server's gallery are taken without motion.
 
 [Export to HTML](export-a-report.md) embeds pictures of the pages, so visuals can't animate there, but the page
 transitions play when you switch pages. **Morph** plays as a cross-fade there, because a page picture has no visuals to
@@ -142,8 +142,8 @@ glide.
 
 ## In Power BI
 
-The settings are stored as Lumen annotations (`Lumen_Motion`) on the report, its pages and its visuals. Power BI
+The settings are stored as Celestory annotations (`Celestory_Motion`) on the report, its pages and its visuals. Power BI
 Desktop keeps them when it opens and saves the project, and ignores them: visuals animate the way Power BI animates them,
 pages switch without a transition, drill-through and Back switch at once, and bookmarks apply without a morph. Nothing else about the report changes, so a report with animations opens in
 Power BI like any other. [Working with PBIP projects](../files-and-compatibility/working-with-pbip-projects.md) lists
-every extension Lumen writes.
+every extension Celestory writes.

@@ -1,8 +1,8 @@
-/** Lumen logo mark (same artwork as resources/icon.svg), usable at any size. */
-export function LumenLogo({ size = 20, title }: { size?: number; title?: string }) {
+/** Celestory logo mark (same artwork as resources/icon.svg), usable at any size. */
+export function CelestoryLogo({ size = 20, title }: { size?: number; title?: string }) {
   const id = 'lm'
   return (
-    <svg width={size} height={size} viewBox="0 0 512 512" role="img" aria-label={title ?? 'Lumen'}>
+    <svg width={size} height={size} viewBox="0 0 512 512" role="img" aria-label={title ?? 'Celestory'}>
       <defs>
         <linearGradient id={`${id}-bg`} x1="0" y1="0" x2="0.35" y2="1">
           <stop offset="0" stopColor="#34323D" />

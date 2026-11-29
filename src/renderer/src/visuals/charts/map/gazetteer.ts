@@ -5,7 +5,7 @@
  * population-weighted mean of their known cities (approximate).
  *
  * APPROXIMATION: Power BI geocodes with Bing / Azure Maps (any address, street or postal code).
- * Lumen has no network geocoder; it knows ~6,500 world cities, ~15,000 US places with at least
+ * Celestory has no network geocoder; it knows ~6,500 world cities, ~15,000 US places with at least
  * 1,000 inhabitants, and US ZIP codes at 3-digit-prefix precision (ZIP3 centroid).
  */
 import { ADMIN1, US_PLACES, US_ZIP3, WORLD_CITIES } from './gazetteer.data'

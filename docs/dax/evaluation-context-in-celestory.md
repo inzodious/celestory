@@ -1,10 +1,10 @@
-# Evaluation context in Lumen
+# Evaluation context in Celestory
 
 > **Applies to:** Analysts · Developers
 
-Every DAX expression is evaluated in a context: the filters that are active (filter context) and, inside iterators and calculated columns, the current row (row context). This article explains how Lumen's engine applies filter context, row context, context transition and relationships, with queries you can run on the built-in sample to see each rule.
+Every DAX expression is evaluated in a context: the filters that are active (filter context) and, inside iterators and calculated columns, the current row (row context). This article explains how Celestory's engine applies filter context, row context, context transition and relationships, with queries you can run on the built-in sample to see each rule.
 
-Lumen follows the semantics Microsoft documents for DAX. The behaviour described here is what the engine does and what its tests check; where it is known to differ from Power BI, [Known differences](known-differences-from-the-power-bi-engine.md) says so.
+Celestory follows the semantics Microsoft documents for DAX. The behaviour described here is what the engine does and what its tests check; where it is known to differ from Power BI, [Known differences](known-differences-from-the-power-bi-engine.md) says so.
 
 ## Filter context
 
@@ -75,7 +75,7 @@ ORDER BY Product[Category]
 
 The outer filter keeps two categories. `ALLSELECTED` restores that outer filter, so the two shares add up to 100%; `ALL` ignores it and divides by all sales.
 
-Lumen implements `ALLSELECTED` with *shadow filter contexts*, as Analysis Services does: inside an iterator over a visual's column, `ALLSELECTED` restores the iterated values, and a column the iteration does not cover keeps the outer selection.
+Celestory implements `ALLSELECTED` with *shadow filter contexts*, as Analysis Services does: inside an iterator over a visual's column, `ALLSELECTED` restores the iterated values, and a column the iteration does not cover keeps the outer selection.
 
 ## Row context
 
@@ -128,13 +128,13 @@ ORDER BY Product[Category]
 | Clothing | 6487996.03 | 1189963.11 | $1,189,963 |
 | Components | 6487996.03 | 1233452.59 | $1,233,453 |
 
-In Lumen, as in Power BI, context transition filters the *expanded* table of the current row: a row of **Sales** also filters the columns of the tables on the one side of its relationships (**Product**, **Customer**, **Date**, …).
+In Celestory, as in Power BI, context transition filters the *expanded* table of the current row: a row of **Sales** also filters the columns of the tables on the one side of its relationships (**Product**, **Customer**, **Date**, …).
 
 ## Relationships and cross-filter direction
 
 A filter on a table propagates to the tables related to it, following each relationship's cross-filter direction:
 
-| Relationship | Default direction | Lumen behaviour |
+| Relationship | Default direction | Celestory behaviour |
 |---|---|---|
 | Many-to-one | Single: the one side filters the many side | As Power BI. A filter on **Product** filters **Sales**; a filter on **Sales** does not filter **Product**. |
 | Many-to-one, **Both** | Both directions | Filters also flow from the many side to the one side. |
@@ -190,7 +190,7 @@ Other relationship rules the engine implements:
 - **Inactive relationships** do not propagate filters unless a calculation activates them with `USERELATIONSHIP`. `CROSSFILTER` can also set a relationship's direction to `NONE` for one calculation.
 - **Ambiguous paths**: as in Power BI, a model should have only one active path between two tables. The sample relates **Store** to its own country columns instead of to **Region** for this reason.
 - **Blank row**: when the many side has keys with no match on the one side, the one side gets a virtual blank row. `VALUES` and `ALL` include it; `DISTINCT`, `ALLNOBLANKROW` and table scans do not. The sample has no unmatched keys, so `COUNTROWS ( VALUES ( Product[Category] ) )` and `COUNTROWS ( DISTINCT ( Product[Category] ) )` both return 4.
-- **Key columns of different types** (text on one side, numbers on the other): Lumen uses the key matches stored in a PBIX file when they are available, and otherwise converts the text side the way `VALUE` does. See [Create and edit relationships](../model-data/create-and-edit-relationships.md).
+- **Key columns of different types** (text on one side, numbers on the other): Celestory uses the key matches stored in a PBIX file when they are available, and otherwise converts the text side the way `VALUE` does. See [Create and edit relationships](../model-data/create-and-edit-relationships.md).
 - **Row-level security** filters propagate through relationships like any other filter, from the role's table to related tables.
 
 ## Variables
@@ -200,7 +200,7 @@ Other relationship rules the engine implements:
 ## Considerations and limitations
 
 - These examples run in DAX query view. In a visual, the same measures also get the visual's filters, slicers and cross-filters.
-- The engine's semantics are checked by its tests and by comparison with values recomputed from Microsoft's sample files; they have not been compared with Power BI Desktop directly. See [DAX in Lumen](dax-in-lumen-overview.md#how-accuracy-is-checked).
+- The engine's semantics are checked by its tests and by comparison with values recomputed from Microsoft's sample files; they have not been compared with Power BI Desktop directly. See [DAX in Celestory](dax-in-celestory-overview.md#how-accuracy-is-checked).
 
 ## Related content
 

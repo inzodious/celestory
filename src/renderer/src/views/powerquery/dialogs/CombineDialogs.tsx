@@ -151,7 +151,7 @@ export function MergeDialog({ asNew, step }: { asNew?: boolean; step?: string })
           <Field label="Join Kind">
             <Dropdown className="wbi-pq-dlg__w320" value={kind} options={JOIN_KINDS.map((k) => ({ value: k.id, label: k.label }))} onChange={setKind} />
           </Field>
-          <Checkbox label="Use fuzzy matching to perform the merge" checked={false} disabled title="Fuzzy matching is not supported by Lumen" />
+          <Checkbox label="Use fuzzy matching to perform the merge" checked={false} disabled title="Fuzzy matching is not supported by Celestory" />
         </div>
         <div className="wbi-pq-dlg__status">
           {!other || !lk.length || !rk.length

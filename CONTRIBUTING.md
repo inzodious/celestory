@@ -1,6 +1,6 @@
-# Contributing to Lumen
+# Contributing to Celestory
 
-Thank you for your interest in Lumen. The developer documentation covers everything you need, from a fresh clone to
+Thank you for your interest in Celestory. The developer documentation covers everything you need, from a fresh clone to
 a merged change:
 
 1. [Set up a development environment](docs/developer/development-environment.md): Node.js 20.19 or later,
@@ -21,5 +21,5 @@ All developer articles are listed in the [developer documentation hub](docs/deve
 - Write commit messages as `type(scope): what changed` with a body that explains why and how it is tested.
 - Never commit third-party report content, client names, paths, hostnames or ids. Tests use invented fixtures.
 
-Lumen is released under the [MIT licence](LICENSE). Lumen is an independent project and is not affiliated with or
+Celestory is released under the [MIT licence](LICENSE). Celestory is an independent project and is not affiliated with or
 endorsed by Microsoft.

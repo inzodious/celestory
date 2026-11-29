@@ -2,7 +2,7 @@
 
 > **Applies to:** Creators · Analysts · Developers
 
-This reference lists the keyboard shortcuts and mouse gestures Lumen handles, grouped by where they work. Every
+This reference lists the keyboard shortcuts and mouse gestures Celestory handles, grouped by where they work. Every
 entry was checked against the key handler in the source code; the files are listed at the end. Key names are for
 Linux keyboards: Ctrl, Shift, Alt.
 
@@ -49,7 +49,7 @@ mobile layout editor is on.
 | Ctrl+A | Select every visual on the page |
 | Ctrl+C | Copy the selected visuals |
 | Ctrl+X | Cut the selected visuals |
-| Ctrl+V | Paste visuals copied in Lumen (each further paste is offset by 20 pixels) |
+| Ctrl+V | Paste visuals copied in Celestory (each further paste is offset by 20 pixels) |
 | Ctrl+G | Group the selected visuals (two or more) |
 | Ctrl+Shift+G | Ungroup the selected groups |
 | Ctrl+Alt+T | Tidy up: arrange two or more selected visuals in an even row or grid |
@@ -134,7 +134,7 @@ There is no shortcut that deletes a table in Model view.
 ## Formula bar and DAX query view
 
 The formula bar (for measures, calculated columns and calculated tables) and the DAX query view use the same code
-editor. Lumen's own keys come first; the editor's standard keys follow.
+editor. Celestory's own keys come first; the editor's standard keys follow.
 
 | Keys | Action |
 |---|---|
@@ -281,7 +281,7 @@ the previous one.
 ## Considerations and limitations
 
 - Shortcuts are handled by the application window; the desktop environment may take some first. Ctrl+Alt+T
-  (**Tidy up**) opens a terminal on many Linux desktops, so it may never reach Lumen.
+  (**Tidy up**) opens a terminal on many Linux desktops, so it may never reach Celestory.
 - Ctrl+C on a table or matrix in edit mode copies the rows and also copies the selected visual itself; the last one
   to reach the clipboard wins.
 - In edit mode, arrow keys, Space and Delete pressed in a focused slicer can also reach the canvas and move or delete

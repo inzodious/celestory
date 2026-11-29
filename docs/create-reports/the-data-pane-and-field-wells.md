@@ -37,7 +37,7 @@ commands are described in [Model data](../model-data/README.md).
 
 1. Select the visual on the canvas.
 2. Do one of these:
-   - **Tick the field's check box** in the Data pane. Lumen puts it in the first well that accepts it and still has
+   - **Tick the field's check box** in the Data pane. Celestory puts it in the first well that accepts it and still has
      room: a measure or a numeric column goes to the first value well, other columns to the first category well. If no
      well fits, a message says *This visual doesn't have a field well for that field*.
    - **Drag the field** from the Data pane to a well in **Visualizations > Build visual**. While you drag, the wells

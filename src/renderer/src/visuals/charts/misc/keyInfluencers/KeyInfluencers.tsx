@@ -7,7 +7,7 @@
  *    right = the selected influencer's field as bars vs. the dotted "Average (excluding selected)" line.
  *  - Top segments tab: best single segments / pairs of segments (see stats.ts topSegments).
  *  - Persisted like Power BI in `objects.keyDrivers`: targetValue, selectedAnalysis, numericTargetSelectedKind
- *    (0 = increase, 1 = decrease — Lumen's reading of the schema's numeric enum).
+ *    (0 = increase, 1 = decrease — Celestory's reading of the schema's numeric enum).
  *
  * The statistics are a per-field significance test, not Power BI's regression model; the visual says so in
  * its "?" help and footer.
@@ -26,7 +26,7 @@ import { computeKeyInfluencers, targetKey, type KiData } from './query'
 import { mean, type Influencer, type Segment, type TopSegment } from './stats'
 
 const FONT = "'Segoe UI', 'Selawik', 'Open Sans', sans-serif"
-const APPROX_NOTE = 'Lumen approximation: each Explain-by field is tested on its own (Welch t-test, 95%), numeric fields are binned into quantile ranges; Power BI uses a regression model.'
+const APPROX_NOTE = 'Celestory approximation: each Explain-by field is tested on its own (Welch t-test, 95%), numeric fields are binned into quantile ranges; Power BI uses a regression model.'
 
 interface Colors {
   primary: string

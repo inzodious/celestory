@@ -1,5 +1,5 @@
 /**
- * Format pane cards for Lumen's motion settings (core/report/motion.ts):
+ * Format pane cards for Celestory's motion settings (core/report/motion.ts):
  *  - page formatting ▸ Animations: this page's transition, and the report's switches (animate visuals, durations,
  *    stagger, default page transition), with a preview;
  *  - visual ▸ General ▸ Animation: the visual's entrance and delay, and whether it stays fixed during page transitions
@@ -45,7 +45,7 @@ export const ENTRANCES: Array<{ value: VisualEntrance; label: string }> = [
   { value: 'none', label: 'None' }
 ]
 
-export const POWER_BI_NOTE = 'Lumen only: Power BI keeps these settings but ignores them. There, visuals animate the Power BI way and pages switch without a transition.'
+export const POWER_BI_NOTE = 'Celestory only: Power BI keeps these settings but ignores them. There, visuals animate the Power BI way and pages switch without a transition.'
 
 export function Row({ label, children, inline }: { label: string; children: React.ReactNode; inline?: boolean }) {
   return (
@@ -138,7 +138,7 @@ export function PageMotionCard({ page, search }: { page: PageDocument; search: s
           Preview
         </button>
       </div>
-      {!allowed ? <Note text="Your system asks for reduced motion, so Lumen doesn't play animations or transitions in this window." /> : null}
+      {!allowed ? <Note text="Your system asks for reduced motion, so Celestory doesn't play animations or transitions in this window." /> : null}
       <Note text={POWER_BI_NOTE} />
     </CollapsibleCard>
   )
@@ -188,8 +188,8 @@ export function VisualMotionCard({ page, visual, search, group }: { page: PageDo
 }
 
 const PINNED_NOTE =
-  'Holds still while the rest of the page moves, when the page you came from has the same kind of visual or group in the same place (a sidebar copied to every page). It has no entrance animation. Lumen only: Power BI ignores this setting.'
-const GROUP_NOTE = 'Turn this on to keep the group and everything in it still during page transitions, like a sidebar. Lumen only: Power BI ignores this setting.'
+  'Holds still while the rest of the page moves, when the page you came from has the same kind of visual or group in the same place (a sidebar copied to every page). It has no entrance animation. Celestory only: Power BI ignores this setting.'
+const GROUP_NOTE = 'Turn this on to keep the group and everything in it still during page transitions, like a sidebar. Celestory only: Power BI ignores this setting.'
 
 export const HOVER_LABELS: Record<HoverEffect, string> = {
   none: 'None',

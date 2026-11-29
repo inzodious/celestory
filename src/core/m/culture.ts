@@ -4,8 +4,8 @@ const EN_MONTHS = ["January", "February", "March", "April", "May", "June", "July
 const EN_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 /**
- * The slice of a .NET CultureInfo that Lumen models. A `null` list or designator
- * means Lumen doesn't know the culture's exact wording, so using it fails loudly.
+ * The slice of a .NET CultureInfo that Celestory models. A `null` list or designator
+ * means Celestory doesn't know the culture's exact wording, so using it fails loudly.
  */
 export interface Culture {
   name: string;
@@ -90,14 +90,14 @@ const FR_FR: Culture = {
 
 const CULTURES = new Map([EN_US, EN_GB, DE_DE, FR_FR].map((c) => [c.name.toLowerCase(), c]));
 
-/** `null` is Culture.Current, which is en-US in Lumen. */
+/** `null` is Culture.Current, which is en-US in Celestory. */
 export function getCulture(name: string | null): Culture {
   if (name === null) return EN_US;
   const c = CULTURES.get(name.toLowerCase());
   if (!c) {
     throw new MError(
       "Expression.Error",
-      `The culture '${name}' is not supported in Lumen yet. Lumen supports en-US, en-GB, de-DE and fr-FR.`,
+      `The culture '${name}' is not supported in Celestory yet. Celestory supports en-US, en-GB, de-DE and fr-FR.`,
       name,
     );
   }
@@ -105,5 +105,5 @@ export function getCulture(name: string | null): Culture {
 }
 
 export function cultureUnsupported(c: Culture, what: string): MError {
-  return new MError("Expression.Error", `${what} for the ${c.name} culture is not supported in Lumen yet.`);
+  return new MError("Expression.Error", `${what} for the ${c.name} culture is not supported in Celestory yet.`);
 }

@@ -3,7 +3,7 @@
  * Fetches Microsoft's published DAX and Power Query M function lists (the tables of contents of the
  * DAX reference and the Power Query M reference on Microsoft Learn) and caches them, with their
  * retrieval date, under scripts/docs/data/. The reference generators (gen-dax-function-support,
- * gen-m-function-support) compare Lumen's function registries with these lists.
+ * gen-m-function-support) compare Celestory's function registries with these lists.
  *
  * Only function names and their category headings are kept; no documentation text is copied.
  *

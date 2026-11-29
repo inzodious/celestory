@@ -433,7 +433,7 @@ function nccAt(I, iw, T, gw, gh, x, y, w, h) {
 
 /**
  * Find the report page inside a reference image (a screenshot with or without Power BI's window chrome, or a
- * rasterised PDF page with margins). `template` is Lumen's render of the same page: the layout (visual
+ * rasterised PDF page with margins). `template` is Celestory's render of the same page: the layout (visual
  * containers, backgrounds, header bands) matches even when the data differs, so the rectangle with the
  * page's aspect ratio whose downscaled luminance correlates best with the template wins.
  * Returns { x, y, w, h, ncc } in reference pixels.
@@ -580,7 +580,7 @@ function edgeScore(E, edges, x0, y0, k, off, ky = k) {
 /**
  * Refine a page placement with the visual rectangles from the definition: around `guess` ({ x, y, w } in
  * reference pixels), the offset + uniform scale whose predicted container edges best line up with edges in
- * the reference. This uses where Power BI draws the containers, so it does not depend on Lumen drawing them in
+ * the reference. This uses where Power BI draws the containers, so it does not depend on Celestory drawing them in
  * the right place; it is precise (± 1 px) but only searches near the guess. Returns null when the page has
  * too few usable edges. `opts.evalAt` ([[x, y, w], …]) returns the edge score of given placements instead.
  */
@@ -659,7 +659,7 @@ export function localOffset(E, rect, pageW, pageH, s, R) {
 
 /**
  * Content alignment of one visual without a usable border: the translation (± `R` px) of the reference crop
- * window (x, y, w, h in `ref`) whose luminance best correlates with Lumen's crop `B`. Used when the global fit
+ * window (x, y, w, h in `ref`) whose luminance best correlates with Celestory's crop `B`. Used when the global fit
  * leaves a visual misplaced by warping. It also absorbs a genuine position error inside the page, so callers
  * report the shift instead of hiding it. Returns { dx, dy, ncc, base }.
  */
@@ -695,9 +695,9 @@ export function contentOffset(ref, x, y, w, h, B, R) {
 // ───────────────────────────── colour cast ─────────────────────────────
 
 /**
- * Colour cast between a reference and Lumen, measured on large uniform areas only (flat in both images over a
+ * Colour cast between a reference and Celestory, measured on large uniform areas only (flat in both images over a
  * window of ~`unitsWindow` page units: container / pane / header backgrounds, not bars or text). Returns the
- * anchors { ref: rgb, lumen: rgb, n } (clusters where both sides agree) and `cast`, the area-weighted mean ΔE
+ * anchors { ref: rgb, celestory: rgb, n } (clusters where both sides agree) and `cast`, the area-weighted mean ΔE
  * between them. A true Power BI export has cast ≈ 0–3 against a faithful render; a processed screenshot
  * (colour-managed, re-encoded, "enhanced") shows a large cast, which makes absolute colour scores unreliable.
  */
@@ -724,21 +724,21 @@ export function fitColourCast(A, B, s, unitsWindow = 40) {
       const ra = [A.data[i], A.data[i + 1], A.data[i + 2]], lb = [B.data[i], B.data[i + 1], B.data[i + 2]]
       const k = ((ra[0] >> 3) << 10) | ((ra[1] >> 3) << 5) | (ra[2] >> 3)
       let e = bins.get(k)
-      if (!e) bins.set(k, (e = { ref: [0, 0, 0], lumen: [], n: 0 }))
+      if (!e) bins.set(k, (e = { ref: [0, 0, 0], celestory: [], n: 0 }))
       e.n++
       for (let c = 0; c < 3; c++) e.ref[c] += ra[c]
-      e.lumen.push(lb)
+      e.celestory.push(lb)
     }
   const anchors = []
   for (const e of bins.values()) {
     if (e.n < 3) continue
     const ref = e.ref.map((v) => v / e.n)
-    const med = [0, 1, 2].map((c) => e.lumen.map((l) => l[c]).sort((a, b) => a - b)[Math.floor(e.lumen.length / 2)])
+    const med = [0, 1, 2].map((c) => e.celestory.map((l) => l[c]).sort((a, b) => a - b)[Math.floor(e.celestory.length / 2)])
     const ml = rgbToLab(...med)
-    const agree = e.lumen.filter((l) => deltaE(rgbToLab(...l), ml) < 8).length / e.lumen.length
+    const agree = e.celestory.filter((l) => deltaE(rgbToLab(...l), ml) < 8).length / e.celestory.length
     // where the two sides disagree (different data / layout under the same reference colour) there is no anchor
     if (agree < 0.6) continue
-    anchors.push({ ref: ref.map(Math.round), lumen: med, n: e.n, refLab: rgbToLab(...ref.map(Math.round)), deltaE: deltaE(rgbToLab(...ref.map(Math.round)), ml) })
+    anchors.push({ ref: ref.map(Math.round), celestory: med, n: e.n, refLab: rgbToLab(...ref.map(Math.round)), deltaE: deltaE(rgbToLab(...ref.map(Math.round)), ml) })
   }
   anchors.sort((a, b) => b.n - a.n)
   const tot = anchors.reduce((a, b) => a + b.n, 0)
@@ -750,10 +750,10 @@ export function fitColourCast(A, B, s, unitsWindow = 40) {
 }
 
 /**
- * Move reference colours towards Lumen's using the anchors of fitColourCast: each colour takes the
+ * Move reference colours towards Celestory's using the anchors of fitColourCast: each colour takes the
  * (distance-weighted) offset of its nearest anchors, fading to none 30 ΔE away from every anchor, so colours
  * that appear only in content (series, icons) are left alone. Approximation: undoes a smooth cast, not an
- * arbitrary one; it also hides a page-wide background-colour error in Lumen (documented in docs/COMPARE.md).
+ * arbitrary one; it also hides a page-wide background-colour error in Celestory (documented in docs/COMPARE.md).
  */
 export function applyColourCast(img, anchors, radius = 30) {
   const out = createImage(img.width, img.height)
@@ -772,7 +772,7 @@ export function applyColourCast(img, anchors, radius = 30) {
         for (const { a, d } of near) {
           const w = 1 / (d + 2) ** 2
           ws += w
-          for (let c = 0; c < 3; c++) off[c] += w * (a.lumen[c] - a.ref[c])
+          for (let c = 0; c < 3; c++) off[c] += w * (a.celestory[c] - a.ref[c])
         }
         const fade = Math.max(0, 1 - near[0].d / radius)
         v = [r, g, b].map((x, c) => Math.max(0, Math.min(255, Math.round(x + (off[c] / ws) * fade))))
@@ -1010,7 +1010,7 @@ export function comparePalettes(pa, pb) {
   const distance = (one(pa, pb) + one(pb, pa)) / (pa.length && pb.length ? 2 : 1)
   let hueGap = 0
   const unmatched = []
-  for (const [x, y, side] of [[pa, pb, 'ref'], [pb, pa, 'lumen']]) {
+  for (const [x, y, side] of [[pa, pb, 'ref'], [pb, pa, 'celestory']]) {
     for (const c of x) {
       if (c.share < 0.01 || chroma(c) < 20) continue
       const cands = y.filter((o) => chroma(o) >= 12)
@@ -1061,7 +1061,7 @@ export function pixelDiff(A, B) {
 }
 
 /**
- * Scores of one visual. A = reference crop, B = Lumen crop, same size; `s` = pixels per page unit.
+ * Scores of one visual. A = reference crop, B = Celestory crop, same size; `s` = pixels per page unit.
  * Each entry: { value(s), severity 0..1, what } — `what` says what the number measures.
  */
 export function scoreVisual(A, B, s, { sameData = false, weakColour = false } = {}) {
@@ -1085,7 +1085,7 @@ export function scoreVisual(A, B, s, { sameData = false, weakColour = false } = 
       ringN++
     }
   const bgDE = deltaE(rgbToLab(...bgA), rgbToLab(...bgB))
-  scores.background = { ref: hex(bgA), lumen: hex(bgB), deltaE: r2(bgDE), severity: r2(cw * clamp01((bgDE - 4) / 12)), what: 'ΔE (CIELAB) between the most common interior colour of each crop (the container background)' }
+  scores.background = { ref: hex(bgA), celestory: hex(bgB), deltaE: r2(bgDE), severity: r2(cw * clamp01((bgDE - 4) / 12)), what: 'ΔE (CIELAB) between the most common interior colour of each crop (the container background)' }
   const ringDE = ringN ? ringSum / ringN : 0
   scores.border = { meanDeltaE: r2(ringDE), widthUnits: 3, severity: r2(cw * clamp01((ringDE - 6) / 18)), what: 'mean per-pixel ΔE over the outer 3-unit band of the rectangle (border, shadow, rounded corners, background)' }
 
@@ -1093,7 +1093,7 @@ export function scoreVisual(A, B, s, { sameData = false, weakColour = false } = 
   const pa = palette(A, ...inner), pb = palette(B, ...inner)
   const pc = comparePalettes(pa, pb)
   const palSev = Math.max(clamp01((pc.hueGap - 12) / 25), pc.unmatched.length ? clamp01(0.4 + Math.max(...pc.unmatched.map((u) => u.share)) / 10) : 0)
-  scores.palette = { ref: pa.map((c) => c.hex), lumen: pb.map((c) => c.hex), distance: r2(pc.distance), hueGap: r2(pc.hueGap), unmatched: pc.unmatched, severity: r2(cw * palSev), what: 'dominant saturated colours of each crop (series / fills; grey and text ignored). Severity from the largest hue difference (degrees) between a clearly coloured colour (≥ 1% of the crop) and its nearest counterpart, or such a colour with no counterpart; distance = share-weighted hue-weighted colour distance' }
+  scores.palette = { ref: pa.map((c) => c.hex), celestory: pb.map((c) => c.hex), distance: r2(pc.distance), hueGap: r2(pc.hueGap), unmatched: pc.unmatched, severity: r2(cw * palSev), what: 'dominant saturated colours of each crop (series / fills; grey and text ignored). Severity from the largest hue difference (degrees) between a clearly coloured colour (≥ 1% of the crop) and its nearest counterpart, or such a colour with no counterpart; distance = share-weighted hue-weighted colour distance' }
 
   // 3. title band: weight of the first text line and the divider line under it
   let bandH = Math.min(Math.round(Math.min(48, (h / s) * 0.45) * s), h - ring)
@@ -1113,10 +1113,10 @@ export function scoreVisual(A, B, s, { sameData = false, weakColour = false } = 
       const ratio = (dB + 0.005) / (dA + 0.005)
       const dTop = tA && tB ? (tB.top - tA.top) / s : null
       const sev = !tA || !tB ? 0.6 : Math.max(clamp01((Math.abs(Math.log(ratio)) - 0.25) / 0.5), clamp01((Math.abs(dTop) - 5) / 10))
-      scores.titleInk = { ref: tA ? r2(dA * 100) : null, lumen: tB ? r2(dB * 100) : null, ratio: r2(ratio), topRef: tA ? r2((tA.top - ring) / s) : null, topLumen: tB ? r2((tB.top - ring) / s) : null, topDelta: r2(dTop), severity: r2(sev), what: 'first text line at the top of the visual (the title when there is one): % of its rows covered by ink (ratio Lumen / reference: > 1 = heavier or larger text) and its top in page units (delta = Lumen − reference)' }
+      scores.titleInk = { ref: tA ? r2(dA * 100) : null, celestory: tB ? r2(dB * 100) : null, ratio: r2(ratio), topRef: tA ? r2((tA.top - ring) / s) : null, topCelestory: tB ? r2((tB.top - ring) / s) : null, topDelta: r2(dTop), severity: r2(sev), what: 'first text line at the top of the visual (the title when there is one): % of its rows covered by ink (ratio Celestory / reference: > 1 = heavier or larger text) and its top in page units (delta = Celestory − reference)' }
       if (tA?.stroke && tB?.stroke) {
         const sr = tB.stroke / tA.stroke
-        scores.titleStroke = { ref: r2(tA.stroke / s), lumen: r2(tB.stroke / s), ratio: r2(sr), severity: r2(clamp01((Math.abs(Math.log(sr)) - 0.3) / 0.35)), what: 'stroke width of that first text line in page units (shorter of mean horizontal / vertical ink run); ratio Lumen / reference (> 1 = bolder). Needs ≥ ~1.5 px strokes to be meaningful' }
+        scores.titleStroke = { ref: r2(tA.stroke / s), celestory: r2(tB.stroke / s), ratio: r2(sr), severity: r2(clamp01((Math.abs(Math.log(sr)) - 0.3) / 0.35)), what: 'stroke width of that first text line in page units (shorter of mean horizontal / vertical ink run); ratio Celestory / reference (> 1 = bolder). Needs ≥ ~1.5 px strokes to be meaningful' }
       }
     }
     const main = (ls) => ls.slice().sort((a, b) => b.weight - a.weight)[0]
@@ -1124,7 +1124,7 @@ export function scoreVisual(A, B, s, { sameData = false, weakColour = false } = 
     if (la || lb) {
       // on one side only: as severe as the line is heavy (a faint hairline may simply be lost in the image)
       let sev = clamp01(((la ?? lb).weight / s) / 60)
-      const v = { ref: la ? { weight: r2(la.weight / s), thickness: r2(la.thickness / s), colour: hex(la.colour), y: r2((la.y - ring) / s) } : null, lumen: lb ? { weight: r2(lb.weight / s), thickness: r2(lb.thickness / s), colour: hex(lb.colour), y: r2((lb.y - ring) / s) } : null }
+      const v = { ref: la ? { weight: r2(la.weight / s), thickness: r2(la.thickness / s), colour: hex(la.colour), y: r2((la.y - ring) / s) } : null, celestory: lb ? { weight: r2(lb.weight / s), thickness: r2(lb.thickness / s), colour: hex(lb.colour), y: r2((lb.y - ring) / s) } : null }
       if (la && lb) {
         const wr = lb.weight / la.weight
         const dc = deltaE(rgbToLab(...la.colour), rgbToLab(...lb.colour))
@@ -1138,7 +1138,7 @@ export function scoreVisual(A, B, s, { sameData = false, weakColour = false } = 
         // processed reference: they count half then)
         sev = Math.max(clamp01((dt - 0.6) / 1.5), cw * clamp01((Math.abs(Math.log(wr)) - 0.3) / 0.7), cw * clamp01((dc - 12) / 25), clamp01((dy - 5) / 10))
       }
-      scores.titleLine = { ...v, severity: r2(sev), what: 'full-width horizontal line near the top (title divider): apparent thickness in units (weight / peak contrast; robust to colour shifts, not to blur), weight = thickness × contrast in ΔE·units (ratio Lumen / reference > 1 = heavier or darker), colour and position; present on one side only = severity by its weight (60 ΔE·units = 1)' }
+      scores.titleLine = { ...v, severity: r2(sev), what: 'full-width horizontal line near the top (title divider): apparent thickness in units (weight / peak contrast; robust to colour shifts, not to blur), weight = thickness × contrast in ΔE·units (ratio Celestory / reference > 1 = heavier or darker), colour and position; present on one side only = severity by its weight (60 ΔE·units = 1)' }
     }
   }
 
@@ -1163,7 +1163,7 @@ export function scoreVisual(A, B, s, { sameData = false, weakColour = false } = 
       // a rule on one side only: the other side has no line of even half that weight
       const lone = (r, other) => r && !other.some((l) => l.weight > r.weight * 0.35)
       const sev = Math.max(clamp01((Math.abs(Math.log(sr)) - 0.3) / 0.35), lone(rA, linesFB) || lone(rB, linesFA) ? 0.5 : 0)
-      scores.bottomRow = { ref: { ink: r2(lA.density * 100), stroke: lA.stroke ? r2(lA.stroke / s) : null, rule: rA ? r2(rA.weight / s) : null }, lumen: { ink: r2(lB.density * 100), stroke: lB.stroke ? r2(lB.stroke / s) : null, rule: rB ? r2(rB.weight / s) : null }, strokeRatio: r2(sr), inkRatio: r2(ir), severity: r2(sev), what: 'last text line at the bottom of the visual (a pinned total row is bold) — ink % and stroke width, ratio Lumen / reference (ink is shown but not scored: it depends on the values) — and whether a horizontal rule (weight > 20 ΔE·units) sits in the bottom band; a rule on one side only = 0.5' }
+      scores.bottomRow = { ref: { ink: r2(lA.density * 100), stroke: lA.stroke ? r2(lA.stroke / s) : null, rule: rA ? r2(rA.weight / s) : null }, celestory: { ink: r2(lB.density * 100), stroke: lB.stroke ? r2(lB.stroke / s) : null, rule: rB ? r2(rB.weight / s) : null }, strokeRatio: r2(sr), inkRatio: r2(ir), severity: r2(sev), what: 'last text line at the bottom of the visual (a pinned total row is bold) — ink % and stroke width, ratio Celestory / reference (ink is shown but not scored: it depends on the values) — and whether a horizontal rule (weight > 20 ΔE·units) sits in the bottom band; a rule on one side only = 0.5' }
     }
   }
 
@@ -1174,11 +1174,11 @@ export function scoreVisual(A, B, s, { sameData = false, weakColour = false } = 
   const exA = occupiedExtent(A, bgA, ...body), exB = occupiedExtent(B, bgB, ...body)
   if (exA && exB) {
     if (exA.empty || exB.empty) {
-      scores.extent = { ref: exA.empty ? 'empty' : 'content', lumen: exB.empty ? 'empty' : 'content', severity: exA.empty === exB.empty ? 0 : 1, what: 'whether the crop has any content that differs from its background' }
+      scores.extent = { ref: exA.empty ? 'empty' : 'content', celestory: exB.empty ? 'empty' : 'content', severity: exA.empty === exB.empty ? 0 : 1, what: 'whether the crop has any content that differs from its background' }
     } else {
       const d = { left: exB.left - exA.left, right: exB.right - exA.right, top: exB.top - exA.top, bottom: exB.bottom - exA.bottom }
       const worst = Math.max(...Object.values(d).map(Math.abs))
-      scores.extent = { ref: { right: r2(exA.right), bottom: r2(exA.bottom), left: r2(exA.left), top: r2(exA.top) }, lumen: { right: r2(exB.right), bottom: r2(exB.bottom), left: r2(exB.left), top: r2(exB.top) }, delta: Object.fromEntries(Object.entries(d).map(([k, v]) => [k, r2(v)])), severity: r2(clamp01((worst - 0.025) / 0.1)), what: 'bounding box of content (pixels whose 3×3-blurred colour differs from the background by ΔE > 8; below the title band for visuals ≥ 120 units tall) as a fraction of that area; delta = Lumen − reference (negative right = content stops short)' }
+      scores.extent = { ref: { right: r2(exA.right), bottom: r2(exA.bottom), left: r2(exA.left), top: r2(exA.top) }, celestory: { right: r2(exB.right), bottom: r2(exB.bottom), left: r2(exB.left), top: r2(exB.top) }, delta: Object.fromEntries(Object.entries(d).map(([k, v]) => [k, r2(v)])), severity: r2(clamp01((worst - 0.025) / 0.1)), what: 'bounding box of content (pixels whose 3×3-blurred colour differs from the background by ΔE > 8; below the title band for visuals ≥ 120 units tall) as a fraction of that area; delta = Celestory − reference (negative right = content stops short)' }
     }
   }
 

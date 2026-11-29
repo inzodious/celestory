@@ -25,7 +25,7 @@ are not offered in the sort menu.
 ### Sort a slicer
 
 A slicer sorts by its field, ascending unless told otherwise. Right-click it and use **Sort axis > Sort descending**
-or **Sort ascending**. The classic slicer's **Lumen options** card adds sorts by row count or by a measure; see
+or **Sort ascending**. The classic slicer's **Celestory options** card adds sorts by row count or by a measure; see
 [Slicers](slicers.md).
 
 ## Keep the top or bottom items (Top N)
@@ -55,7 +55,7 @@ column (a column is aggregated).
 
 ## Considerations and limitations
 
-- Top N filters are evaluated by Lumen's DAX engine from the filter Power BI stores (a TopN subquery). How ties at the
+- Top N filters are evaluated by Celestory's DAX engine from the filter Power BI stores (a TopN subquery). How ties at the
   cut-off are handled has not been checked against Power BI Desktop.
 - Sorting a chart by a field that is not on the visual (Power BI's "sort by a field in Tooltips") is not offered.
 

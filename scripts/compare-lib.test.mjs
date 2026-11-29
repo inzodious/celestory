@@ -38,7 +38,7 @@ function drawPage(k, bars, shade = 0) {
     fillRect(im, r.x * k, r.y * k, r.w * k, r.h * k, [255, 255, 255, 255])
     strokeRect(im, r.x * k, r.y * k, r.w * k, r.h * k, [190, 190, 190, 255])
   }
-  // bars in the big chart (heights differ between "reference" and "lumen": different data)
+  // bars in the big chart (heights differ between "reference" and "celestory": different data)
   bars.forEach((b, i) => fillRect(im, (130 + i * 30) * k, (340 - b) * k, 18 * k, b * k, [...NAVY, 255]))
   return im
 }
@@ -77,21 +77,21 @@ describe('geometry', () => {
 
 describe('alignment', () => {
   it('finds a canvas-only reference at a different scale', () => {
-    const lumen = drawPage(1.5, [100, 140, 80, 160, 120, 60, 90, 150, 110])
+    const celestory = drawPage(1.5, [100, 140, 80, 160, 120, 60, 90, 150, 110])
     const ref = drawPage(1, [60, 100, 150, 90, 70, 130, 160, 40, 100])
-    const g = findCanvas(ref, lumen, PAGE_W / PAGE_H)
+    const g = findCanvas(ref, celestory, PAGE_W / PAGE_H)
     const f = refineCanvasByRects(ref, RECTS, PAGE_W, PAGE_H, g)
     expect(Math.abs(f.x)).toBeLessThanOrEqual(1)
     expect(Math.abs(f.y)).toBeLessThanOrEqual(1)
     expect(Math.abs(f.w - 640)).toBeLessThanOrEqual(2)
   })
   it('finds the page inside window chrome (ribbon, panes) at another scale', () => {
-    const lumen = drawPage(1.5, [100, 140, 80, 160, 120, 60, 90, 150, 110])
+    const celestory = drawPage(1.5, [100, 140, 80, 160, 120, 60, 90, 150, 110])
     const shot = createImage(1100, 820, [200, 200, 200, 255])
     fillRect(shot, 0, 0, 1100, 110, [40, 40, 40, 255]) // ribbon
     fillRect(shot, 980, 110, 120, 710, [250, 250, 250, 255]) // pane
     paste(shot, drawPage(1.4, [60, 100, 150, 90, 70, 130, 160, 40, 100]), 70, 160)
-    const g = findCanvas(shot, lumen, PAGE_W / PAGE_H)
+    const g = findCanvas(shot, celestory, PAGE_W / PAGE_H)
     const f = refineCanvasByRects(shot, RECTS, PAGE_W, PAGE_H, g)
     expect(Math.abs(f.x - 70)).toBeLessThanOrEqual(2)
     expect(Math.abs(f.y - 160)).toBeLessThanOrEqual(2)
@@ -183,16 +183,16 @@ describe('extent and palette', () => {
 
 describe('colour cast', () => {
   it('detects a shift of large uniform areas and corrects it, leaving small content colours alone', () => {
-    const lumen = drawPage(1, [100, 140, 80, 160, 120, 60, 90, 150, 110])
+    const celestory = drawPage(1, [100, 140, 80, 160, 120, 60, 90, 150, 110])
     const ref = drawPage(1, [100, 140, 80, 160, 120, 60, 90, 150, 110])
     // the reference's left rail is a shifted grey (processing), a small orange mark is genuine content
     fillRect(ref, 0, 30, 100, 330, [215, 205, 185, 255])
     fillRect(ref, 300, 200, 6, 6, [230, 120, 40, 255])
-    const c = fitColourCast(ref, lumen, 1)
+    const c = fitColourCast(ref, celestory, 1)
     expect(c.maxShift).toBeGreaterThan(10)
     const fixed = applyColourCast(ref, c.anchors)
     const px = (im, x, y) => Array.from(im.data.slice((y * im.width + x) * 4, (y * im.width + x) * 4 + 3))
-    expect(deltaE(rgbToLab(...px(fixed, 50, 200)), rgbToLab(...px(lumen, 50, 200)))).toBeLessThan(4)
+    expect(deltaE(rgbToLab(...px(fixed, 50, 200)), rgbToLab(...px(celestory, 50, 200)))).toBeLessThan(4)
     expect(px(fixed, 302, 202)).toEqual([230, 120, 40])
   })
   it('reports no cast for identical colours', () => {

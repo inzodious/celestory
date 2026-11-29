@@ -2,10 +2,10 @@
 
 > **Applies to:** Creators · Analysts
 
-Report view is where you build and read report pages in Lumen. This article names each part of the window, says what
-it is for and points you to the article that covers it in detail. Read it first if you have not used Lumen before.
+Report view is where you build and read report pages in Celestory. This article names each part of the window, says what
+it is for and points you to the article that covers it in detail. Read it first if you have not used Celestory before.
 
-![The Lumen window with the built-in sample open in Report view: title bar with search box at the top, the ribbon with the Home tab, the Overview page on the canvas with a line chart selected, the Filters, Visualizations and Data panes on the right, page tabs at the bottom left and the status bar with the zoom slider at the bottom.](../images/create-reports/report-view-overview-window.png)
+![The Celestory window with the built-in sample open in Report view: title bar with search box at the top, the ribbon with the Home tab, the Overview page on the canvas with a line chart selected, the Filters, Visualizations and Data panes on the right, page tabs at the bottom left and the status bar with the zoom slider at the bottom.](../images/create-reports/report-view-overview-window.png)
 
 ## Parts of the window
 
@@ -36,7 +36,7 @@ Each pane has a **>>** button in its header that collapses it to a narrow strip;
 
 ## Edit mode and reading view
 
-Lumen opens a report in edit mode, where you can change it. **View > Reading view** switches to reading view, which
+Celestory opens a report in edit mode, where you can change it. **View > Reading view** switches to reading view, which
 behaves like a published report: hidden pages are not listed in the page tabs, locked filters can't be changed, and
 the contextual **Format** ribbon tab is not shown. The same button, now labelled **Edit report**, switches back.
 
@@ -53,7 +53,7 @@ the contextual **Format** ribbon tab is not shown. The same button, now labelled
 | **Format** (contextual) | Arrange (Bring forward, Send backward, Align, Size & spacing, Group, Selection), Interactions (Apply drill down filters to) |
 | **Data / Drill** (contextual) | Data (Show as a table, Focus mode, Export data), Drill actions (Drill mode, Drill up, Go to next level, Expand next level) |
 
-**Home > Publish** is disabled: Lumen does not publish to the Power BI service. Save the report as a Power BI project
+**Home > Publish** is disabled: Celestory does not publish to the Power BI service. Save the report as a Power BI project
 instead; see [Files and compatibility](../files-and-compatibility/README.md).
 
 ## Differences from Power BI Desktop
@@ -63,7 +63,7 @@ instead; see [Files and compatibility](../files-and-compatibility/README.md).
 - **Insert > AI visuals > Narrative** is disabled. The Narrative visual itself exists and can be added from the
   Visualizations pane; see [AI visuals](../visuals/ai-visuals.md).
 - **Publish** to the Power BI service is not available.
-- **View > Layout** (Layout guides, Equal spacing, Match size) and the Format tab's **Size & spacing** menu are Lumen
+- **View > Layout** (Layout guides, Equal spacing, Match size) and the Format tab's **Size & spacing** menu are Celestory
   additions with no Power BI Desktop equivalent.
 
 ## Related content
@@ -73,4 +73,4 @@ instead; see [Files and compatibility](../files-and-compatibility/README.md).
 - [Format a visual](format-a-visual.md)
 - [Tutorial: design a dashboard page](tutorial-design-a-dashboard-page.md)
 - [Keyboard and context menus](keyboard-and-context-menus.md)
-- [Visuals in Lumen](../visuals/README.md)
+- [Visuals in Celestory](../visuals/README.md)

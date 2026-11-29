@@ -67,7 +67,7 @@ function toTextWithFormat(v: MValue, options: MValue, culture: MValue): MValue {
   if (/^[a-zA-Z]$/.test(fmt)) {
     const std: Record<string, string> =
       c.name === "en-US" ? EN_US_STANDARD : { d: c.shortDate, T: c.longTime, G: `${c.shortDate} ${c.longTime}`, o: EN_US_STANDARD.o!, s: EN_US_STANDARD.s! };
-    if (!std[fmt]) throw new MError("Expression.Error", `The standard format '${fmt}' is not supported in Lumen yet${c.name === "en-US" ? "" : ` for the ${c.name} culture`}.`);
+    if (!std[fmt]) throw new MError("Expression.Error", `The standard format '${fmt}' is not supported in Celestory yet${c.name === "en-US" ? "" : ` for the ${c.name} culture`}.`);
     fmt = std[fmt]!;
   }
   if (v instanceof MDate) return formatCustom(v.days * MS_PER_DAY, fmt, undefined, c);

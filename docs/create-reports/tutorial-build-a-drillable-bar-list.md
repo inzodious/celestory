@@ -18,7 +18,7 @@ In this tutorial, you:
 
 ## Prerequisites
 
-- Lumen installed and running, with the built-in sample open: **File > New > Sample report**.
+- Celestory installed and running, with the built-in sample open: **File > New > Sample report**.
 
 ## Step 1: insert the bar list
 
@@ -76,7 +76,7 @@ Select the visual and **Edit code**. The parts of the template that matter:
 </ol>
 ```
 
-- `data-select` on the row makes a click select it: Lumen sends the row's identity to the page as a native visual
+- `data-select` on the row makes a click select it: Celestory sends the row's identity to the page as a native visual
   does.
 - `data-drill` drills into the row it is in; `data-drill-up` goes back up one level.
 - `drill.canDrillUp`, `categoryName` (the field of the level shown) and `breadcrumb` ("Bikes") describe the drill
@@ -87,7 +87,7 @@ And in the CSS:
 ```css
 .bl__fill { width: calc(max(var(--pct-of-max), 0) * 100%); }
 .bl__row[data-selected="false"] { opacity: .4; }
-#lumen-root[data-has-highlight="true"] .bl__fill { opacity: .3; }
+#celestory-root[data-has-highlight="true"] .bl__fill { opacity: .3; }
 .bl__hl { width: calc(max(var(--highlight-pct-of-max, 0), 0) * 100%); }
 ```
 
@@ -103,7 +103,7 @@ highlights its share.
 ## Next steps
 
 - Change the colour of the bars from **Format visual > Visual > Parameters > Accent colour**.
-- Show a different design at each level with `data-level` on the root: `#lumen-root[data-level="2"] .bl__track { display: none; }`
+- Show a different design at each level with `data-level` on the root: `#celestory-root[data-level="2"] .bl__track { display: none; }`
   hides the bars at the Product level.
 - Write your own from scratch: [Tutorial: build a KPI tile with HTML and CSS](tutorial-build-a-kpi-tile-with-html-and-css.md).
 

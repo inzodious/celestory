@@ -1,12 +1,12 @@
 /** Slicers on the built-in sample: list slicer + dropdown slicer selections filter the page; clearing restores it. */
 import { describe, expect, it } from 'vitest'
-import { useLumen, goToPage, settle, pageTexts, visualByTitle, untilVisualText, visualText, waitIdle, deselectAll, until, dataPaneRow, lumenEval } from './harness'
+import { useCelestory, goToPage, settle, pageTexts, visualByTitle, untilVisualText, visualText, waitIdle, deselectAll, until, dataPaneRow, celestoryEval } from './harness'
 
 describe('slicers', () => {
-  const lumen = useLumen({ route: { sample: '1' } })
+  const celestory = useCelestory({ route: { sample: '1' } })
 
   it('list slicer: selecting an item filters the visuals; the eraser clears it', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     await goToPage(page, 'Products')
     const slicer = page.locator('.wbi-page [data-type="slicer"]').filter({ hasText: /^Category/ })
     const table = await visualByTitle(page, 'Product details')
@@ -30,7 +30,7 @@ describe('slicers', () => {
   })
 
   it('dropdown slicer: picking a value filters the visuals; clearing restores them', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     const slicer = page.locator('.wbi-page [data-type="slicer"]').filter({ hasText: /^Year/ })
     const matrix = await visualByTitle(page, 'Sales and margin by category and year')
     const before = await pageTexts(page)
@@ -51,7 +51,7 @@ describe('slicers', () => {
   })
 
   it('date slicers: a new slicer on a date column is a Between range; two on the same column keep their own bounds', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     await page.evaluate(() => (document.body.dataset.wbiReady = '0'))
     await page.locator('.wbi-tab-add').click()
     await waitIdle(page)
@@ -60,12 +60,12 @@ describe('slicers', () => {
     const addVisual = async (type: RegExp, field: string[]) => {
       await deselectAll(page)
       await gallery.getByRole('option', { name: type }).first().click()
-      const name = await until(page, () => window.__lumen!.useApp.getState().selectedVisuals[0])
+      const name = await until(page, () => window.__celestory!.useApp.getState().selectedVisuals[0])
       await (await dataPaneRow(page, field)).locator('.wbi-dtree__check input, .wbi-dtree__check [role="checkbox"]').first().click()
       return name
     }
     const mode = (n: string) =>
-      lumenEval(
+      celestoryEval(
         page,
         (l, name) => {
           const s = l.useApp.getState()
@@ -97,15 +97,15 @@ describe('slicers', () => {
   })
 
   it('Sync slicers: a slicer made visible on another page appears there and filters that page', async () => {
-    const { page } = lumen()
-    const errors = await lumenEval(page, (l) => l.errors.length)
+    const { page } = celestory()
+    const errors = await celestoryEval(page, (l) => l.errors.length)
     await goToPage(page, 'Products')
     const slicer = page.locator('.wbi-page [data-type="slicer"]').filter({ hasText: /^Category/ })
     const source = (await slicer.getAttribute('data-visual'))!
     // select the slicer (click its header area, not an item) and open the Sync slicers pane
     const box = (await slicer.boundingBox())!
     await page.mouse.click(box.x + box.width - 6, box.y + 4)
-    await expect.poll(() => lumenEval(page, (l) => l.useApp.getState().selectedVisuals)).toEqual([source])
+    await expect.poll(() => celestoryEval(page, (l) => l.useApp.getState().selectedVisuals)).toEqual([source])
     const switcher = page.getByRole('toolbar', { name: 'Panes' })
     if ((await switcher.getByRole('button', { name: 'Sync slicers' }).getAttribute('aria-pressed')) !== 'true') await switcher.getByRole('button', { name: 'Sync slicers' }).click()
     const visible = page.locator('.wbi-sync [role="checkbox"][title="Visible on Overview"]')
@@ -113,7 +113,7 @@ describe('slicers', () => {
     await expect.poll(() => visible.getAttribute('aria-checked')).toBe('true')
     await expect.poll(() => page.locator('.wbi-sync [role="checkbox"][title="Sync on Overview"]').getAttribute('aria-checked')).toBe('true')
     // the copy is on Overview (same sync group as the source) and filters it
-    const copyName = await lumenEval(page, (l, src) => {
+    const copyName = await celestoryEval(page, (l, src) => {
       const pages = l.useApp.getState().project!.report!.pages
       const group = pages.flatMap((p) => p.visuals).find((v) => v.name === src)!.json.visual.syncGroup.groupName
       return pages.find((p) => p.json?.displayName === 'Overview')!.visuals.find((v) => v.json.visual?.syncGroup?.groupName === group)?.name ?? null
@@ -133,6 +133,6 @@ describe('slicers', () => {
     await slicer.hover()
     await slicer.locator('button[title="Clear selections"]').click()
     await settle(page)
-    expect(await lumenEval(page, (l, n) => l.errors.slice(n).filter((e) => !/Warning:/.test(e)), errors)).toEqual([])
+    expect(await celestoryEval(page, (l, n) => l.errors.slice(n).filter((e) => !/Warning:/.test(e)), errors)).toEqual([])
   })
 })

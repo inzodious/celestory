@@ -54,15 +54,15 @@ export function pageJson(id, page, name) {
     out.pageBinding = { name: hex(`${id}/page/${page.name}/binding`), type: 'Drillthrough', referenceScope: 'Default', parameters: [{ name: hex(`${id}/page/${page.name}/parameter`), boundFilter: card, fieldExpr: field }] }
   }
   if (page.hidden) out.visibility = 'HiddenInViewMode'
-  // Lumen-only page transition (src/core/report/motion.ts), e.g. { transition: 'circle' }
-  if (page.motion) out.annotations = [{ name: 'Lumen_Motion', value: JSON.stringify(page.motion) }]
+  // Celestory-only page transition (src/core/report/motion.ts), e.g. { transition: 'circle' }
+  if (page.motion) out.annotations = [{ name: 'Celestory_Motion', value: JSON.stringify(page.motion) }]
   return out
 }
 
 /**
  * The report half of a PBIP project: definition.pbir, report.json, theme and images, pages and visuals.
  * sampleData: the report draws samples on empty visuals (templates); off for the live dashboards.
- * motion: the report's Lumen_Motion settings (src/core/report/motion.ts), e.g. { transition: 'slide', stagger: 40 }.
+ * motion: the report's Celestory_Motion settings (src/core/report/motion.ts), e.g. { transition: 'slide', stagger: 40 }.
  */
 export function writeReport(design, rp, { sampleData = false, motion } = {}) {
   const seed = design.id
@@ -89,7 +89,7 @@ export function writeReport(design, rp, { sampleData = false, motion } = {}) {
       { name: 'SharedResources', type: 'SharedResources', items: [{ name: 'CY24SU10', path: 'BaseThemes/CY24SU10.json', type: 'BaseTheme' }] }
     ],
     ...(sampleData || motion
-      ? { annotations: [...(sampleData ? [{ name: 'Lumen_SampleData', value: 'on' }] : []), ...(motion ? [{ name: 'Lumen_Motion', value: JSON.stringify(motion) }] : [])] }
+      ? { annotations: [...(sampleData ? [{ name: 'Celestory_SampleData', value: 'on' }] : []), ...(motion ? [{ name: 'Celestory_Motion', value: JSON.stringify(motion) }] : [])] }
       : {}),
     settings: {
       useStylableVisualContainerHeader: true,

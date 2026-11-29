@@ -11,7 +11,7 @@ import { iconSvgElement } from './IconGlyph'
 import { getLoadedIconSet, loadIconSet, loadedServer } from './registry'
 
 /** Id prefix inside saved pictures (each picture is its own SVG document; the prefix only keeps ids recognisable). */
-export const PICTURE_ID_PREFIX = 'lumen-'
+export const PICTURE_ID_PREFIX = 'celestory-'
 
 /**
  * The picture of an icon: an SVG document string, undefined while its set is not loaded, null when the set has no

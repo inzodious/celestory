@@ -6,7 +6,7 @@ When a measure shows an error, a blank, an unexpected number or takes too long, 
 
 ## Prerequisites
 
-- The report open in Lumen, with the measure in a visual.
+- The report open in Celestory, with the measure in a visual.
 
 ## A visual shows an error
 
@@ -15,22 +15,22 @@ When a measure shows an error, a blank, an unexpected number or takes too long, 
 
    | Message | Cause | Fix |
    |---|---|---|
-   | *The function 'NAME' is not supported by this engine (unknown DAX function).* | The function is not implemented in Lumen (or is misspelled) | Check [DAX function support](../reference/dax-function-support.md); rewrite with implemented functions |
+   | *The function 'NAME' is not supported by this engine (unknown DAX function).* | The function is not implemented in Celestory (or is misspelled) | Check [DAX function support](../reference/dax-function-support.md); rewrite with implemented functions |
    | *Column 'Amount' in table 'Sales' cannot be found or may not be used in this expression.* | The column does not exist, or a bare column is used where a row context is needed | Fix the name; aggregate the column (`SUM ( Sales[Amount] )`) or use it inside an iterator |
    | *The value for 'Total Sale' cannot be determined. Either the column doesn't exist, or there is no current row for this column.* | A misspelled measure name, or a column reference without a row context | Fix the name |
    | *A circular dependency was detected while evaluating measure [B] (B -> A -> B -> A -> B -> A).* | Measures that reference each other, directly or through others | Break the cycle |
-   | *KMEANSCLUSTERING (the Power BI clustering feature) cannot be recomputed in Lumen…* | The report uses Power BI clustering | Not available in Lumen |
+   | *KMEANSCLUSTERING (the Power BI clustering feature) cannot be recomputed in Celestory…* | The report uses Power BI clustering | Not available in Celestory |
 
-3. If the formula looks right, evaluate it alone in DAX query view: right-click the measure in DAX query view's **Data** pane and select **Define with references and evaluate**. Lumen writes the measure and every measure it depends on into one query, so you can change any of them and run it again without touching the model. See [DAX query view](dax-query-view.md#quick-queries).
+3. If the formula looks right, evaluate it alone in DAX query view: right-click the measure in DAX query view's **Data** pane and select **Define with references and evaluate**. Celestory writes the measure and every measure it depends on into one query, so you can change any of them and run it again without touching the model. See [DAX query view](dax-query-view.md#quick-queries).
 
 ## A measure is blank or has an unexpected value
 
 Work from the outside in:
 
-1. **Check the data.** If the report opened without its data, Lumen generated sample data from the model; the status bar then shows a **Sample data** badge. Generated values are plausible, not real; a formula that compares with a specific name or id from your data may stay blank, because Lumen does not copy such values into sample data by default. See [Sample data](../connect-and-transform/sample-data.md).
+1. **Check the data.** If the report opened without its data, Celestory generated sample data from the model; the status bar then shows a **Sample data** badge. Generated values are plausible, not real; a formula that compares with a specific name or id from your data may stay blank, because Celestory does not copy such values into sample data by default. See [Sample data](../connect-and-transform/sample-data.md).
 2. **Check the value without the visual.** The formula bar's live value shows the measure with the page's filters and slicers but without the visual's own rows and columns. If it is right there, the visual's context (its groups, cross-filtering, visual-level filters) changes the result.
 3. **Reproduce the visual's context in a query.** In the Performance analyzer, copy the query the visual ran (see below), paste it in DAX query view and run it. Then remove or change one filter at a time.
-4. **Check the relationships.** A filter on one table only reaches tables on the many side of its relationships, unless the relationship filters in both directions. Counting rows of a dimension per value of another dimension is a typical case; see [Relationships and cross-filter direction](evaluation-context-in-lumen.md#relationships-and-cross-filter-direction).
+4. **Check the relationships.** A filter on one table only reaches tables on the many side of its relationships, unless the relationship filters in both directions. Counting rows of a dimension per value of another dimension is a typical case; see [Relationships and cross-filter direction](evaluation-context-in-celestory.md#relationships-and-cross-filter-direction).
 5. **Check for blanks hidden by the visual.** Visuals drop rows where every measure is blank. Turn on **Show items with no data** on a field to see them.
 6. **Check the known differences.** See [Known differences from the Power BI engine](known-differences-from-the-power-bi-engine.md), for example numeric precision, locale-dependent `FORMAT`, and the user functions.
 
@@ -84,14 +84,14 @@ A visual whose query runs longer than 15 seconds is stopped. The visual shows th
 
 ## Considerations and limitations
 
-- Lumen's Performance analyzer measures Lumen's engine and renderer, which run in one process: there is no network or service time, and the split between categories approximates Power BI's. Durations are not comparable with Power BI Desktop's.
+- Celestory's Performance analyzer measures Celestory's engine and renderer, which run in one process: there is no network or service time, and the split between categories approximates Power BI's. Durations are not comparable with Power BI Desktop's.
 - Cached queries show as about 0 ms, as in Power BI.
-- **Copy query** shows the DAX equivalent of what the visual asked the engine. For most visuals this is Power BI's `SUMMARIZECOLUMNS` form; for visuals with visual calculations it is the `WITH VISUAL SHAPE` form. When Lumen cannot express a request as DAX, it copies the request as JSON instead.
+- **Copy query** shows the DAX equivalent of what the visual asked the engine. For most visuals this is Power BI's `SUMMARIZECOLUMNS` form; for visuals with visual calculations it is the `WITH VISUAL SHAPE` form. When Celestory cannot express a request as DAX, it copies the request as JSON instead.
 
 ## Related content
 
 - [The formula bar and the DAX editor](the-formula-bar-and-dax-editor.md)
 - [DAX query view](dax-query-view.md)
-- [Evaluation context in Lumen](evaluation-context-in-lumen.md)
+- [Evaluation context in Celestory](evaluation-context-in-celestory.md)
 - [Known differences from the Power BI engine](known-differences-from-the-power-bi-engine.md)
 - [Troubleshooting](../troubleshooting/README.md)

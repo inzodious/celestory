@@ -1,7 +1,7 @@
 /**
  * DataModel repacking: decode → ABF → rebuild → XPress9 → decode again.
  * Sample corpus (Microsoft's public sample .pbix files):
- *   LUMEN_SAMPLES_DIR=/path/to/pbix-samples npx vitest run src/core/io/pbix/write
+ *   CELESTORY_SAMPLES_DIR=/path/to/pbix-samples npx vitest run src/core/io/pbix/write
  */
 import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
@@ -71,11 +71,11 @@ describe('DataModel writer — repository fixture', () => {
   })
 })
 
-const SAMPLES = process.env.LUMEN_SAMPLES_DIR
+const SAMPLES = process.env.CELESTORY_SAMPLES_DIR
 const sampleFiles = SAMPLES && existsSync(SAMPLES) ? readdirSync(SAMPLES).filter((f) => /\.pbix$/i.test(f)).sort() : []
 
-describe.skipIf(!sampleFiles.length)('DataModel writer — Microsoft samples (LUMEN_SAMPLES_DIR)', () => {
-  it.each(sampleFiles)('%s: ABF rebuild is byte-identical, XPress9 round trip is exact, Lumen reads the same model and data', async (file) => {
+describe.skipIf(!sampleFiles.length)('DataModel writer — Microsoft samples (CELESTORY_SAMPLES_DIR)', () => {
+  it.each(sampleFiles)('%s: ABF rebuild is byte-identical, XPress9 round trip is exact, Celestory reads the same model and data', async (file) => {
     const dm = extractDataModelStream(new Uint8Array(readFileSync(join(SAMPLES!, file))))
     const abf = decompressDataModel(dm)
     expect(sameBytes(rebuildAbf(parseAbf(abf)), abf)).toBe(true)

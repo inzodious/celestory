@@ -59,7 +59,7 @@ The **Analytics** tab ("Add further analyses to your visual") offers constant li
 
 ## Differences from Power BI Desktop
 
-- **Forecast** uses exponential smoothing with Lumen's own initialisation. Power BI does not publish its algorithm, so forecast values and confidence bands can differ from Power BI Desktop's.
+- **Forecast** uses exponential smoothing with Celestory's own initialisation. Power BI does not publish its algorithm, so forecast values and confidence bands can differ from Power BI Desktop's.
 - **Find anomalies** uses a robust statistical method, not Power BI's Azure model, and needs at least 12 points. The visual says the detection is approximate.
 - On lines, **Data labels > Position** draws every value except **Below** above the point (Power BI's **Auto** placement is not documented). A label that would overlap one already drawn is dropped.
 

@@ -171,7 +171,7 @@ export function runAction(a: ActionSpec, target: string | undefined, actions: Vi
       actions.clearAllSlicers()
       return 'clearAllSlicers'
     case 'ApplyAllSlicers':
-      // Slicers in Lumen apply immediately, so "Apply all slicers" has nothing pending to apply.
+      // Slicers in Celestory apply immediately, so "Apply all slicers" has nothing pending to apply.
       return 'applyAllSlicers'
     case 'QnA':
       // Q&A is not available offline.

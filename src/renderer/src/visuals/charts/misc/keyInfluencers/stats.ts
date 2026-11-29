@@ -13,7 +13,7 @@
  *    positive for Increase, negative for Decrease.
  *  - a segment is an influencer when it has at least `minSupport` rows (and so has the rest), and the
  *    difference is significant (Welch's t ≥ 1.96 ≈ 95%). Power BI fits a logistic / linear regression over
- *    all fields; Lumen's per-field test is an approximation and is labelled as such in the visual.
+ *    all fields; Celestory's per-field test is an approximation and is labelled as such in the visual.
  *  - numeric Explain-by columns are binned into weighted-quantile ranges ("is 12 or less", "is 13 - 24",
  *    "is more than 24") instead of Power BI's supervised binning / "goes up by" regressions.
  */

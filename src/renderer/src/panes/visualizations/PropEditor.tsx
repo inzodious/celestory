@@ -5,7 +5,7 @@
  * (visual objects, visual container objects, page objects).
  */
 import { useState, type ReactNode } from 'react'
-import { LUMEN_SLICER_OBJECT, normalizeLumenSlicer } from '../../visuals/slicers/slicerFormat'
+import { CELESTORY_SLICER_OBJECT, normalizeCelestorySlicer } from '../../visuals/slicers/slicerFormat'
 import { ArrowResetRegular, TextAlignLeftRegular, TextAlignCenterRegular, TextAlignRightRegular, TextBoldRegular, TextItalicRegular, TextUnderlineRegular, ImageAddRegular } from '@fluentui/react-icons'
 import type { Scalar } from '@core/model/data'
 import { gradientOf, isDataBound, type ObjectsBag, type PropContext, type Selector } from '@core/report/props'
@@ -50,7 +50,7 @@ export interface BagTarget {
    */
   beforeWrite?(report: ReportDocument, bag: ObjectsBag, object: string): void
   /**
-   * Lumen-only gradient fills (core/report/gradientFill.ts): where the `Lumen_Fill` annotation of this bag's owner
+   * Celestory-only gradient fills (core/report/gradientFill.ts): where the `Celestory_Fill` annotation of this bag's owner
    * lives. Absent where gradients aren't stored (mobile formatting): color rows then offer solid colors only.
    */
   fill?: {
@@ -74,14 +74,14 @@ export function writeProp(target: BagTarget, object: string, prop: string, raw: 
       if (!bag) return
       target.beforeWrite?.(r, bag, object)
       setRaw(bag, object, prop, typeof raw === 'function' ? raw(r) : raw, selector)
-      // Lumen-only slicer options: drop default-valued props / the empty object so untouched reports stay byte-identical for PBI
-      if (object === LUMEN_SLICER_OBJECT) normalizeLumenSlicer({ visual: { objects: bag } })
+      // Celestory-only slicer options: drop default-valued props / the empty object so untouched reports stay byte-identical for PBI
+      if (object === CELESTORY_SLICER_OBJECT) normalizeCelestorySlicer({ visual: { objects: bag } })
     },
     coalesce ? { coalesce } : undefined
   )
 }
 
-/** The gradient-fill location of a color property, when the target stores gradients and Lumen draws this one with them. */
+/** The gradient-fill location of a color property, when the target stores gradients and Celestory draws this one with them. */
 function fillLocation(target: BagTarget, object: string, prop: string, selector?: Selector): FillLocation | undefined {
   const f = target.fill
   if (!f || !gradientSupported(f.visualType, object, prop, f.container)) return undefined
@@ -120,7 +120,7 @@ export function resetProps(target: BagTarget, object: string, props: Array<{ nam
       const loc = fillLocation(target, object, p.name, p.selector)
       if (loc && findFill(target.fill!.pc.fills, loc)) writeFill(target.fill!.locateOwner(r), loc, undefined)
     }
-    if (object === LUMEN_SLICER_OBJECT) normalizeLumenSlicer({ visual: { objects: bag } })
+    if (object === CELESTORY_SLICER_OBJECT) normalizeCelestorySlicer({ visual: { objects: bag } })
   })
 }
 
@@ -384,7 +384,7 @@ export function PropRows({ defs, object, target, selFor }: { defs: FormatPropDef
   const sel = selFor ?? (() => undefined)
   // conditional formatting lives on single-property rows: keep those apart
   const fx = (d: FormatPropDef) => !!cfKindFor(d, object, target.cf)
-  // Lumen icons (icons/IconSourceRows): an image slot that can hold a built-in icon
+  // Celestory icons (icons/IconSourceRows): an image slot that can hold a built-in icon
   const iconDef = defs.find((d) => d.type === 'iconSource' && d.icon)
   const iconOn = !!useSlotIcon(target, iconDef, iconDef ? sel(iconDef) : undefined).binding
   const row = (d: FormatPropDef) => {

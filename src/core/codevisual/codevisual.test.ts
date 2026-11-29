@@ -207,14 +207,14 @@ describe('model and storage', () => {
     writeParamDefs(j, [{ name: 'bad name', label: '', type: 'color', default: '' } as any, { name: 'n', label: 'N', type: 'number', default: 'x' as any }])
     expect(readParamDefs(j)).toEqual([{ name: 'n', label: 'N', type: 'number', default: 0 }])
     writeCodeSource(j, { css: '' })
-    expect(j.visual.objects.lumenCode[0].properties.css).toBeUndefined()
+    expect(j.visual.objects.celestoryCode[0].properties.css).toBeUndefined()
   })
   it('externalizes code to files and reads them back', () => {
     const j = newCodeVisualJson('v1', { html: '<p>{{a}}</p>\n', css: '', jsx: 'export default () => null\n' })
     const { json, files } = externalizeCode(j)
     expect(files).toEqual({ 'code.html': '<p>{{a}}</p>\n', 'code.jsx': 'export default () => null\n' })
-    expect(json.visual.objects.lumenCode[0].properties.html).toBeUndefined()
-    expect(j.visual.objects.lumenCode[0].properties.html).toBeDefined() // the in-memory JSON is untouched
+    expect(json.visual.objects.celestoryCode[0].properties.html).toBeUndefined()
+    expect(j.visual.objects.celestoryCode[0].properties.html).toBeDefined() // the in-memory JSON is untouched
     const extra: Record<string, Uint8Array | string> = {
       'definition/pages/p1/visuals/v1/code.html': new TextEncoder().encode(files['code.html']),
       'definition/pages/p1/visuals/v1/code.jsx': files['code.jsx'],
@@ -224,7 +224,7 @@ describe('model and storage', () => {
     const pages = [{ name: 'p1', visuals: [{ name: 'v1', json }] }]
     internalizeCode(pages, extra, diags)
     expect(readCodeSource(json)).toEqual(readCodeSource(j))
-    expect(json.visual.objects.lumenCode[0].properties.files).toBeUndefined()
+    expect(json.visual.objects.celestoryCode[0].properties.files).toBeUndefined()
     expect(Object.keys(extra)).toEqual(['other.txt'])
     expect(diags).toEqual([])
   })

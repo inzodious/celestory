@@ -2,11 +2,11 @@
 
 > **Applies to:** Creators · Analysts
 
-A measure is a named DAX formula that is evaluated in the filter context of each cell of a visual, so one formula gives a different value per row, column, slicer selection and total. This article shows how to create, edit, format and organize measures in Lumen.
+A measure is a named DAX formula that is evaluated in the filter context of each cell of a visual, so one formula gives a different value per row, column, slicer selection and total. This article shows how to create, edit, format and organize measures in Celestory.
 
 ## Prerequisites
 
-- A report or semantic model open in Lumen. The steps use the built-in sample (**Try a sample** on the start screen).
+- A report or semantic model open in Celestory. The steps use the built-in sample (**Try a sample** on the start screen).
 - The steps work in Report view, Table view and Model view; the formula bar appears in all three.
 
 ## Create a measure
@@ -16,7 +16,7 @@ A measure is a named DAX formula that is evaluated in the filter context of each
 
    ![The Modeling tab: Relationships, Calculations, Parameters, Calculation groups, Security and Date table groups](../images/dax/create-measures-modeling-ribbon.png)
 
-   Lumen adds a measure named `Measure` to the table of the selected field. When nothing is selected, it uses the model's measure table (a table with measures whose columns are all hidden), or else the first visible table. The cursor is placed in the formula bar after `Measure = `.
+   Celestory adds a measure named `Measure` to the table of the selected field. When nothing is selected, it uses the model's measure table (a table with measures whose columns are all hidden), or else the first visible table. The cursor is placed in the formula bar after `Measure = `.
 3. Replace the text with a name and a formula, for example:
 
    ```dax
@@ -59,7 +59,7 @@ ORDER BY 'Date'[Year]
 ## Edit, rename or move a measure
 
 - **Edit the formula**: select the measure in the **Data** pane; its definition opens in the formula bar. Edit and press Enter.
-- **Rename**: change the name before the `=` in the formula bar, use **Measure tools > Name**, or right-click the measure and select **Rename**. Lumen renames references to the measure in other measures and in the report's visuals, as Power BI Desktop does.
+- **Rename**: change the name before the `=` in the formula bar, use **Measure tools > Name**, or right-click the measure and select **Rename**. Celestory renames references to the measure in other measures and in the report's visuals, as Power BI Desktop does.
 - **Move to another table**: on the **Measure tools** contextual tab, pick a table in **Home table**. Model view's **Properties** pane has the same setting.
 - **Delete**: right-click the measure and select **Delete from model**. Undo (Ctrl+Z) restores it.
 
@@ -79,12 +79,12 @@ A measure whose format comes from a dynamic format string expression shows **Dyn
 
 - A measure is saved even if its formula has an error, as in Power BI Desktop. Visuals that use it then show an error. The formula bar keeps showing the error message until you fix it.
 - New measures have no format string; set one on **Measure tools** before you use them in visuals.
-- Implicit measures (a numeric column dropped into a visual and aggregated) also work. Lumen has no command for the model property **Discourage implicit measures**; it keeps the value saved in the model, and creating a calculation group turns it on after asking you, as in Power BI.
+- Implicit measures (a numeric column dropped into a visual and aggregated) also work. Celestory has no command for the model property **Discourage implicit measures**; it keeps the value saved in the model, and creating a calculation group turns it on after asking you, as in Power BI.
 
 ## Related content
 
 - [The formula bar and the DAX editor](the-formula-bar-and-dax-editor.md)
 - [Quick measures](quick-measures.md)
-- [Evaluation context in Lumen](evaluation-context-in-lumen.md)
+- [Evaluation context in Celestory](evaluation-context-in-celestory.md)
 - [Troubleshoot a measure](troubleshoot-a-measure.md)
 - [Column and table properties](../model-data/column-and-table-properties.md)

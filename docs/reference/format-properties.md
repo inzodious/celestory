@@ -41,7 +41,7 @@ In total the definitions describe 3207 visual-specific properties across 48 visu
 - **Analytics tab**: constant, min, max, average, median and percentile lines, trend line, forecast, error bars, Find anomalies, ratio line and symmetry shading are edited on the Analytics tab of cartesian charts and scatter charts. See the chart articles in [Visuals](../visuals/README.md).
 - **Page formatting** (no visual selected): Page information, Canvas settings, Canvas background, Wallpaper, Filter pane and Filter cards. See [Pages](../create-reports/pages.md).
 - **Cards built by the table code**: the Layout, Subtotals and Cell elements cards of tables and matrices (mentioned on their page).
-- **Properties a file can carry but the pane does not offer**: Lumen reads and keeps properties written by Power BI Desktop that have no card here; they still render where the renderer supports them.
+- **Properties a file can carry but the pane does not offer**: Celestory reads and keeps properties written by Power BI Desktop that have no card here; they still render where the renderer supports them.
 
 ## Related content
 

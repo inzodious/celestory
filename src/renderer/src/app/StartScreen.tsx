@@ -1,5 +1,5 @@
 /**
- * Start screen ("Welcome to Lumen") shown at launch without a file: new blank report, open a file
+ * Start screen ("Welcome to Celestory") shown at launch without a file: new blank report, open a file
  * or PBIP folder, try the sample, the template gallery (Gallery button), recent files, and the
  * "Show this screen on startup" option.
  */
@@ -8,7 +8,7 @@ import { useState, type ReactElement } from 'react'
 import { useShell } from './shellState'
 import { useApp } from '../state/store'
 import { APP_NAME, APP_TAGLINE } from './brand'
-import { LumenLogo } from './Logo'
+import { CelestoryLogo } from './Logo'
 import { RecentList } from './RecentList'
 import { Checkbox } from './ui/primitives'
 import { cx } from './ui/cx'
@@ -41,7 +41,7 @@ export function StartScreen() {
       <div className={cx('wbi-start', gallery && 'wbi-start--gallery')} role="dialog" aria-label={`Welcome to ${APP_NAME}`}>
         {gallery ? null : (
           <aside className="wbi-start__brand">
-            <LumenLogo size={72} />
+            <CelestoryLogo size={72} />
             <div className="wbi-start__brand-name">{APP_NAME}</div>
             <div className="wbi-start__brand-tag">{APP_TAGLINE}</div>
             <div className="wbi-start__brand-foot">Opens .pbix · .pbit · .pbip (PBIR + TMDL) · .wbi</div>

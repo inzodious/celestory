@@ -8,7 +8,7 @@ import { fieldInfo, type SQFilter } from '../../report/sq'
 import { createEngine } from '../engine'
 import type { QueryEngine, SummarizeRequest } from '../api'
 
-export const DIR = process.env.LUMEN_SAMPLES_DIR ?? process.env.WBI_PBIX_SAMPLES_DIR ?? resolve(import.meta.dirname, '../../../../../pbix-samples')
+export const DIR = process.env.CELESTORY_SAMPLES_DIR ?? process.env.WBI_PBIX_SAMPLES_DIR ?? resolve(import.meta.dirname, '../../../../../pbix-samples')
 export const VERBOSE = !!process.env.WBI_SAMPLES_VERBOSE
 export const files = existsSync(DIR) ? readdirSync(DIR).filter((f) => /\.pbix$/i.test(f)).sort() : []
 

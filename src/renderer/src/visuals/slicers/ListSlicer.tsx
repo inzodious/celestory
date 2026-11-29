@@ -2,7 +2,7 @@
  * List-style slicer bodies: Basic (vertical list), Dropdown, Tile (horizontal orientation) and
  * hierarchy slicers (multiple fields in Values) — all sharing the same selection logic.
  *
- * Power BI behavior kept as the default; Lumen extras (object `lumenSlicer`, see slicerFormat.ts):
+ * Power BI behavior kept as the default; Celestory extras (object `celestorySlicer`, see slicerFormat.ts):
  * dropdown summary styles (value list / count / removable chips), clear button in the box, popup
  * width / max height, row counts, selected-first and A–Z / Z–A / count / measure sorts, date presets
  * and Force selection. Keyboard: the dropdown box opens with Enter / Space / Alt+↓; inside a list,
@@ -507,7 +507,7 @@ function OverlayScroll({ scrollRef, style, children }: { scrollRef: React.Mutabl
   )
 }
 
-/** Date preset chips (Lumen extra) above the items of a date slicer. */
+/** Date preset chips (Celestory extra) above the items of a date slicer. */
 function DatePresets({ p, compact }: { p: ListSlicerProps; compact?: boolean }) {
   const { ctx, fmt, fields } = p
   const active = detectDatePreset(p.filter, fields[0])

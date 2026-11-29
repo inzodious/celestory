@@ -1,5 +1,5 @@
 /**
- * Animation pane (Lumen only): everything that moves on the open page in one place.
+ * Animation pane (Celestory only): everything that moves on the open page in one place.
  *  - Page: this page's transition, its duration and curve, and the stagger between visuals entering it;
  *  - Sequence: the visuals that enter, in the order they enter, each with a bar on a shared timeline. Drag a row to
  *    change the order (stored as each visual's `order`), "Reset order" goes back to reading order;
@@ -7,7 +7,7 @@
  *    hover effect and whether it stays fixed during page transitions;
  *  - Report: the defaults every page and visual starts from.
  * Play runs the page's transition and the whole sequence on the canvas, with a playhead over the timeline.
- * Settings are Lumen_Motion annotations (core/report/motion.ts), which Power BI keeps and ignores.
+ * Settings are Celestory_Motion annotations (core/report/motion.ts), which Power BI keeps and ignores.
  */
 import { useMemo, useState } from 'react'
 import { ArrowResetRegular, PinRegular, PlayRegular, ReOrderDotsVerticalRegular } from '@fluentui/react-icons'
@@ -45,7 +45,7 @@ import { replayMotion, useMotionAllowed } from '../../report/motion/env'
 import { pageSchedule, sequenceVisuals } from '../../report/motion/sequence'
 import './animation.css'
 
-const SEQ_MIME = 'application/x-lumen-sequence'
+const SEQ_MIME = 'application/x-celestory-sequence'
 
 export const EASING_LABELS: Record<MotionEasing, string> = {
   smooth: 'Smooth',
@@ -145,7 +145,7 @@ export function AnimationPane() {
       ) : (
         <div className="wbi-anim__body">
           {toolbar}
-          {!allowed ? <Note text="Your system asks for reduced motion, so Lumen doesn't play animations in this window." /> : null}
+          {!allowed ? <Note text="Your system asks for reduced motion, so Celestory doesn't play animations in this window." /> : null}
           {!rm.animate ? <Note text="Animate visuals is off for this report (Report, below), so visuals don't enter or animate." /> : null}
 
           <CollapsibleCard title="Page" defaultOpen>

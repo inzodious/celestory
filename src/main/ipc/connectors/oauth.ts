@@ -100,11 +100,11 @@ export async function authorizationCodeFlow(cfg: OAuthConfig, openExternal: (url
         }
         clearTimeout(timer)
         if (err) {
-          res.writeHead(200, { 'content-type': 'text/html' }).end(PAGE('Sign-in cancelled', 'You can close this window and return to Lumen.'))
+          res.writeHead(200, { 'content-type': 'text/html' }).end(PAGE('Sign-in cancelled', 'You can close this window and return to Celestory.'))
           reject(new ConnectorError(`Sign-in was refused (${err}${url.searchParams.get('error_description') ? `: ${url.searchParams.get('error_description')}` : ''}).`, 'credentials'))
           return
         }
-        res.writeHead(200, { 'content-type': 'text/html' }).end(PAGE('Signed in', 'You can close this window and return to Lumen.'))
+        res.writeHead(200, { 'content-type': 'text/html' }).end(PAGE('Signed in', 'You can close this window and return to Celestory.'))
         resolve({ code: got!, redirect })
       })
       server.on('error', reject)

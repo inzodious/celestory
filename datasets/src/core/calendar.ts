@@ -1,5 +1,5 @@
 /**
- * Calendar helpers. All dates follow the Lumen value contract: a JS Date whose *UTC* fields carry
+ * Calendar helpers. All dates follow the Celestory value contract: a JS Date whose *UTC* fields carry
  * the naive wall-clock value (`Date.UTC(y, m-1, d, hh, mm)`); never use local-time getters.
  */
 

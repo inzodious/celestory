@@ -48,11 +48,11 @@ export const GALLERY_TEMPLATES: ReportTemplate[] = [
     "id": "orbital",
     "name": "Orbital",
     "summary": "Mission control in deep space: a HUD ring around the headline, frosted-glass panels, nebulae",
-    "description": "Satellite operations telemetry over a deep-space backdrop: a HUD ring with an orbit-mix donut around constellation uptime, frosted-glass KPI panels with a cyan glow, a mission roster and launch trends. Uses Lumen-only effects; in Power BI the panels show as plain translucent boxes.",
+    "description": "Satellite operations telemetry over a deep-space backdrop: a HUD ring with an orbit-mix donut around constellation uptime, frosted-glass KPI panels with a cyan glow, a mission roster and launch trends. Uses Celestory-only effects; in Power BI the panels show as plain translucent boxes.",
     "style": "Futuristic",
-    "compatibility": "lumen",
-    "lumenFeatures": [
-      "Frosted-glass panels with glow (Lumen_Style)",
+    "compatibility": "celestory",
+    "celestoryFeatures": [
+      "Frosted-glass panels with glow (Celestory_Style)",
       "Bundled Barlow and Roboto Condensed fonts"
     ],
     "swatch": [
@@ -80,11 +80,11 @@ export const GALLERY_TEMPLATES: ReportTemplate[] = [
     "id": "blacktop",
     "name": "Blacktop",
     "summary": "Streetball at dusk: graffiti title, chain-link fence, court paint and tilted sticker cards",
-    "description": "A summer streetball league scoreboard in an early-2000s street style: a dusk skyline behind a chain-link fence, worn court paint on cracked asphalt, an original sprayed graffiti title with drips, a bouncing ball, and stat stickers slapped on at angles with tape. Scoring leaders, crew standings, crowd hype and court heat. Lumen-only: Power BI shows the stickers straight.",
+    "description": "A summer streetball league scoreboard in an early-2000s street style: a dusk skyline behind a chain-link fence, worn court paint on cracked asphalt, an original sprayed graffiti title with drips, a bouncing ball, and stat stickers slapped on at angles with tape. Scoring leaders, crew standings, crowd hype and court heat. Celestory-only: Power BI shows the stickers straight.",
     "style": "Streetball",
-    "compatibility": "lumen",
-    "lumenFeatures": [
-      "Tilted sticker cards (Lumen_Style rotation)",
+    "compatibility": "celestory",
+    "celestoryFeatures": [
+      "Tilted sticker cards (Celestory_Style rotation)",
       "Bundled Barlow Black Italic type"
     ],
     "swatch": [
@@ -140,11 +140,11 @@ export const GALLERY_TEMPLATES: ReportTemplate[] = [
     "id": "aurora",
     "name": "Aurora",
     "summary": "Soft iridescent glass: pastel light blobs, aurora ribbons, frosted panels and a hero slab",
-    "description": "A creator analytics dashboard in soft, light glass: blurred pastel light and flowing aurora ribbons behind frosted panels, a tall hero slab with streams and three headline figures over a sound-wave illustration, streams over time, top tracks, listeners by region and discovery sources. Uses Lumen-only effects; in Power BI the glass shows as plain translucent white panels.",
+    "description": "A creator analytics dashboard in soft, light glass: blurred pastel light and flowing aurora ribbons behind frosted panels, a tall hero slab with streams and three headline figures over a sound-wave illustration, streams over time, top tracks, listeners by region and discovery sources. Uses Celestory-only effects; in Power BI the glass shows as plain translucent white panels.",
     "style": "Glass",
-    "compatibility": "lumen",
-    "lumenFeatures": [
-      "Frosted-glass panels (Lumen_Style blur and gradient)",
+    "compatibility": "celestory",
+    "celestoryFeatures": [
+      "Frosted-glass panels (Celestory_Style blur and gradient)",
       "Bundled Barlow type"
     ],
     "swatch": [
@@ -158,11 +158,11 @@ export const GALLERY_TEMPLATES: ReportTemplate[] = [
     "id": "regolith",
     "name": "Regolith",
     "summary": "Deep-space mining command deck: a navigation rail, copper-glow panels and an asteroid on the horizon",
-    "description": "Mining operations on a basalt-dark command deck: a left rail with a page navigator and filters, KPI tiles with a copper edge glow, an extraction trend, a celestial-body donut and a site leaderboard over a cratered asteroid and a molten horizon. Uses Lumen-only effects; in Power BI the panels show as plain dark boxes.",
+    "description": "Mining operations on a basalt-dark command deck: a left rail with a page navigator and filters, KPI tiles with a copper edge glow, an extraction trend, a celestial-body donut and a site leaderboard over a cratered asteroid and a molten horizon. Uses Celestory-only effects; in Power BI the panels show as plain dark boxes.",
     "style": "Industrial sci-fi",
-    "compatibility": "lumen",
-    "lumenFeatures": [
-      "Panels with a copper edge glow (Lumen_Style)",
+    "compatibility": "celestory",
+    "celestoryFeatures": [
+      "Panels with a copper edge glow (Celestory_Style)",
       "Bundled Barlow and Roboto Condensed fonts",
       "Page navigator rail"
     ],

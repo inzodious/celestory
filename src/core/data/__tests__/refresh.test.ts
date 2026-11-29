@@ -194,7 +194,7 @@ in
     expect(p.data.status.get('Orders')).toMatchObject({ state: 'loaded' })
   })
 
-  it.each(['Lumen_Sample', 'WrapperBI_Sample'])('keeps generated rows of a %s-annotated table whose query only declares the schema', async (annotation) => {
+  it.each(['Celestory_Sample', 'Lumen_Sample', 'WrapperBI_Sample'])('keeps generated rows of a %s-annotated table whose query only declares the schema', async (annotation) => {
     const t = { ...tbl('S', [col('a', 'string')], '#table(type table [a = text], {})'), annotations: { [annotation]: 'true' } }
     const p = project({ tables: [t] })
     const rows = { columns: [{ name: 'a', type: 'string' as const, values: ['x', 'y'] }], rowCount: 2 }
@@ -282,7 +282,7 @@ const TS_FLAGS = (process.features as { typescript?: unknown }).typescript ? [] 
 
 describe.skipIf(!existsSync(DATASETS_CLI))('refresh a generated lakehouse dataset end to end', () => {
   it('loads every table with the row counts of the gold Parquet files', async () => {
-    const out = mkdtempSync(join(tmpdir(), 'lumen-ds-'))
+    const out = mkdtempSync(join(tmpdir(), 'celestory-ds-'))
     try {
       execFileSync(process.execPath, [...TS_FLAGS, DATASETS_CLI, 'generate', 'starlite', '--scale', 'tiny', '--out', out], { stdio: 'pipe' })
       const root = join(out, 'starlite')
@@ -327,7 +327,7 @@ describe.skipIf(!existsSync(DATASETS_CLI))('refresh a generated lakehouse datase
   })
 
   it('reads a partitioned Delta table folder with DeltaLake.Table', async () => {
-    const out = mkdtempSync(join(tmpdir(), 'lumen-ds-'))
+    const out = mkdtempSync(join(tmpdir(), 'celestory-ds-'))
     try {
       execFileSync(process.execPath, [...TS_FLAGS, DATASETS_CLI, 'generate', 'starlite', '--scale', 'tiny', '--out', out], { stdio: 'pipe' })
       const tables = join(out, 'starlite', readdirSync(join(out, 'starlite')).find((f) => f.endsWith('.Lakehouse'))!, 'Tables')
@@ -352,7 +352,7 @@ describe.skipIf(!existsSync(DATASETS_CLI))('refresh a generated lakehouse datase
 // External corpus (read-only; never decodes cache.abf): every partition/expression parses and every
 // "Enter data" table evaluates to its declared columns. Generic assertions only.
 
-const CORPUS = process.env.LUMEN_CORPUS_DIR
+const CORPUS = process.env.CELESTORY_CORPUS_DIR
 
 function corpusSafeFs(base: FileSystem): FileSystem {
   const blocked = (p: string): boolean => /(^|\/)cache\.abf$/i.test(p)

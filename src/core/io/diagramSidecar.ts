@@ -1,14 +1,14 @@
 /**
- * Lumen's own model-diagram data: `diagramLayout.lumen.json`, a sidecar stored beside Power BI's
+ * Celestory's own model-diagram data: `diagramLayout.celestory.json`, a sidecar stored beside Power BI's
  * `diagramLayout.json` in the `*.SemanticModel` folder (and therefore in `.wbi` bundles, which embed the PBIP
- * file map). Power BI Desktop neither reads nor rewrites the file, so the project stays valid there; Lumen
+ * file map). Power BI Desktop neither reads nor rewrites the file, so the project stays valid there; Celestory
  * writes it only once the user customised a diagram, and removes it again when nothing custom is left, so an
  * untouched model keeps round-tripping byte-identically.
  *
  * Format (version 1) — one entry per diagram layout tab, matched to `diagramLayout.json` by `name`:
  *
  *   {
- *     "$lumen": "diagramLayout",
+ *     "$celestory": "diagramLayout",
  *     "version": 1,
  *     "diagrams": [
  *       {
@@ -34,17 +34,17 @@
  *     ]
  *   }
  *
- * Unknown properties are preserved at every level (a newer Lumen's data survives an older one's save).
- * Stale references are tolerated on read (`resolveLumenDiagram`) and removed on the next write (`pruneLumenDiagram`);
- * in-app renames and deletions are followed immediately (`reconcileLumenSidecar`, called by the store).
+ * Unknown properties are preserved at every level (a newer Celestory's data survives an older one's save).
+ * Stale references are tolerated on read (`resolveCelestoryDiagram`) and removed on the next write (`pruneCelestoryDiagram`);
+ * in-app renames and deletions are followed immediately (`reconcileCelestorySidecar`, called by the store).
  *
  * Pure TypeScript: no DOM, no Node APIs.
  */
 import type { RelationshipDef, SemanticModel } from '../model/types'
 import { cloneDeep } from '../clone'
 
-export const LUMEN_LAYOUT_FILE = 'diagramLayout.lumen.json'
-export const LUMEN_LAYOUT_VERSION = 1
+export const CELESTORY_LAYOUT_FILE = 'diagramLayout.celestory.json'
+export const CELESTORY_LAYOUT_VERSION = 1
 
 export type LineStyle = 'curved' | 'orthogonal' | 'straight'
 export const LINE_STYLES: readonly LineStyle[] = ['curved', 'orthogonal', 'straight']
@@ -77,7 +77,7 @@ export type GroupColor = (typeof GROUP_COLORS)[number]
 
 export interface GroupMember {
   name: string
-  /** the table's lineage tag when it has one: lets a group follow a rename made outside Lumen */
+  /** the table's lineage tag when it has one: lets a group follow a rename made outside Celestory */
   lineageTag?: string
 }
 
@@ -99,7 +99,7 @@ export interface GroupDef {
   [k: string]: unknown
 }
 
-export interface LumenDiagram {
+export interface CelestoryDiagram {
   name: string
   lineStyle?: LineStyle
   routes?: Record<string, RouteDef>
@@ -107,9 +107,9 @@ export interface LumenDiagram {
   [k: string]: unknown
 }
 
-export interface LumenLayout {
+export interface CelestoryLayout {
   version: number
-  diagrams: LumenDiagram[]
+  diagrams: CelestoryDiagram[]
   [k: string]: unknown
 }
 
@@ -189,12 +189,12 @@ function nextGroupId(used: Set<string>): string {
   return `g${n}`
 }
 
-function diagram(v: unknown, fallbackName?: string): LumenDiagram | undefined {
+function diagram(v: unknown, fallbackName?: string): CelestoryDiagram | undefined {
   if (!isObj(v)) return undefined
   const name = typeof v['name'] === 'string' && v['name'] ? v['name'] : fallbackName
   if (!name) return undefined
   const { lineStyle: _l, routes: _r, groups: _g, ...rest } = v
-  const out: LumenDiagram = { ...rest, name }
+  const out: CelestoryDiagram = { ...rest, name }
   const st = lineStyle(v['lineStyle'])
   if (st) out.lineStyle = st
   if (isObj(v['routes'])) {
@@ -222,43 +222,43 @@ function diagram(v: unknown, fallbackName?: string): LumenDiagram | undefined {
 }
 
 /**
- * Bring any accepted shape of the file to the current version. Returns null when the JSON is not a Lumen
+ * Bring any accepted shape of the file to the current version. Returns null when the JSON is not a Celestory
  * diagram layout at all. Shapes understood:
  *   - version 1 (current);
  *   - version 0 (pre-release drafts): `diagrams` as an object keyed by diagram name, waypoints as `[x, y]` pairs,
  *     group tables as plain names, style aliases ("bezier", "elbow");
- *   - a higher version written by a newer Lumen: read best-effort, version number and unknown properties kept.
+ *   - a higher version written by a newer Celestory: read best-effort, version number and unknown properties kept.
  */
-export function migrateLumenLayout(json: unknown): LumenLayout | null {
+export function migrateCelestoryLayout(json: unknown): CelestoryLayout | null {
   if (!isObj(json)) return null
   const raw = json['diagrams']
-  let list: LumenDiagram[]
-  if (Array.isArray(raw)) list = raw.map((d) => diagram(d)).filter((d): d is LumenDiagram => !!d)
-  else if (isObj(raw)) list = Object.entries(raw).map(([name, d]) => diagram(isObj(d) ? { ...d, name } : d, name)).filter((d): d is LumenDiagram => !!d)
+  let list: CelestoryDiagram[]
+  if (Array.isArray(raw)) list = raw.map((d) => diagram(d)).filter((d): d is CelestoryDiagram => !!d)
+  else if (isObj(raw)) list = Object.entries(raw).map(([name, d]) => diagram(isObj(d) ? { ...d, name } : d, name)).filter((d): d is CelestoryDiagram => !!d)
   else return null
   // one entry per diagram name (first wins)
   const names = new Set<string>()
   list = list.filter((d) => !names.has(d.name) && !!names.add(d.name))
-  const version = num(json['version']) && json['version'] > LUMEN_LAYOUT_VERSION ? json['version'] : LUMEN_LAYOUT_VERSION
+  const version = num(json['version']) && json['version'] > CELESTORY_LAYOUT_VERSION ? json['version'] : CELESTORY_LAYOUT_VERSION
   return { ...json, version, diagrams: list }
 }
 
-/** Parse the sidecar text; null when missing, unparsable or not a Lumen diagram layout. */
-export function parseLumenLayout(text: string | undefined | null): LumenLayout | null {
+/** Parse the sidecar text; null when missing, unparsable or not a Celestory diagram layout. */
+export function parseCelestoryLayout(text: string | undefined | null): CelestoryLayout | null {
   if (!text) return null
   try {
-    return migrateLumenLayout(JSON.parse(text))
+    return migrateCelestoryLayout(JSON.parse(text))
   } catch {
     return null
   }
 }
 
-export function readLumenLayout(model: SemanticModel): LumenLayout | null {
-  return parseLumenLayout(model.sidecarFiles?.[LUMEN_LAYOUT_FILE])
+export function readCelestoryLayout(model: SemanticModel): CelestoryLayout | null {
+  return parseCelestoryLayout(model.sidecarFiles?.[CELESTORY_LAYOUT_FILE])
 }
 
 /** The entry for a diagram layout tab (an empty one when nothing is stored for it). */
-export function lumenDiagram(layout: LumenLayout | null, name: string): LumenDiagram {
+export function celestoryDiagram(layout: CelestoryLayout | null, name: string): CelestoryDiagram {
   return layout?.diagrams.find((d) => d.name === name) ?? { name }
 }
 
@@ -285,9 +285,9 @@ function cleanRoute(r: RouteDef): RouteDef | undefined {
   return { ...out, ...rest }
 }
 
-function cleanDiagram(d: LumenDiagram): LumenDiagram | undefined {
+function cleanDiagram(d: CelestoryDiagram): CelestoryDiagram | undefined {
   const { name, lineStyle: ls, routes, groups, ...rest } = d
-  const out: LumenDiagram = { name }
+  const out: CelestoryDiagram = { name }
   if (ls) out.lineStyle = ls
   const rs: Record<string, RouteDef> = {}
   for (const k of Object.keys(routes ?? {}).sort()) {
@@ -315,19 +315,19 @@ function cleanDiagram(d: LumenDiagram): LumenDiagram | undefined {
 
 /**
  * Sidecar text for `layout`, or null when nothing custom is left (the file is then removed, so the project
- * looks exactly like one Lumen never customised).
+ * looks exactly like one Celestory never customised).
  */
-export function serializeLumenLayout(layout: LumenLayout | null): string | null {
+export function serializeCelestoryLayout(layout: CelestoryLayout | null): string | null {
   if (!layout) return null
-  const diagrams = layout.diagrams.map(cleanDiagram).filter((d): d is LumenDiagram => !!d)
+  const diagrams = layout.diagrams.map(cleanDiagram).filter((d): d is CelestoryDiagram => !!d)
   if (!diagrams.length) return null
-  const { version, diagrams: _d, $lumen: _l, ...rest } = layout
-  return JSON.stringify({ $lumen: 'diagramLayout', version: Math.max(LUMEN_LAYOUT_VERSION, version || 0), diagrams, ...rest }, null, 2)
+  const { version, diagrams: _d, $celestory: _l, ...rest } = layout
+  return JSON.stringify({ $celestory: 'diagramLayout', version: Math.max(CELESTORY_LAYOUT_VERSION, version || 0), diagrams, ...rest }, null, 2)
 }
 
 /** A copy of `layout` with diagram `name` edited by `edit` (the entry is created when missing). */
-export function updateLumenDiagram(layout: LumenLayout | null, name: string, edit: (d: LumenDiagram) => void): LumenLayout {
-  const next: LumenLayout = layout ? cloneDeep(layout) : { version: LUMEN_LAYOUT_VERSION, diagrams: [] }
+export function updateCelestoryDiagram(layout: CelestoryLayout | null, name: string, edit: (d: CelestoryDiagram) => void): CelestoryLayout {
+  const next: CelestoryLayout = layout ? cloneDeep(layout) : { version: CELESTORY_LAYOUT_VERSION, diagrams: [] }
   let d = next.diagrams.find((x) => x.name === name)
   if (!d) {
     d = { name }
@@ -337,13 +337,13 @@ export function updateLumenDiagram(layout: LumenLayout | null, name: string, edi
   return next
 }
 
-export function removeLumenDiagram(layout: LumenLayout | null, name: string): LumenLayout | null {
+export function removeCelestoryDiagram(layout: CelestoryLayout | null, name: string): CelestoryLayout | null {
   if (!layout) return null
   return { ...layout, diagrams: layout.diagrams.filter((d) => d.name !== name) }
 }
 
 /** Next free group id / default name ("Group 1", "Group 2", …) in a diagram. */
-export function newGroupIdentity(d: LumenDiagram): { id: string; name: string } {
+export function newGroupIdentity(d: CelestoryDiagram): { id: string; name: string } {
   const ids = new Set((d.groups ?? []).map((g) => g.id))
   const names = new Set((d.groups ?? []).map((g) => g.name))
   let n = 1
@@ -358,13 +358,13 @@ export function newGroupIdentity(d: LumenDiagram): { id: string; name: string } 
 /**
  * The diagram as it applies to `model` right now, without changing what is stored: routes of relationships
  * that no longer exist are left out; group members are matched by table name, then by lineage tag (a table
- * renamed outside Lumen keeps its place), and unknown ones are left out; empty groups disappear.
+ * renamed outside Celestory keeps its place), and unknown ones are left out; empty groups disappear.
  */
-export function resolveLumenDiagram(d: LumenDiagram, model: SemanticModel): LumenDiagram {
+export function resolveCelestoryDiagram(d: CelestoryDiagram, model: SemanticModel): CelestoryDiagram {
   const tables = new Set(model.tables.map((t) => t.name))
   const byTag = new Map(model.tables.filter((t) => t.lineageTag).map((t) => [t.lineageTag!, t.name]))
   const rels = new Set(model.relationships.map((r) => r.name))
-  const out: LumenDiagram = { ...d }
+  const out: CelestoryDiagram = { ...d }
   if (d.routes) {
     const routes: Record<string, RouteDef> = {}
     for (const [k, r] of Object.entries(d.routes)) if (rels.has(k)) routes[k] = r
@@ -389,8 +389,8 @@ export function resolveLumenDiagram(d: LumenDiagram, model: SemanticModel): Lume
 }
 
 /** Drop stale entries for good (called before a write) and refresh the members' lineage tags. */
-export function pruneLumenDiagram(d: LumenDiagram, model: SemanticModel): void {
-  const r = resolveLumenDiagram(d, model)
+export function pruneCelestoryDiagram(d: CelestoryDiagram, model: SemanticModel): void {
+  const r = resolveCelestoryDiagram(d, model)
   const tags = new Map(model.tables.map((t) => [t.name, t.lineageTag]))
   if (r.routes && Object.keys(r.routes).length) d.routes = r.routes
   else delete d.routes
@@ -466,12 +466,12 @@ export function diffModelRefs(prev: SemanticModel, next: SemanticModel): { table
  * relationships keep their routing, deleted ones are removed (a group left without tables goes too).
  * Returns the new sidecar text, `null` when the file should be removed, or `undefined` when nothing changes.
  */
-export function reconcileLumenSidecar(prev: SemanticModel, next: SemanticModel): string | null | undefined {
-  const text = next.sidecarFiles?.[LUMEN_LAYOUT_FILE]
+export function reconcileCelestorySidecar(prev: SemanticModel, next: SemanticModel): string | null | undefined {
+  const text = next.sidecarFiles?.[CELESTORY_LAYOUT_FILE]
   if (!text || (prev.tables === next.tables && prev.relationships === next.relationships)) return undefined
   const { tableRenames, tablesDeleted, relRenames, relsDeleted } = diffModelRefs(prev, next)
   if (!tableRenames.size && !tablesDeleted.size && !relRenames.size && !relsDeleted.size) return undefined
-  const layout = parseLumenLayout(text)
+  const layout = parseCelestoryLayout(text)
   if (!layout) return undefined
   let changed = false
   for (const d of layout.diagrams) {
@@ -502,19 +502,19 @@ export function reconcileLumenSidecar(prev: SemanticModel, next: SemanticModel):
     }
   }
   if (!changed) return undefined
-  return serializeLumenLayout(layout)
+  return serializeCelestoryLayout(layout)
 }
 
 /**
- * `next` with its Lumen sidecar reconciled against the edit that turned `prev` into it (see
- * `reconcileLumenSidecar`); returns `next` itself when nothing the diagram data refers to changed.
+ * `next` with its Celestory sidecar reconciled against the edit that turned `prev` into it (see
+ * `reconcileCelestorySidecar`); returns `next` itself when nothing the diagram data refers to changed.
  * Both models must be finished objects (not immer drafts): unchanged parts are recognised by identity.
  */
 export function withReconciledSidecars(prev: SemanticModel, next: SemanticModel): SemanticModel {
-  const r = reconcileLumenSidecar(prev, next)
+  const r = reconcileCelestorySidecar(prev, next)
   if (r === undefined) return next
   const sidecarFiles = { ...(next.sidecarFiles ?? {}) }
-  if (r === null) delete sidecarFiles[LUMEN_LAYOUT_FILE]
-  else sidecarFiles[LUMEN_LAYOUT_FILE] = r
+  if (r === null) delete sidecarFiles[CELESTORY_LAYOUT_FILE]
+  else sidecarFiles[CELESTORY_LAYOUT_FILE] = r
   return { ...next, sidecarFiles }
 }

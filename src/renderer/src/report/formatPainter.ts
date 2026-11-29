@@ -21,7 +21,7 @@ export interface CopiedFormat {
   visualType: string
   objects?: Record<string, any[]>
   containerObjects?: Record<string, any[]>
-  /** Lumen gradient fills of the copied properties (core/report/gradientFill.ts) */
+  /** Celestory gradient fills of the copied properties (core/report/gradientFill.ts) */
   fills?: FillEntry[]
 }
 

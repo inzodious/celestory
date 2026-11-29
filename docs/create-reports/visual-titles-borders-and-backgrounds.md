@@ -22,7 +22,7 @@ article shows how to format them on the **General** tab of the Format pane.
 ## Title, subtitle and divider
 
 1. Expand **Title**, then the **Title** sub-card.
-2. Type the title in **Text**. Leave it empty to keep the automatic title, which Lumen builds from the fields like Power
+2. Type the title in **Text**. Leave it empty to keep the automatic title, which Celestory builds from the fields like Power
    BI does (for example *Total Sales and Margin % by Year Month*).
 3. Set **Font**, **Font size**, **Bold**, **Italic**, **Underline**, **Text color**, **Background color**, **Horizontal
    alignment** and **Text wrap** as needed. **Heading level** (Normal, Heading 1 to 3) tells screen readers how to
@@ -59,9 +59,9 @@ Expand **Properties**:
   the page.
 - **Padding**: the space between the container edge and the content, per side. When unset, a visual uses 0 px at the top
   and 5 px on the other sides; text boxes, shapes, images and buttons use 5 px on every side.
-- **Advanced options**: **Responsive** and **Maintain layer order**. In Lumen, **Responsive** is read by the pie and
+- **Advanced options**: **Responsive** and **Maintain layer order**. In Celestory, **Responsive** is read by the pie and
   donut charts, the waterfall chart and the slicers to adapt to small sizes; other visuals ignore it. **Maintain layer
-  order** is saved for Power BI; Lumen doesn't read it.
+  order** is saved for Power BI; Celestory doesn't read it.
 
 ## Header icons
 
@@ -91,7 +91,7 @@ To give every visual the same background, border, header or tooltip style, edit 
 
 ## Considerations and limitations
 
-- Lumen's header doesn't draw a **Pin** icon (there is no dashboard to pin to); the **Pin** switch is kept for Power BI.
+- Celestory's header doesn't draw a **Pin** icon (there is no dashboard to pin to); the **Pin** switch is kept for Power BI.
 - The tooltips card is titled **Options** on the General tab, and its **Page** box expects the page's internal name
   (see [Tooltips](tooltips.md)).
 

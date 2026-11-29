@@ -5,4 +5,4 @@ contact_links:
     about: Report vulnerabilities privately, not as a public issue.
   - name: Documentation
     url: https://github.com/inzodious/celestory/tree/main/docs
-    about: Guides for using Lumen, the file formats it supports and how it differs from Power BI Desktop.
+    about: Guides for using Celestory, the file formats it supports and how it differs from Power BI Desktop.

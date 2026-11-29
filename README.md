@@ -1,15 +1,18 @@
-# Lumen
+# Celestory
 
 **A desktop workbench for reports, semantic models and data, compatible with Power BI files. Linux and Windows.**
 
-Lumen opens Power BI files and lets you view, edit, model, query, refresh, export and publish them, with a look and
+Celestory opens Power BI files and lets you view, edit, model, query, refresh, export and publish them, with a look and
 feel close to Power BI Desktop. It is an independent open-source project, not a Power BI replacement, and not
 affiliated with or endorsed by Microsoft.
+
+Celestory was called Lumen until November 2026. Files, settings and `LUMEN_*` environment variables from Lumen still
+work; see the [changelog](CHANGELOG.md).
 
 ## What it does
 
 - **Opens real files** — `.pbix` (including the embedded VertiPaq data model, decoded in pure TypeScript), `.pbit`,
-  PBIP projects (PBIR report + TMDL semantic model), legacy report layouts, and Lumen's own `.wbi` bundles.
+  PBIP projects (PBIR report + TMDL semantic model), legacy report layouts, and Celestory's own `.wbi` bundles.
   Saves as PBIP (designed to write untouched files back byte for byte) or `.wbi` (PBIP + cached data); writing
   `.pbix` and `.pbit` is experimental.
 - **DAX engine** — a columnar engine with filter context, context transition, relationships (incl. bidirectional and
@@ -34,11 +37,11 @@ affiliated with or endorsed by Microsoft.
   measures and renames that update references.
 - **Export** — PDF, PowerPoint, PNG (1×–3×), static HTML, and CSV/Excel for any visual's data.
 - **Publish** — a report as an interactive web dashboard (DAX running in the browser) to a folder, a zip, GitHub
-  Pages, Netlify, Cloudflare Pages, S3 or a self-hosted [Lumen Server](server/README.md); see
+  Pages, Netlify, Cloudflare Pages, S3 or a self-hosted [Celestory Server](server/README.md); see
   [Publish a dashboard](docs/create-reports/publish-a-dashboard.md).
 - **Asks before reaching out** — a report can read or write files only in folders you opened or allowed, and a query
   asks before it first contacts a new web origin or database server; see
-  [Credentials and privacy](docs/connect-and-transform/credentials-and-privacy.md#what-lumen-asks-before-it-reads-files-or-connects).
+  [Credentials and privacy](docs/connect-and-transform/credentials-and-privacy.md#what-celestory-asks-before-it-reads-files-or-connects).
 - **Sample data** — schema-driven synthetic data for reports whose sources aren't reachable, and seven fictional
   lakehouse datasets (see [`datasets/`](datasets/README.md)).
 
@@ -46,7 +49,7 @@ affiliated with or endorsed by Microsoft.
 
 The full documentation is in [`docs/`](docs/README.md), written for report creators, analysts and developers:
 
-- [Get started](docs/get-started/README.md): what Lumen is, installing it, a first report.
+- [Get started](docs/get-started/README.md): what Celestory is, installing it, a first report.
 - [Create reports](docs/create-reports/README.md) and [Visuals](docs/visuals/README.md): building and formatting report pages.
 - [Connect and transform data](docs/connect-and-transform/README.md), [Model data](docs/model-data/README.md) and
   [DAX](docs/dax/README.md).
@@ -78,11 +81,11 @@ cd celestory
 npm ci
 npm run dev                         # run with live reload
 npm run build; npm start            # run a production build
-npm run dist:win                    # dist\Lumen-Setup-<version>.exe and dist\Lumen-<version>-portable.exe
+npm run dist:win                    # dist\Celestory-Setup-<version>.exe and dist\Celestory-<version>-portable.exe
 ```
 
 Every CI run also builds both executables: open the latest run of the **CI** workflow under the repository's Actions
-tab and download the `Lumen-windows-x64` artifact. The builds are unsigned, so SmartScreen asks once ("More info" ▸
+tab and download the `Celestory-windows-x64` artifact. The builds are unsigned, so SmartScreen asks once ("More info" ▸
 "Run anyway"). The Linux shell scripts under `scripts/` (capture, sweep, compare, desktop integration) are not
 available on Windows. See [Build and packaging](docs/developer/build-and-packaging.md).
 
@@ -91,8 +94,8 @@ available on Windows. See [Build and packaging](docs/developer/build-and-packagi
 ```bash
 npm test                    # unit + integration tests (vitest)
 npm run typecheck
-LUMEN_IT=1 npx vitest run src/main/ipc/connectors   # live connector tests (needs Docker)
-LUMEN_SAMPLES_DIR=<folder of .pbix files> npx vitest run src/renderer/src/app/sweep   # sample-file regression
+CELESTORY_IT=1 npx vitest run src/main/ipc/connectors   # live connector tests (needs Docker)
+CELESTORY_SAMPLES_DIR=<folder of .pbix files> npx vitest run src/renderer/src/app/sweep   # sample-file regression
 scripts/capture.sh /abs/out.png '#/?sample=1' [file] [WxH]   # headless screenshot (private Xvfb display)
 scripts/sweep.sh <file-or-folder> <outdir> [--sample-data]   # render every page of reports, with a triage summary
 ```
@@ -101,12 +104,12 @@ Architecture and contracts: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Limitations
 
-Lumen approximates some Power BI behaviors (documented in the code and in each article's "Differences from Power BI
+Celestory approximates some Power BI behaviors (documented in the code and in each article's "Differences from Power BI
 Desktop" section): AI visuals (key influencers, Narrative, Q&A, anomaly detection) use statistics and templates
 instead of Microsoft's AI services, and the Insert ribbon's smart narrative button is disabled; map basemaps and
 geocoding are offline approximations; writing `.pbix` and `.pbit` files is experimental (a `.pbix` with data written
-by Lumen opened in Power BI Desktop 2.159; the other variants are not yet verified there); publishing goes to web
-dashboards and Lumen Server, not to the Power BI service. There is no published release yet: build from source, or
+by Celestory opened in Power BI Desktop 2.159; the other variants are not yet verified there); publishing goes to web
+dashboards and Celestory Server, not to the Power BI service. There is no published release yet: build from source, or
 package it with `npm run dist` (Linux) or `npm run dist:win` (Windows). See
 [Coming from Power BI Desktop](docs/get-started/coming-from-power-bi-desktop.md).
 
@@ -117,4 +120,4 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md). Please don't open a p
 ## License
 
 MIT — see [LICENSE](LICENSE). Third-party components and their licenses: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-Power BI is a trademark of Microsoft Corporation; Lumen is not affiliated with or endorsed by Microsoft.
+Power BI is a trademark of Microsoft Corporation; Celestory is not affiliated with or endorsed by Microsoft.

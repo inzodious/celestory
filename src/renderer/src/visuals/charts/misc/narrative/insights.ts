@@ -1,5 +1,5 @@
 /**
- * Smart-narrative insight engine (pure) — the ONE place where Lumen decides what a summary says.
+ * Smart-narrative insight engine (pure) — the ONE place where Celestory decides what a summary says.
  *
  * Power BI's smart narrative is built from three summary "transforms" that it stores in the text box's
  * `objects.values` as SQ `Transform` subqueries (see elements/narrativeQuery.ts):

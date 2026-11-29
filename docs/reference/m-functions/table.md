@@ -4,7 +4,7 @@
 
 > **Applies to:** Analysts · Developers
 
-Support for Power Query M table functions in Lumen. Generated from the M standard library and Microsoft's function list (retrieved 2026-11-18); see [M function support](../m-function-support.md) for the status values.
+Support for Power Query M table functions in Celestory. Generated from the M standard library and Microsoft's function list (retrieved 2026-11-18); see [M function support](../m-function-support.md) for the status values.
 
 | Function | Status | Notes |
 |---|---|---|
@@ -52,9 +52,9 @@ Support for Power Query M table functions in Lumen. Generated from the M standar
 | `Table.FromRecords` | Implemented |  |
 | `Table.FromRows` | Implemented |  |
 | `Table.FromValue` | Implemented |  |
-| `Table.FuzzyGroup` | Not implemented | Lumen recognizes the name and reports that it is not supported yet. |
-| `Table.FuzzyJoin` | Not implemented | Lumen recognizes the name and reports that it is not supported yet. |
-| `Table.FuzzyNestedJoin` | Not implemented | Lumen recognizes the name and reports that it is not supported yet. |
+| `Table.FuzzyGroup` | Not implemented | Celestory recognizes the name and reports that it is not supported yet. |
+| `Table.FuzzyJoin` | Not implemented | Celestory recognizes the name and reports that it is not supported yet. |
+| `Table.FuzzyNestedJoin` | Not implemented | Celestory recognizes the name and reports that it is not supported yet. |
 | `Table.Group` | Implemented |  |
 | `Table.HasColumns` | Implemented |  |
 | `Table.InsertRows` | Implemented |  |
@@ -73,7 +73,7 @@ Support for Power Query M table functions in Lumen. Generated from the M standar
 | `Table.NestedJoin` | Implemented | Folds into one SQL join when both sides come from the same database and the joined column is expanded right away. |
 | `Table.PartionKey` | Not implemented |  |
 | `Table.Partition` | Implemented |  |
-| `Table.PartitionValues` | Not implemented | Lumen recognizes the name and reports that it is not supported yet. |
+| `Table.PartitionValues` | Not implemented | Celestory recognizes the name and reports that it is not supported yet. |
 | `Table.Pivot` | Implemented |  |
 | `Table.PositionOf` | Implemented |  |
 | `Table.PositionOfAny` | Not implemented |  |

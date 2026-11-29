@@ -1,5 +1,5 @@
 /**
- * Placeholder for Power BI AI visuals that Lumen does not emulate (Q&A). They depend on
+ * Placeholder for Power BI AI visuals that Celestory does not emulate (Q&A). They depend on
  * Microsoft cloud services / ML models and are intentionally not emulated.
  */
 import type { VisualProps } from '../../contract'
@@ -27,7 +27,7 @@ export function AiPlaceholder({ width, height, type, displayName }: VisualProps 
     >
       {height > 44 ? <div style={{ width: s, height: s }} dangerouslySetInnerHTML={{ __html: icon }} /> : null}
       <div style={{ fontSize: 13, fontWeight: 600, color: '#252423', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' }}>{displayName}</div>
-      {height >= 90 ? <div style={{ fontSize: 11, color: '#605E5C', maxWidth: 260 }}>AI visuals aren't available in Lumen</div> : null}
+      {height >= 90 ? <div style={{ fontSize: 11, color: '#605E5C', maxWidth: 260 }}>AI visuals aren't available in Celestory</div> : null}
     </div>
   )
 }

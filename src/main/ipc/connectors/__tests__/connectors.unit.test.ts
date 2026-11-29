@@ -293,7 +293,7 @@ me@box:/srv /home/me/box fuse.sshfs rw 0 0
 
   // GVFS is Linux-only, and its mount folder names contain ':', which Windows file names can't
   it.skipIf(process.platform === 'win32')('discovers shares and reads smb:// paths through their mount', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'lumen-shares-'))
+    const root = mkdtempSync(join(tmpdir(), 'celestory-shares-'))
     const share = join(root, 'run/user/1000/gvfs/smb-share:server=nas,share=data')
     mkdirSync(join(share, 'sales'), { recursive: true })
     mkdirSync(join(root, 'proc'), { recursive: true })
@@ -412,7 +412,7 @@ describe('OAuth 2.0 and Web.Contents credentials', () => {
       openExternal: async (url) => {
         const u = new URL(url)
         expect(u.searchParams.get('code_challenge_method')).toBe('S256')
-        expect(u.searchParams.get('client_id')).toBe('lumen')
+        expect(u.searchParams.get('client_id')).toBe('celestory')
         // the "browser": the provider redirects back with a code
         const back = new URL(u.searchParams.get('redirect_uri')!)
         back.searchParams.set('code', 'the-code')
@@ -423,7 +423,7 @@ describe('OAuth 2.0 and Web.Contents credentials', () => {
     })
     try {
       const key = `web:${base}/secure`
-      h.store.set({ key, label: 'secure', auth: { kind: 'oauth2', grant: 'authorization-code', authUrl: `${base}/authorize`, tokenUrl: `${base}/token`, clientId: 'lumen', scope: 'read' } })
+      h.store.set({ key, label: 'secure', auth: { kind: 'oauth2', grant: 'authorization-code', authUrl: `${base}/authorize`, tokenUrl: `${base}/token`, clientId: 'celestory', scope: 'read' } })
       await expect(h.m(`Json.Document(Web.Contents("${base}/secure/data"))`)).rejects.toThrow(/expired|Sign in/)
       const info = await h.service.credentials.signIn(key)
       expect(info.secrets.sort()).toEqual(['accessToken', 'refreshToken'])

@@ -14,8 +14,8 @@ function projectWithCodeVisual() {
   const page = p.report!.pages[0]
   const json = newCodeVisualJson('c0de0000000000000001', { html: '', css: '', jsx: '' })
   applyTemplate(json, BAR_LIST)
-  json.visual.objects.lumenCode[0].properties.jsx = { expr: { Literal: { Value: "'export default () => <b>it''s JSX</b>\n'" } } }
-  json.visual.objects.lumenCode[0].properties.drill = { expr: { Literal: { Value: `'{"level":1,"path":[]}'` } } }
+  json.visual.objects.celestoryCode[0].properties.jsx = { expr: { Literal: { Value: "'export default () => <b>it''s JSX</b>\n'" } } }
+  json.visual.objects.celestoryCode[0].properties.drill = { expr: { Literal: { Value: `'{"level":1,"path":[]}'` } } }
   json.visual.query.queryState = {
     Category: { projections: [{ field: { Column: { Expression: { SourceRef: { Entity: 'Product' } }, Property: 'Category' } }, queryRef: 'Product.Category', active: true }] },
     Y: { projections: [{ field: { Measure: { Expression: { SourceRef: { Entity: '_Measures' } }, Property: 'Total Sales' } }, queryRef: '_Measures.Total Sales' }] }
@@ -33,7 +33,7 @@ function walk(dir: string, base = dir): string[] {
 
 describe('code visual persistence', () => {
   it('writes the code as files beside visual.json and reads it back', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'lumen-cv-'))
+    const dir = mkdtempSync(join(tmpdir(), 'celestory-cv-'))
     try {
       const { p, page, json } = projectWithCodeVisual()
       const target = join(dir, 'Code.pbip')
@@ -44,7 +44,7 @@ describe('code visual persistence', () => {
       expect(readFileSync(join(vdir, 'code.jsx'), 'utf8')).toBe("export default () => <b>it's JSX</b>\n")
       const onDisk = JSON.parse(readFileSync(join(vdir, 'visual.json'), 'utf8'))
       expect(onDisk.visual.visualType).toBe(CODE_VISUAL_TYPE)
-      const props = onDisk.visual.objects.lumenCode[0].properties
+      const props = onDisk.visual.objects.celestoryCode[0].properties
       expect(props.html).toBeUndefined()
       expect(props.version).toEqual({ expr: { Literal: { Value: '1L' } } })
       expect(JSON.parse(props.files.expr.Literal.Value.slice(1, -1))).toEqual({ html: 'code.html', css: 'code.css', jsx: 'code.jsx' })
@@ -53,7 +53,7 @@ describe('code visual persistence', () => {
       const v = back.report!.pages.find((x) => x.name === page)!.visuals.find((x) => x.name === 'c0de0000000000000001')!
       expect(readCodeSource(v.json)).toEqual(readCodeSource(json))
       expect(readParamDefs(v.json)).toEqual(BAR_LIST.params)
-      expect(v.json.visual.objects.lumenCode[0].properties.drill).toEqual(json.visual.objects.lumenCode[0].properties.drill)
+      expect(v.json.visual.objects.celestoryCode[0].properties.drill).toEqual(json.visual.objects.celestoryCode[0].properties.drill)
       expect(Object.keys(back.report!.extraFiles).some((f) => f.endsWith('code.html'))).toBe(false)
 
       // an untouched re-save changes no file
@@ -64,7 +64,7 @@ describe('code visual persistence', () => {
 
       // removing the JSX removes its file on the next save
       const vj = back.report!.pages.find((x) => x.name === page)!.visuals.find((x) => x.name === 'c0de0000000000000001')!.json
-      delete vj.visual.objects.lumenCode[0].properties.jsx
+      delete vj.visual.objects.celestoryCode[0].properties.jsx
       await saveProject(back, target, nodeFs, { format: 'pbip' })
       expect(existsSync(join(vdir, 'code.jsx'))).toBe(false)
       expect(existsSync(join(vdir, 'code.html'))).toBe(true)
@@ -74,7 +74,7 @@ describe('code visual persistence', () => {
   })
 
   it('round-trips through a .wbi bundle', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'lumen-cv-'))
+    const dir = mkdtempSync(join(tmpdir(), 'celestory-cv-'))
     try {
       const { p, page, json } = projectWithCodeVisual()
       const target = join(dir, 'Code.wbi')

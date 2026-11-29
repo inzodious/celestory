@@ -8,8 +8,8 @@ import { fillEditor, paragraphsFromEdit, readEditor, retagEditor, type EditorSty
 import { evaluateField } from './evaluate'
 import { evaluateDynamicValue, valueDefs, type EvalResult, type TransformCache } from './narrativeQuery'
 
-/** Shown in place of smart-narrative summaries whose algorithm Lumen doesn't implement (see narrativeQuery.ts). */
-export const NARRATIVE_UNSUPPORTED = 'Smart narrative summary isn’t available in Lumen'
+/** Shown in place of smart-narrative summaries whose algorithm Celestory doesn't implement (see narrativeQuery.ts). */
+export const NARRATIVE_UNSUPPORTED = 'Smart narrative summary isn’t available in Celestory'
 
 type Resolver = (run: TextRun) => EvalResult | undefined
 

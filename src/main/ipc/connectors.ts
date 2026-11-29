@@ -94,11 +94,11 @@ function sendPrompt(p: AuthPrompt): void {
 }
 
 /**
- * The Microsoft Entra app Lumen signs in as (device code and browser sign-in). Without LUMEN_ENTRA_CLIENT_ID the
+ * The Microsoft Entra app Celestory signs in as (device code and browser sign-in). Without CELESTORY_ENTRA_CLIENT_ID the
  * Azure Identity library's own public client is used, which some organizations block; a distributed build should set
  * its own registered app (multi-tenant, public client, redirect http://localhost, delegated Azure SQL user_impersonation).
  */
-const ENTRA_CLIENT_ID = process.env['LUMEN_ENTRA_CLIENT_ID'] || undefined
+const ENTRA_CLIENT_ID = process.env['CELESTORY_ENTRA_CLIENT_ID'] || undefined
 
 function deviceCode(tenantId?: string): DeviceCodeCredential {
   return new DeviceCodeCredential({
@@ -182,7 +182,7 @@ async function connect(server: string, database: string, auth: SqlAuth, timeoutM
       requestTimeout: timeoutMs ?? 30 * 60_000,
       useUTC: true,
       rowCollectionOnRequestCompletion: false,
-      appName: 'Lumen'
+      appName: 'Celestory'
     }
   }
   if (signal?.aborted) throw cancelled()
@@ -307,7 +307,7 @@ export async function approveRequest(req: ConnectorRequest | TestRequest | { kin
   switch (req.kind) {
     case 'http': {
       const w = webSource(req.url)
-      if (!w) throw new Error(`Lumen only requests http and https addresses ('${req.url}').`)
+      if (!w) throw new Error(`Celestory only requests http and https addresses ('${req.url}').`)
       return access().checkSource(w.key, w.label)
     }
     case 'sql':

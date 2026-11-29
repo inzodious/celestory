@@ -1,5 +1,5 @@
 /**
- * openProject / saveProject over a local corpus of PBIP projects (LUMEN_CORPUS_DIR; skipped when unset).
+ * openProject / saveProject over a local corpus of PBIP projects (CELESTORY_CORPUS_DIR; skipped when unset).
  * Data caches are never decoded here (loadData: false). Only generic properties are asserted.
  */
 import { describe, expect, it } from 'vitest'
@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os'
 import { nodeFs } from '../nodefs'
 import { openProject, saveProject } from '../open'
 
-const CORPUS = process.env.LUMEN_CORPUS_DIR
+const CORPUS = process.env.CELESTORY_CORPUS_DIR
 
 function findDirs(root: string, suffix: string): string[] {
   const out: string[] = []

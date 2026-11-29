@@ -201,7 +201,7 @@
   },
   "annotations": [
     {
-      "name": "Lumen_SampleData",
+      "name": "Celestory_SampleData",
       "value": "{\"query\":{\"queryState\":{\"Category\":{\"projections\":[{\"field\":{\"Column\":{\"Expression\":{\"SourceRef\":{\"Entity\":\"Finance\"}},\"Property\":\"MonthNo\"}},\"queryRef\":\"Finance.MonthNo\",\"nativeQueryRef\":\"MonthNo\"}]},\"Y\":{\"projections\":[{\"field\":{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Entity\":\"_Measures\"}},\"Property\":\"Budget FY\"}},\"queryRef\":\"_Measures.Budget FY\",\"nativeQueryRef\":\"Budget FY\"}]}}},\"objects\":{\"dataPoint\":[{\"properties\":{\"fill\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#A8834A'\"}}}}}},\"selector\":{\"metadata\":\"_Measures.Budget FY\"}}]}}"
     }
   ]

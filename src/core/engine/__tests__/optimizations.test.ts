@@ -184,7 +184,7 @@ describe('performance: SUMMARIZECOLUMNS-style group-by', () => {
     const ms = performance.now() - t0
     expect(r.rows.length).toBeGreaterThanOrEqual(500)
     // target 300 ms on a developer machine; the bound leaves room for slow CI runners
-    if (process.env.LUMEN_PERF_VERBOSE) console.log(`${r.rows.length} groups x ${values.length} measures: ${ms.toFixed(0)} ms`)
+    if (process.env.CELESTORY_PERF_VERBOSE) console.log(`${r.rows.length} groups x ${values.length} measures: ${ms.toFixed(0)} ms`)
     expect(ms).toBeLessThan(900)
   })
 })

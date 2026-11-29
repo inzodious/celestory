@@ -5,11 +5,11 @@
 import { describe, expect, it } from 'vitest'
 import { join } from 'node:path'
 import type { Locator, Page } from 'playwright-core'
-import { useLumen, goToPage, visualByTitle, settle, lumenEval, stubSaveDialog, openFile, untilVisualText, until, waitIdle, deselectAll, dataPaneRow, visualText } from './harness'
+import { useCelestory, goToPage, visualByTitle, settle, celestoryEval, stubSaveDialog, openFile, untilVisualText, until, waitIdle, deselectAll, dataPaneRow, visualText } from './harness'
 
 /** `visual.objects` / `expansionStates` of a visual on the active page (document state has no DOM form). */
 async function visualJson(page: Page, name: string): Promise<{ objects: any; expansionStates: any; projections: Record<string, Array<{ queryRef: string; active?: boolean }>> }> {
-  return lumenEval(
+  return celestoryEval(
     page,
     (l, n) => {
       const s = l.useApp.getState()
@@ -76,15 +76,15 @@ async function menuLabels(page: Page, target: Locator): Promise<string[]> {
 }
 
 describe('tables and matrices', () => {
-  const lumen = useLumen({ route: { sample: '1' } })
+  const celestory = useCelestory({ route: { sample: '1' } })
 
   it('table: auto-size behavior, default width, custom widths, dragging a header edge; saved and reopened', async () => {
-    const { page, app, tmp } = lumen()
+    const { page, app, tmp } = celestory()
     await goToPage(page, 'Products')
     const name = await visualByTitle(page, 'Product details')
     const vc = page.locator(`.wbi-page [data-visual="${name}"]`)
     await vc.locator('.wbi-vc-titles').click()
-    await expect(lumenEval(page, (l) => l.useApp.getState().selectedVisuals)).resolves.toEqual([name])
+    await expect(celestoryEval(page, (l) => l.useApp.getState().selectedVisuals)).resolves.toEqual([name])
     const card = await openColumnWidthCard(page)
 
     // Fit to content (default): the columns leave free space on the right
@@ -165,7 +165,7 @@ describe('tables and matrices', () => {
     // Save As and reopen: the custom width is still there
     const target = join(tmp, 'widths', 'Widths.wbi')
     await stubSaveDialog(app, target)
-    expect(await lumenEval(page, (l) => l.saveAs('wbi'))).toBe(true)
+    expect(await celestoryEval(page, (l) => l.saveAs('wbi'))).toBe(true)
     await openFile(page, target)
     await goToPage(page, 'Products')
     await settle(page)
@@ -180,7 +180,7 @@ describe('tables and matrices', () => {
   })
 
   it('matrix: expand / collapse from the context menu, row-header width by dragging', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     await goToPage(page, 'Products')
     const name = await visualByTitle(page, 'Sales and margin by category and year')
     const vc = page.locator(`.wbi-page [data-visual="${name}"]`)
@@ -247,7 +247,7 @@ describe('tables and matrices', () => {
   })
 
   it('matrix and table headers: left-aligned over numbers, sort caret below the text; the matrix grand total stays pinned to the bottom', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     await goToPage(page, 'Products')
     for (const title of ['Sales and margin by category and year', 'Product details']) {
       const vc = page.locator(`.wbi-page [data-visual="${await visualByTitle(page, title)}"]`)
@@ -297,7 +297,7 @@ describe('tables and matrices', () => {
   })
 
   it('header word wrap: text as wide as the column minus its padding stays on one line; a longer word is clipped, not split', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     await goToPage(page, 'Products')
     const name = await visualByTitle(page, 'Product details')
     const vc = page.locator(`.wbi-page [data-visual="${name}"]`)
@@ -338,7 +338,7 @@ describe('tables and matrices', () => {
   })
 
   it('hierarchy slicer: Expand ▸ / Collapse ▸ (Selection, Entire level, All), Search and Clear selections from the context menu', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     // a new page with a slicer on Category ▸ Subcategory
     await page.evaluate(() => (document.body.dataset.wbiReady = '0'))
     await page.locator('.wbi-tab-add').click()
@@ -346,7 +346,7 @@ describe('tables and matrices', () => {
     await page.getByRole('tab', { name: 'Build visual' }).click()
     await deselectAll(page)
     await page.getByRole('listbox', { name: 'Visual types' }).getByRole('option', { name: /^Slicer$/ }).first().click()
-    const name = await until(page, () => window.__lumen!.useApp.getState().selectedVisuals[0])
+    const name = await until(page, () => window.__celestory!.useApp.getState().selectedVisuals[0])
     for (const field of ['Category', 'Subcategory']) await (await dataPaneRow(page, ['Product', field])).locator('.wbi-dtree__check input, .wbi-dtree__check [role="checkbox"]').first().click()
     const vc = page.locator(`.wbi-page [data-visual="${name}"]`)
     const item = (label: string) => vc.getByRole('option', { name: label, exact: true })

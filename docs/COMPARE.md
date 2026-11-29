@@ -1,6 +1,6 @@
-# Comparing Lumen with Power BI
+# Comparing Celestory with Power BI
 
-`scripts/compare.sh` puts a Power BI reference image next to Lumen's render of the same report page, visual by
+`scripts/compare.sh` puts a Power BI reference image next to Celestory's render of the same report page, visual by
 visual, and scores the differences that survive different data. The goal is a systematic, repeatable check
 instead of looking at two whole pages by eye.
 
@@ -23,7 +23,7 @@ Then open `<outdir>/index.html` (a local file, no network).
 | `--crop x,y,w,h` | the page rectangle in the reference, in reference pixels (skips detection; applies to every PDF page) |
 | `--calibrate-colours` / `--no-calibrate` | force / prevent the colour-cast correction (default: on when a cast is detected) |
 | `--no-local` | no per-visual alignment (see below) |
-| `--lumen <dir>` | reuse a sweep output folder instead of rendering again |
+| `--celestory <dir>` | reuse a sweep output folder instead of rendering again |
 | `--titles` | include visual titles in `compare.json` / `index.html` (off by default: ids are type + index) |
 | `--size WxH`, `--no-build`, `--dpi n` | sweep window size, skip the build check, PDF rasterisation resolution (default 144) |
 
@@ -38,10 +38,10 @@ image work are plain Node (`scripts/compare-lib.mjs`).
 | `index.html` | review page: warnings, page side-by-sides, then every visual worst first with its crop pair and scores |
 | `compare.json` | everything: per page the detected rectangle, colour cast, quality warnings; per visual rect, offset and scores |
 | `summary.tsv` | one row per visual, worst first, with the main numbers |
-| `pages/pNN-page.png` | reference (left) and Lumen (right) at the same scale |
+| `pages/pNN-page.png` | reference (left) and Celestory (right) at the same scale |
 | `pages/pNN-rects.png` | the same with the definition's visual rectangles drawn: **check this first** — if the boxes do not sit on the reference's containers the alignment is wrong; re-run with `--crop` |
-| `visuals/pNN-<type>-<k>.png` | one per visual: reference left, Lumen right (and a difference heat map with `--same-data`). `k` counts visuals of that type in reading order (top to bottom, left to right) |
-| `lumen/` | the sweep output (PNG per page + `report.json`) |
+| `visuals/pNN-<type>-<k>.png` | one per visual: reference left, Celestory right (and a difference heat map with `--same-data`). `k` counts visuals of that type in reading order (top to bottom, left to right) |
+| `celestory/` | the sweep output (PNG per page + `report.json`) |
 
 Visuals are named by page, type and index, never by title (titles can be confidential).
 
@@ -55,22 +55,22 @@ Visuals are named by page, type and index, never by title (titles can be confide
    PDF page *k* is matched with the *k*-th visible page. A PDF page with the page's aspect ratio is used whole.
 3. **Align** (screenshots, or PDF pages with margins):
    - coarse: the rectangle with the page's aspect ratio whose downscaled luminance correlates best with
-     Lumen's render (the layout matches even when the data differs);
+     Celestory's render (the layout matches even when the data differs);
    - fine: around it, the offset and scale at which the definition's container edges (every visual
      rectangle's sides) line up with edges in the reference, ± 1 px, then width and height separately within
      ± 1.5 % (screenshots are sometimes resized unevenly). This uses where Power BI draws the containers, not
-     where Lumen does. The detected rectangle is printed as a `--crop` value you can correct.
+     where Celestory does. The detected rectangle is printed as a `--crop` value you can correct.
    - per visual: a visual with a visible container border is moved (≤ 8 units) onto its own border when that
      lines up clearly better; a visual whose content does not depend much on the data (slicer, text box,
      shape, image, card, navigator) and has no convincing border is moved (≤ 12 units) to where its content
      correlates best. The shift is reported (`offset`, a `position` score), because it is either warping of
-     the reference or a real position difference in Lumen. Charts and tables are never moved by content.
+     the reference or a real position difference in Celestory. Charts and tables are never moved by content.
 4. Both pages are resampled to the smaller of the two resolutions (downscaling only), then each visual's
    rectangle is cut out of both.
 5. **Colour cast**: on large uniform areas (flat over ~40 units in both images: container, pane and header
-   backgrounds, not bars or text) the reference's colours are compared with Lumen's. A large shift means the
+   backgrounds, not bars or text) the reference's colours are compared with Celestory's. A large shift means the
    reference was processed (re-encoded, colour-managed, "enhanced"): the colours are then corrected towards
-   Lumen's near those anchors only (colours far from every anchor, such as series colours, are untouched),
+   Celestory's near those anchors only (colours far from every anchor, such as series colours, are untouched),
    colour-based severities count half, and the review page shows a warning banner.
 
 ## Scores
@@ -91,7 +91,7 @@ it measures. A visual's score is the weighted sum of its severities, used only f
 | position | the per-visual alignment shift | a visual drawn in the wrong place | warping of a processed screenshot looks the same |
 | pixel diff (`--same-data`) | % of pixels whose 3×3-blurred colour differs by ΔE > 10 | anything visible | font rasterisation differences around text set a floor of a few % |
 
-Noise floor: comparing Lumen with a PDF printed from its own render (same data, rasterised at another
+Noise floor: comparing Celestory with a PDF printed from its own render (same data, rasterised at another
 resolution) gives visual scores ≤ ~0.7 and a page pixel difference of ~2 %. Scores below ~1 are not worth
 looking at; the ranking matters more than the numbers. The floor assumes the page rectangle was detected exactly:
 comparing a sweep PNG with itself, detection once placed the page at `-1,-1` and every score rose (page pixel

@@ -2,10 +2,10 @@
 
 > **Applies to:** Analysts · Developers
 
-Load documents from Cloud Firestore collections, collection groups and sub-collections. Each document becomes a row; nested maps become `field.sub` columns. This is a Lumen connector: Power BI Desktop does not have it.
+Load documents from Cloud Firestore collections, collection groups and sub-collections. Each document becomes a row; nested maps become `field.sub` columns. This is a Celestory connector: Power BI Desktop does not have it.
 
 > [!NOTE]
-> **Not exercised against a live server for this documentation.** The connector is covered by Lumen's integration tests against the Firestore emulator (`LUMEN_IT=1`), which were not run for this article, and by unit tests of value conversion and folding. This article is written from the code (`src/renderer/src/dialogs/getdata/ConnectorDialogs.tsx`, `src/main/ipc/connectors/firestore.ts`, `src/core/m/lib/connectors.ts`) and those tests.
+> **Not exercised against a live server for this documentation.** The connector is covered by Celestory's integration tests against the Firestore emulator (`CELESTORY_IT=1`), which were not run for this article, and by unit tests of value conversion and folding. This article is written from the code (`src/renderer/src/dialogs/getdata/ConnectorDialogs.tsx`, `src/main/ipc/connectors/firestore.ts`, `src/core/m/lib/connectors.ts`) and those tests.
 
 ## Prerequisites
 
@@ -65,14 +65,14 @@ Filters and limits on a collection read are sent to Firestore as a structured qu
 - **Keep Top Rows** (`limit`).
 - Sorting, only on fields the filter already requires to be present, with values of one type.
 
-Filters Firestore cannot evaluate exactly, such as `<>` against a value, `= null` or `not (…)`, run in Lumen after the documents are read. In `Firestore.Query`, the `Where` option accepts the operators `=`, `<`, `<=`, `>`, `>=`, `in` and `array-contains`.
+Filters Firestore cannot evaluate exactly, such as `<>` against a value, `= null` or `not (…)`, run in Celestory after the documents are read. In `Firestore.Query`, the `Where` option accepts the operators `=`, `<`, `<=`, `>`, `>=`, `in` and `array-contains`.
 
 ## Considerations and limitations
 
 - A read that returns more than 5,000,000 documents fails with *The query returned more than 5,000,000 documents (the row limit). Add a filter.*
 - Results are read in pages using Firestore cursors, ordered by the inequality fields and then by document name.
-- Cancelling a refresh does not stop a Firestore read that is running; Lumen stops waiting and discards the result.
-- Queries that use `Firestore.Collections` or `Firestore.Query` refresh only in Lumen.
+- Cancelling a refresh does not stop a Firestore read that is running; Celestory stops waiting and discards the result.
+- Queries that use `Firestore.Collections` or `Firestore.Query` refresh only in Celestory.
 
 ## Related content
 

@@ -2,7 +2,7 @@
 
 > **Applies to:** Analysts · Developers
 
-How Power Query types in Lumen map to the model's data types, what happens to values when a table is loaded, and which cultures (locales) the M engine understands when it converts text to numbers and dates.
+How Power Query types in Celestory map to the model's data types, what happens to values when a table is loaded, and which cultures (locales) the M engine understands when it converts text to numbers and dates.
 
 ## Power Query types
 
@@ -40,7 +40,7 @@ When a refresh loads a query result into the model, each value is converted to t
 
 ## Cultures
 
-M functions that read or write text take an optional culture, for example `Number.FromText(text, culture)`, `Date.FromText(text, culture)`, `Date.ToText(date, format, culture)` and the culture argument of `Table.TransformColumnTypes`. Lumen's M engine supports four cultures:
+M functions that read or write text take an optional culture, for example `Number.FromText(text, culture)`, `Date.FromText(text, culture)`, `Date.ToText(date, format, culture)` and the culture argument of `Table.TransformColumnTypes`. Celestory's M engine supports four cultures:
 
 | Culture | Decimal separator | Day before month |
 |---|---|---|
@@ -49,7 +49,7 @@ M functions that read or write text take an optional culture, for example `Numbe
 | `de-DE` | `,` | Yes |
 | `fr-FR` | `,` | Yes |
 
-`Culture.Current` and an omitted culture mean `en-US`. Any other culture raises an error. Examples, run in Lumen's M engine:
+`Culture.Current` and an omitted culture mean `en-US`. Any other culture raises an error. Examples, run in Celestory's M engine:
 
 ```powerquery
 #table({"Text", "en-US", "de-DE"}, {
@@ -77,7 +77,7 @@ M functions that read or write text take an optional culture, for example `Numbe
 Number.FromText("1,5", "es-ES")
 ```
 
-*Expression.Error: The culture 'es-ES' is not supported in Lumen yet. Lumen supports en-US, en-GB, de-DE and fr-FR.*
+*Expression.Error: The culture 'es-ES' is not supported in Celestory yet. Celestory supports en-US, en-GB, de-DE and fr-FR.*
 
 ## The Locale for import option
 
@@ -86,11 +86,11 @@ Number.FromText("1,5", "es-ES")
 ![The Options dialog, Regional Settings section, with Locale for import set to English (United States).](../images/connect-and-transform/data-types-and-locale-regional-settings.png)
 
 > [!IMPORTANT]
-> In this version the setting is saved but nothing reads it: queries use `en-US` unless they name a culture, and visuals format numbers and dates as `en-US`. To parse text in another format, pass the culture in the query. For example, `Table.TransformColumnTypes(Source, {{"Amount", type number}, {"When", type date}}, "de-DE")` turns the text `1.234,5` into `1234.5` and `03.04.2024` into April 3, 2024 (checked in Lumen's M engine).
+> In this version the setting is saved but nothing reads it: queries use `en-US` unless they name a culture, and visuals format numbers and dates as `en-US`. To parse text in another format, pass the culture in the query. For example, `Table.TransformColumnTypes(Source, {{"Amount", type number}, {"When", type date}}, "de-DE")` turns the text `1.234,5` into `1234.5` and `03.04.2024` into April 3, 2024 (checked in Celestory's M engine).
 
 ## Considerations and limitations
 
-- **Exercised for this documentation.** The examples above were run in Lumen's M engine; the type mapping and load conversions are described from the code (`src/core/data/refresh.ts`, `src/core/m/culture.ts`, `src/renderer/src/views/powerquery/logic/mtext.ts`).
+- **Exercised for this documentation.** The examples above were run in Celestory's M engine; the type mapping and load conversions are described from the code (`src/core/data/refresh.ts`, `src/core/m/culture.ts`, `src/renderer/src/views/powerquery/logic/mtext.ts`).
 - Decimal numbers are doubles. Power Query's `Decimal.Type` (28 significant digits) is not reproduced: values from database `numeric` / `DECIMAL` columns are read as doubles.
 - 64-bit integers are exact up to 2^53 (about 9 × 10^15).
 - Date/time values have no time zone in the model. `datetimezone` values load as their UTC instant.
@@ -98,8 +98,8 @@ Number.FromText("1,5", "es-ES")
 
 ## Differences from Power BI Desktop
 
-- Power BI Desktop follows the Windows locale and the file's **Locale for import**; Lumen uses `en-US` unless a query names one of the four supported cultures.
-- Power BI's fixed decimal type is a scaled 64-bit integer; Lumen rounds a double to four decimal places, which gives the same values within double precision.
+- Power BI Desktop follows the Windows locale and the file's **Locale for import**; Celestory uses `en-US` unless a query names one of the four supported cultures.
+- Power BI's fixed decimal type is a scaled 64-bit integer; Celestory rounds a double to four decimal places, which gives the same values within double precision.
 
 ## Related content
 

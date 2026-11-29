@@ -1,6 +1,6 @@
 /**
  * Code visual frame runtime. Runs inside the sandboxed iframe (`sandbox="allow-scripts"`, opaque origin, served by the
- * main process from `lumen-frame://code/` with a CSP that allows no network, see src/main/codeFrame.ts). Built as a
+ * main process from `celestory-frame://code/` with a CSP that allows no network, see src/main/codeFrame.ts). Built as a
  * classic script (IIFE) by the `codeframe` plugin in electron.vite.config.ts; React is a second script (react.ts)
  * loaded only when a visual has JSX.
  *
@@ -14,7 +14,7 @@ import fontRules from '../src/assets/fonts/selawik/selawik.css?raw'
 
 /**
  * The report's Segoe UI stand-in faces (the app's selawik.css). The font files are served next to the frame by the
- * main process (lumen-frame://<host>/fonts/…, cached by the browser), so each frame does not parse them again.
+ * main process (celestory-frame://<host>/fonts/…, cached by the browser), so each frame does not parse them again.
  */
 const fontCss = fontRules.replace(/url\('\.\/([\w.-]+\.woff2)'\)/g, (_m, f: string) => `url('fonts/${f}')`)
 
@@ -26,7 +26,7 @@ interface ReactBundle {
   JSXRuntime: unknown
 }
 
-const w = window as unknown as { __lumenReact?: ReactBundle }
+const w = window as unknown as { __celestoryReact?: ReactBundle }
 
 let token = ''
 let n = 0
@@ -44,17 +44,17 @@ function post(msg: FrameMessage): void {
 const BASE_CSS = `
 html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:transparent;}
 *,*::before,*::after{box-sizing:border-box;}
-#lumen-root{position:relative;width:100%;height:100%;container-type:size;container-name:visual;overflow:hidden;
+#celestory-root{position:relative;width:100%;height:100%;container-type:size;container-name:visual;overflow:hidden;
   font-family:var(--theme-font);color:var(--theme-foreground);font-size:var(--theme-label-size,12px);line-height:1.35;
   -webkit-font-smoothing:antialiased;user-select:none;}
-#lumen-root[data-overflow="visible"]{overflow:visible;}
-#lumen-root[data-overflow="auto"]{overflow:auto;}
-#lumen-root:focus-visible{outline:none;}
+#celestory-root[data-overflow="visible"]{overflow:visible;}
+#celestory-root[data-overflow="auto"]{overflow:auto;}
+#celestory-root:focus-visible{outline:none;}
 [data-select],[data-drill],[data-drill-up],[data-expand],[data-next-level],[data-clear]{cursor:pointer;}
-[data-lumen-focus]:focus-visible{outline:2px solid var(--theme-foreground, #252423);outline-offset:-2px;}
-.lumen-error{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+[data-celestory-focus]:focus-visible{outline:2px solid var(--theme-foreground, #252423);outline-offset:-2px;}
+.celestory-error{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
   padding:8px;text-align:center;font:12px "Segoe UI","Selawik",sans-serif;color:#605E5C;}
-.lumen-error b{color:#A4262C;font-weight:600;}
+.celestory-error b{color:#A4262C;font-weight:600;}
 ::-webkit-scrollbar{width:8px;height:8px;}::-webkit-scrollbar-track{background:transparent;}
 ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--theme-foreground,#252423) 28%,transparent);border-radius:4px;}`
 
@@ -69,11 +69,11 @@ function styleEl(id: string, text = ''): HTMLStyleElement {
   return el
 }
 
-styleEl('lumen-fonts', fontCss)
-styleEl('lumen-base', BASE_CSS)
-const authorStyle = styleEl('lumen-author')
+styleEl('celestory-fonts', fontCss)
+styleEl('celestory-base', BASE_CSS)
+const authorStyle = styleEl('celestory-author')
 const root = document.createElement('div')
-root.id = 'lumen-root'
+root.id = 'celestory-root'
 document.body.appendChild(root)
 
 // ---------------------------------------------------------------------------------------------
@@ -226,7 +226,7 @@ document.addEventListener('click', () => (handledInEvent = false), true)
 document.addEventListener('keydown', (ev) => {
   if (ev.key !== 'Enter' && ev.key !== ' ') return
   const t = ev.target as HTMLElement | null
-  if (!t?.matches?.('[data-lumen-focus]')) return
+  if (!t?.matches?.('[data-celestory-focus]')) return
   ev.preventDefault()
   t.dispatchEvent(new MouseEvent('click', { bubbles: true, ctrlKey: ev.ctrlKey, metaKey: ev.metaKey }))
 })
@@ -263,8 +263,8 @@ let hovered: Element[] = []
 function setHover(el: Element | null): void {
   const chain: Element[] = []
   for (let e = el; e && e !== document.documentElement; e = e.parentElement) chain.push(e)
-  for (const h of hovered) if (!chain.includes(h)) h.removeAttribute('data-lumen-hover')
-  for (const c of chain) c.setAttribute('data-lumen-hover', '')
+  for (const h of hovered) if (!chain.includes(h)) h.removeAttribute('data-celestory-hover')
+  for (const c of chain) c.setAttribute('data-celestory-hover', '')
   hovered = chain
 }
 
@@ -309,9 +309,9 @@ function forwardPointer(m: Extract<ReturnType<typeof validateHostMessage>, { typ
 // rendering
 // ---------------------------------------------------------------------------------------------
 
-/** `:hover` also matches the hover the edit-mode overlay forwards (data-lumen-hover). */
+/** `:hover` also matches the hover the edit-mode overlay forwards (data-celestory-hover). */
 export function withForwardedHover(css: string): string {
-  return css.replace(/:hover\b/g, ':is(:hover,[data-lumen-hover])')
+  return css.replace(/:hover\b/g, ':is(:hover,[data-celestory-hover])')
 }
 
 function applyRoot(m: RenderMessage): void {
@@ -332,7 +332,7 @@ function applyRoot(m: RenderMessage): void {
 function markFocusable(): void {
   for (const el of Array.from(root.querySelectorAll('[data-select],[data-drill],[data-drill-up],[data-expand],[data-next-level],[data-clear]'))) {
     if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0')
-    el.setAttribute('data-lumen-focus', '')
+    el.setAttribute('data-celestory-focus', '')
     if (!el.hasAttribute('role')) el.setAttribute('role', 'button')
   }
 }
@@ -352,11 +352,11 @@ function renderHtml(m: RenderMessage): void {
 
 let reactLoading: Promise<ReactBundle> | null = null
 function loadReact(): Promise<ReactBundle> {
-  if (w.__lumenReact) return Promise.resolve(w.__lumenReact)
+  if (w.__celestoryReact) return Promise.resolve(w.__celestoryReact)
   reactLoading ??= new Promise((resolve, reject) => {
     const s = document.createElement('script')
     s.src = 'react.js'
-    s.onload = () => (w.__lumenReact ? resolve(w.__lumenReact) : reject(new Error('React runtime missing')))
+    s.onload = () => (w.__celestoryReact ? resolve(w.__celestoryReact) : reject(new Error('React runtime missing')))
     s.onerror = () => reject(new Error('The React runtime could not be loaded'))
     document.head.appendChild(s)
   })
@@ -454,14 +454,14 @@ function styleVars(text: string): Record<string, string> {
   return out
 }
 
-/** ISO date text (as cells carry dates) → Date with UTC fields = wall clock (Lumen's value contract). */
+/** ISO date text (as cells carry dates) → Date with UTC fields = wall clock (Celestory's value contract). */
 function isoToDate(s: string): Date | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2}))?)?/.exec(s)
   return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] ?? 0), +(m[5] ?? 0), +(m[6] ?? 0))) : null
 }
 
 /**
- * format(value, formatString?) in JSX: Lumen's own formatter (core/format, bundled into the frame), so numbers match
+ * format(value, formatString?) in JSX: Celestory's own formatter (core/format, bundled into the frame), so numbers match
  * native visuals. A cell without a format string returns its `formatted` text (formatted by the host).
  */
 function formatHelper(d: CodeData) {
@@ -495,7 +495,7 @@ function renderJsx(m: RenderMessage): Promise<void> {
     if (!reactRoot || !jsxHost || !root.contains(jsxHost)) {
       root.innerHTML = ''
       jsxHost = document.createElement('div')
-      jsxHost.id = 'lumen-jsx'
+      jsxHost.id = 'celestory-jsx'
       jsxHost.style.cssText = 'display:contents'
       root.appendChild(jsxHost)
       reactRoot = ReactDOMClient.createRoot(jsxHost, {

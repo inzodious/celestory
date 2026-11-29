@@ -1,7 +1,7 @@
 /**
  * PBIR -> legacy layout (toLegacy.ts) against the legacy reader (legacy.ts):
  *  - invented layouts and reports cover every mapped key;
- *  - with LUMEN_SAMPLES_DIR, every Microsoft sample's `Report/Layout` converts to PBIR, back to a layout and to PBIR
+ *  - with CELESTORY_SAMPLES_DIR, every Microsoft sample's `Report/Layout` converts to PBIR, back to a layout and to PBIR
  *    again with an identical result, and an unchanged report written with its source layout as base reproduces the
  *    source layout exactly (parsed JSON equality, strings included).
  */
@@ -180,7 +180,7 @@ describe('reportToLegacyLayout', () => {
   })
 })
 
-const DIR = process.env.LUMEN_SAMPLES_DIR
+const DIR = process.env.CELESTORY_SAMPLES_DIR
 const samples = DIR && existsSync(DIR) ? readdirSync(DIR).filter((f) => /\.pbi[xt]$/i.test(f)).sort() : []
 
 describe.skipIf(!samples.length)('reportToLegacyLayout on the Microsoft samples', () => {

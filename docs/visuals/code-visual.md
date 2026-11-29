@@ -2,7 +2,7 @@
 
 > **Applies to:** Creators · Analysts
 
-The **Code visual** is a Lumen visual you design yourself with HTML, CSS and, when you need logic, JSX. It reads the
+The **Code visual** is a Celestory visual you design yourself with HTML, CSS and, when you need logic, JSX. It reads the
 fields in its wells like any native visual, and it takes part in the page like one: **click a row to cross-filter or
 cross-highlight the other visuals, drill down and up through a hierarchy, and react when other visuals, slicers and
 filters change**. Measure values reach your CSS directly as variables, and the visual knows its own size, so layouts
@@ -112,7 +112,7 @@ every code visual has drawn.
 
 ## Differences from Power BI Desktop
 
-Power BI Desktop has no code visual. Lumen saves it as a visual with a Lumen-only type and its code in separate files
+Power BI Desktop has no code visual. Celestory saves it as a visual with a Celestory-only type and its code in separate files
 (see [Considerations and limitations](#considerations-and-limitations)). Power BI Desktop is expected to show an empty
 frame with a message that the visual can't be displayed; **this is designed for, not verified**. The visual's container
 (title, border, size, position) and its fields stay intact when Power BI Desktop saves the report, unless it drops
@@ -126,12 +126,12 @@ visuals it cannot display.
   only itself (a watchdog stops it after a few seconds and offers **Run again**). HTML-only code visuals share one
   process. Opening a page with many code visuals takes about 0.3 to 0.7 seconds longer than with the same number of
   cards; cross-filtering is as fast.
-- **Edit mode.** In edit mode, pointer events reach the visual through an overlay: `:hover` rules still apply (Lumen
+- **Edit mode.** In edit mode, pointer events reach the visual through an overlay: `:hover` rules still apply (Celestory
   rewrites them to also match the forwarded hover), and keyboard focus inside the visual works only in reading view.
 - **Bookmarks and drill.** A bookmark restores the drill state; the restored state is not written into the visual's
   saved drill state until you drill again.
 - **Saving.** In a PBIP folder, the code is saved as `code.html`, `code.css` and `code.jsx` beside the visual's
-  `visual.json`; in a `.wbi` bundle, inside the visual's JSON. Power BI Desktop is not expected to render the visual; Lumen does not save a static picture of it.
+  `visual.json`; in a `.wbi` bundle, inside the visual's JSON. Power BI Desktop is not expected to render the visual; Celestory does not save a static picture of it.
 - **Not implemented.** Report-page tooltips for a row, drillthrough from a row, and a request from the code to change
   the visual's own size.
 

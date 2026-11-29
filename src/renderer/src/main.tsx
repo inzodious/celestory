@@ -1,3 +1,4 @@
+import './app/legacyStorage'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import initSqlJs from 'sql.js'
@@ -7,7 +8,7 @@ import './assets/fonts/selawik/selawik.css'
 import '@fontsource/open-sans/400.css'
 import '@fontsource/open-sans/600.css'
 import '@fontsource/open-sans/700.css'
-// Lumen's bundled display faces (beyond Power BI's font list): Barlow and Roboto Condensed, used by the Lumen-only templates
+// Celestory's bundled display faces (beyond Power BI's font list): Barlow and Roboto Condensed, used by the Celestory-only templates
 import '@fontsource/barlow/400.css'
 import '@fontsource/barlow/600.css'
 import '@fontsource/barlow/700.css'

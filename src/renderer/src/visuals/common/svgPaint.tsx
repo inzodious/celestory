@@ -1,5 +1,5 @@
 /**
- * SVG side of Lumen gradient fills (core/report/gradientFill.ts): a `<linearGradient>` / `<radialGradient>` element
+ * SVG side of Celestory gradient fills (core/report/gradientFill.ts): a `<linearGradient>` / `<radialGradient>` element
  * in objectBoundingBox units, so each shape filled with `url(#id)` gets the whole gradient across its own box.
  * Ids come from `gradientId` (stable per gradient + transparency), so identical gradients share one definition.
  */

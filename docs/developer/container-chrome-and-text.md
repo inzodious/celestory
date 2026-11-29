@@ -2,11 +2,11 @@
 
 > **Applies to:** Developers
 
-This article explains how Lumen draws everything around a visual's content (title, subtitle, divider, background, border, shadow, padding, visual header) and how text is set and measured so that it lays out like Power BI on a machine without Segoe UI. Read it before you touch `report/VisualContainer.tsx`, `report/chrome.ts` or the font helpers.
+This article explains how Celestory draws everything around a visual's content (title, subtitle, divider, background, border, shadow, padding, visual header) and how text is set and measured so that it lays out like Power BI on a machine without Segoe UI. Read it before you touch `report/VisualContainer.tsx`, `report/chrome.ts` or the font helpers.
 
 ## Overview
 
-In Power BI, the formatting of the box around a visual lives in `visual.visualContainerObjects` (the **General** tab of the Format pane), and the formatting of the visual's content in `visual.objects` (the **Visual** tab). Lumen keeps the same split in code:
+In Power BI, the formatting of the box around a visual lives in `visual.visualContainerObjects` (the **General** tab of the Format pane), and the formatting of the visual's content in `visual.objects` (the **Visual** tab). Celestory keeps the same split in code:
 
 | Concern | Where | Owner |
 |---|---|---|
@@ -89,7 +89,7 @@ Power BI stores font sizes in points and font families as names whose face carri
 
 ### The Segoe UI stand-in faces
 
-Segoe UI is not installed on Linux, and the usual fallbacks are wider, which wraps or truncates labels that fit in Power BI. Lumen bundles **Selawik**, Microsoft's open, metric-compatible fallback for Segoe UI (SIL Open Font License 1.1), in `src/renderer/src/assets/fonts/selawik/`. `selawik.css`, imported by `src/renderer/src/main.tsx`, declares:
+Segoe UI is not installed on Linux, and the usual fallbacks are wider, which wraps or truncates labels that fit in Power BI. Celestory bundles **Selawik**, Microsoft's open, metric-compatible fallback for Segoe UI (SIL Open Font License 1.1), in `src/renderer/src/assets/fonts/selawik/`. `selawik.css`, imported by `src/renderer/src/main.tsx`, declares:
 
 - the `Selawik` family at weights 300, 350, 400, 600 and 700;
 - the family names Power BI files use (`Segoe UI`, `Segoe UI Light`, `Segoe UI Semilight`, `Segoe UI Semibold`, `Segoe UI Bold` and the `wf_segoe-ui_*` aliases) mapped to those files, always trying a locally installed Segoe UI first with `local()`;
@@ -121,7 +121,7 @@ Layout decisions (label truncation, axis label spacing, wrapping) need text widt
 - Without a local Segoe UI, all text is set in Selawik and Lumen Sans Semibold. Their advance widths match Segoe UI closely, but glyph shapes differ, and Lumen Sans Semibold's weight is a perceptual match, not Segoe UI Semibold's outlines.
 - DIN is not bundled; titles in the base theme render in a Segoe-metric fallback.
 - Power BI does not publish its container padding defaults. The data-visual padding (0 / 5 / 5 / 5) is measured on a Power BI Desktop render; the element padding (5 px all round) is unverified, as stated in `report/chrome.ts` and VISUAL_DEFAULTS.md.
-- When "space above" spacing values are missing from a file saved by the newer format pane, Lumen falls back to the single vertical spacing (unverified approximation, commented in `spacingSpec()`).
+- When "space above" spacing values are missing from a file saved by the newer format pane, Celestory falls back to the single vertical spacing (unverified approximation, commented in `spacingSpec()`).
 - Gradient conditional formatting of container colors with "Lowest / Highest value" stops collapses to the first stop, because a container has a single value (commented in `containerCF.ts`).
 
 ## Related content

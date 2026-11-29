@@ -3,7 +3,7 @@
  * Generate the live dashboards: node scripts/dashboards/build.mjs [id…]
  *
  * Each design in scripts/dashboards/designs/<id>.mjs is a gallery template built out into a working report: a star
- * schema of mock data embedded in the model ("Enter data" tables, so it refreshes offline in Lumen and in Power BI
+ * schema of mock data embedded in the model ("Enter data" tables, so it refreshes offline in Celestory and in Power BI
  * Desktop), measures in `_measures_kpi` / `_measures_format`, and pages whose visuals are bound to the model. The
  * output is a PBIP project under examples/dashboards/<Name>/ and is checked in; rerun this after changing a design.
  */
@@ -19,7 +19,7 @@ const outRoot = join(here, '..', '..', 'examples', 'dashboards')
 
 setLiveQueries(true)
 
-// page transitions and a visual stagger for the published dashboards (Lumen only; Power BI ignores them)
+// page transitions and a visual stagger for the published dashboards (Celestory only; Power BI ignores them)
 const MOTION = { orbital: { transition: 'slide', stagger: 40 }, contour: { transition: 'fade', stagger: 40 }, aurora: { transition: 'rise', stagger: 40 } }
 
 function build(design) {

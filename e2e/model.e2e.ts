@@ -1,21 +1,21 @@
 /**
- * Model view — Lumen's diagram additions:
+ * Model view — Celestory's diagram additions:
  *  (a) relationship lines: bend by dragging (pinch point), undo / redo, line style, save → reopen;
  *  (b) table groups: group two tables, rename, move (tables follow), save → reopen, collapse / expand, ungroup;
  *  (c) dragging a column onto another table's column previews the line and opens the relationship dialog;
  *  (d) regressions on invented models: lines to a collapsed group's chip can be bent (and keep their pinch points
  *      through expand / collapse), every line's right-click menu offers "Add pinch point", "+" handles and the hover
  *      marker, Auto arrange (one undo step, no overlaps), and the formula bar floating over the diagram.
- * `LUMEN_E2E_SHOTS=<dir>` additionally saves screenshots of the key states.
+ * `CELESTORY_E2E_SHOTS=<dir>` additionally saves screenshots of the key states.
  */
 import { describe, expect, it } from 'vitest'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Page } from 'playwright-core'
-import { useLumen, lumenEval, openFile, stubSaveDialog, untilNode, waitIdle } from './harness'
+import { useCelestory, celestoryEval, openFile, stubSaveDialog, untilNode, waitIdle } from './harness'
 
-const SIDECAR = 'diagramLayout.lumen.json'
-const SHOTS = process.env['LUMEN_E2E_SHOTS'] ?? ''
+const SIDECAR = 'diagramLayout.celestory.json'
+const SHOTS = process.env['CELESTORY_E2E_SHOTS'] ?? ''
 
 async function shot(page: Page, name: string): Promise<void> {
   if (!SHOTS) return
@@ -34,12 +34,12 @@ interface Sidecar {
   diagrams: Array<{ name: string; lineStyle?: string; routes?: Record<string, { style?: string; waypoints?: Array<{ x: number; y: number }> }>; groups?: Array<{ id: string; name: string; tables: Array<{ name: string }>; collapsed?: boolean }> }>
 }
 const sidecar = (page: Page): Promise<Sidecar | null> =>
-  lumenEval(page, (l) => {
-    const t = l.useApp.getState().project!.model.sidecarFiles?.['diagramLayout.lumen.json']
+  celestoryEval(page, (l) => {
+    const t = l.useApp.getState().project!.model.sidecarFiles?.['diagramLayout.celestory.json']
     return t ? JSON.parse(t) : null
   })
-const undoDepth = (page: Page): Promise<number> => lumenEval(page, (l) => l.useApp.getState().undoStack.length)
-const dirty = (page: Page): Promise<boolean> => lumenEval(page, (l) => l.useApp.getState().project!.dirty)
+const undoDepth = (page: Page): Promise<number> => celestoryEval(page, (l) => l.useApp.getState().undoStack.length)
+const dirty = (page: Page): Promise<boolean> => celestoryEval(page, (l) => l.useApp.getState().project!.dirty)
 
 /** Screen point at `fraction` of the visible line of edge #index. */
 async function pointOnEdge(page: Page, index: number, fraction = 0.5): Promise<{ x: number; y: number }> {
@@ -115,10 +115,10 @@ async function saveAsPbip(page: Page, app: Parameters<typeof stubSaveDialog>[0],
 }
 
 describe('model view: editable relationship lines', () => {
-  const lumen = useLumen({ route: { sample: '1' } })
+  const celestory = useCelestory({ route: { sample: '1' } })
 
   it('bend a line by dragging, undo, redo, change the style, save and reopen', async () => {
-    const { page, app, tmp } = lumen()
+    const { page, app, tmp } = celestory()
     await toModelView(page)
     expect(await sidecar(page)).toBeNull()
     const rels = await page.locator('.wbi-mv-edge').count()
@@ -234,7 +234,7 @@ describe('model view: editable relationship lines', () => {
   })
 
   it('dragging a column onto another table previews the line and opens the relationship dialog', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     await toModelView(page)
     const from = await box(page, '.wbi-mv-card[data-table="Customer"] .wbi-mv-field[data-field="City"]')
     const to = await box(page, '.wbi-mv-card[data-table="Store"] .wbi-mv-field[data-field="City"]')
@@ -265,15 +265,15 @@ describe('model view: editable relationship lines', () => {
 })
 
 describe('model view: line ends and reset', () => {
-  const lumen = useLumen({ route: { sample: '1' } })
+  const celestory = useCelestory({ route: { sample: '1' } })
 
   it('drag a line end to another side of its table, snap a pinch point to the grid, reset the line', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     await toModelView(page)
     const index = await grabbableEdge(page)
     const edge = page.locator('.wbi-mv-edge').nth(index)
     const rel = (await edge.getAttribute('data-rel'))!
-    const toTable = await lumenEval(page, (l, name) => l.useApp.getState().project!.model.relationships.find((r) => r.name === name)!.toTable, rel)
+    const toTable = await celestoryEval(page, (l, name) => l.useApp.getState().project!.model.relationships.find((r) => r.name === name)!.toTable, rel)
     const route = async () => (await sidecar(page))?.diagrams[0]?.routes?.[rel] as { to?: { side: string; t: number }; waypoints?: Array<{ x: number; y: number }> } | undefined
 
     // select the line: its two ends become draggable handles
@@ -326,10 +326,10 @@ describe('model view: line ends and reset', () => {
 })
 
 describe('model view: table groups', () => {
-  const lumen = useLumen({ route: { sample: '1' } })
+  const celestory = useCelestory({ route: { sample: '1' } })
 
   it('group two tables, rename, move, save and reopen, collapse, ungroup', async () => {
-    const { page, app, tmp } = lumen()
+    const { page, app, tmp } = celestory()
     await toModelView(page)
     const cards = await page.locator('.wbi-mv-card').count()
     const rels = await page.locator('.wbi-mv-edge').count()
@@ -445,7 +445,7 @@ describe('model view: table groups', () => {
   })
 
   it('marquee-select tables, group with Ctrl+G, drag a table out of the container', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     await toModelView(page)
     const group = page.locator('.wbi-mv-group')
     // start clean: remove the group left by the previous journey
@@ -563,17 +563,17 @@ const waypointsOf = (page: Page, rel: string) => page.locator(`.wbi-mv-edge[data
  * reports "ready" — it waits for a report canvas — so this waits for the open command itself, then for the cards.)
  */
 async function openInvented(page: Page, file: string): Promise<void> {
-  expect(await lumenEval(page, (l, p) => l.openPath(p, { skipConfirm: true }), file)).toBe(true)
+  expect(await celestoryEval(page, (l, p) => l.openPath(p, { skipConfirm: true }), file)).toBe(true)
   await toModelView(page)
   await page.locator('.wbi-mv-card[data-table="Sales"]').waitFor()
   await waitIdle(page)
 }
 
 describe('model view: line editing on an invented star model', () => {
-  const lumen = useLumen({ route: { sample: '1' } })
+  const celestory = useCelestory({ route: { sample: '1' } })
 
   it('lines to a collapsed group can be hovered, bent and given pinch points; they survive expand / collapse', async () => {
-    const { page, tmp } = lumen()
+    const { page, tmp } = celestory()
     await openInvented(page, inventedStar(join(tmp, 'star')))
     await expect.poll(() => page.locator('.wbi-mv-edge').count()).toBe(DIMS.length)
 
@@ -638,7 +638,7 @@ describe('model view: line editing on an invented star model', () => {
   })
 
   it('every line offers "Add pinch point" on right-click; a selected line shows "+" handles that add one', async () => {
-    const { page, tmp } = lumen()
+    const { page, tmp } = celestory()
     await openInvented(page, inventedStar(join(tmp, 'star2'), { snowflake: true }))
     const rels = await relNames(page)
     expect(rels.length).toBe(DIMS.length + 1)
@@ -678,7 +678,7 @@ describe('model view: line editing on an invented star model', () => {
   })
 
   it('Auto arrange lays the tables out without overlaps in one undo step and clears pinch points of moved lines', async () => {
-    const { page, tmp } = lumen()
+    const { page, tmp } = celestory()
     await openInvented(page, inventedStar(join(tmp, 'star3'), { snowflake: true }))
     // bend one line first
     const rel = (await relNames(page))[2]
@@ -698,7 +698,7 @@ describe('model view: line editing on an invented star model', () => {
       await page.getByRole('menuitem', { name: new RegExp(`^${label.replace('/', '\\/')}`) }).click()
       // committed (after the short move animation) as one undo step
       await expect.poll(() => undoDepth(page)).toBe(depth + i + 1)
-      await expect.poll(() => lumenEval(page, (l) => l.useApp.getState().undoStack.at(-1)?.label)).toBe('Auto arrange')
+      await expect.poll(() => celestoryEval(page, (l) => l.useApp.getState().undoStack.at(-1)?.label)).toBe('Auto arrange')
       // no two cards overlap
       const boxes = await page.locator('.wbi-mv-card').evaluateAll((els) => els.map((e) => ({ x: (e as HTMLElement).offsetLeft, y: (e as HTMLElement).offsetTop, w: (e as HTMLElement).offsetWidth, h: (e as HTMLElement).offsetHeight })))
       for (let i = 0; i < boxes.length; i++)
@@ -728,10 +728,10 @@ describe('model view: line editing on an invented star model', () => {
 })
 
 describe('model view: formula bar floats over the diagram', () => {
-  const lumen = useLumen({ route: { sample: '1' } })
+  const celestory = useCelestory({ route: { sample: '1' } })
 
   it('selecting a measure opens the formula bar without moving the diagram; the toolbar stays usable', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     await toModelView(page)
     const card = page.locator('.wbi-mv-card').first()
     const measure = page.locator('.wbi-mv-field[data-kind="measure"]').first()

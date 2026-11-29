@@ -220,9 +220,9 @@ PBIR object `relativeText`. The card has an on/off switch (`show`).
 | Color <br>_fx_ | `color` | Color |  |
 | Transparency | `transparency` | Percent (0 to 100) | 0 |
 
-#### Lumen options
+#### Celestory options
 
-PBIR object `lumenSlicer`.
+PBIR object `celestorySlicer`.
 
 | Property | PBIR name | Type | Default |
 |---|---|---|---|
@@ -299,9 +299,9 @@ PBIR object `dropdownMenu`.
 | Width (px, 0 = auto) | `width` | Whole number (0 to 1200) | 0 |
 | Max height (px, 0 = auto) | `maxHeight` | Whole number (0 to 1200) | 0 |
 
-#### Lumen options
+#### Celestory options
 
-PBIR object `lumenSlicer`.
+PBIR object `celestorySlicer`.
 
 | Property | PBIR name | Type | Default |
 |---|---|---|---|
@@ -505,9 +505,9 @@ PBIR object `selection`.
 | Force selection | `strictSingleSelect` | Toggle | Off |
 | Show "Select all" option | `selectAllCheckboxEnabled` | Toggle | Off |
 
-#### Lumen options
+#### Celestory options
 
-PBIR object `lumenSlicer`.
+PBIR object `celestorySlicer`.
 
 | Property | PBIR name | Type | Default |
 |---|---|---|---|

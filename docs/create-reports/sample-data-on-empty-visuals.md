@@ -2,7 +2,7 @@
 
 > **Applies to:** Creators
 
-Lumen can draw realistic sample data on visuals that have no fields yet, so a page looks finished while you design
+Celestory can draw realistic sample data on visuals that have no fields yet, so a page looks finished while you design
 it. Use it to mock up a report before the data exists, or to try a layout without loading anything. The gallery
 templates and every new blank report have it turned on.
 
@@ -37,8 +37,8 @@ the visual has a field. Remove every field and the sample comes back.
 | Clear the sample of one visual | Right-click the visual, then **Clear sample data** |
 | Bring one visual's sample back | Right-click the visual, then **Show sample data** |
 
-All three can be undone. The setting is saved with the report (`Lumen_SampleData` annotations, see
-[Working with PBIP projects](../files-and-compatibility/working-with-pbip-projects.md#files-and-properties-lumen-adds)).
+All three can be undone. The setting is saved with the report (`Celestory_SampleData` annotations, see
+[Working with PBIP projects](../files-and-compatibility/working-with-pbip-projects.md#files-and-properties-celestory-adds)).
 A report opened from Power BI has sample data off until you turn it on.
 
 ## Measure tables

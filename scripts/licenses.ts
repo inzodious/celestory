@@ -55,7 +55,7 @@ function render(title: string, list: PackageInfo[]): string {
     `${title}`,
     '',
     'This file lists the open-source packages bundled into this build, with the license texts they ship.',
-    'Fonts, icons and ported code are listed in THIRD_PARTY_NOTICES.md in the Lumen repository.',
+    'Fonts, icons and ported code are listed in THIRD_PARTY_NOTICES.md in the Celestory repository.',
     ''
   ]
   const body = list.map((p) => {
@@ -84,7 +84,7 @@ export function thirdPartyLicenses(opts: { fileName?: string; title: string }): 
     }
   })
   const write: Plugin = {
-    name: 'lumen-licenses-write',
+    name: 'celestory-licenses-write',
     apply: 'build',
     enforce: 'post',
     generateBundle() {
@@ -98,7 +98,7 @@ export function thirdPartyLicenses(opts: { fileName?: string; title: string }): 
     }
   }
   return {
-    plugins: () => [collect('lumen-licenses-collect'), write],
-    workerPlugins: () => [collect('lumen-licenses-collect-worker')]
+    plugins: () => [collect('celestory-licenses-collect'), write],
+    workerPlugins: () => [collect('celestory-licenses-collect-worker')]
   }
 }

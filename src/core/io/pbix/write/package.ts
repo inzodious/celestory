@@ -7,13 +7,13 @@
  *  - `pbix-original-model`  the project was read from a `.pbix` and its model and data are unchanged: the source
  *                           `DataModel` part is copied byte for byte, the report parts are rewritten.
  *  - `pbix-metadata`        as above with metadata-only model edits (measures, ...) applied to the source
- *                           `metadata.sqlitedb` and the `DataModel` re-packed by Lumen's ABF + XPress9 writers.
- *  - `pbix-lumen-data`     any other project whose model features are all supported (stage E, ./fresh/): Lumen writes the
+ *                           `metadata.sqlitedb` and the `DataModel` re-packed by Celestory's ABF + XPress9 writers.
+ *  - `pbix-celestory-data`     any other project whose model features are all supported (stage E, ./fresh/): Celestory writes the
  *                           whole `DataModel` itself (metadata, column data, hierarchies, relationship indexes) from the
  *                           in-memory model and data, without bytes of any source file.
  * Models with features the stage E writer does not support get a plan naming them and offering `.pbit` / PBIP.
  *
- * Like every package Lumen writes, the result has no `SecurityBindings` part: that optional part holds data-source
+ * Like every package Celestory writes, the result has no `SecurityBindings` part: that optional part holds data-source
  * permission settings encrypted for one Windows user on one machine, so a package written elsewhere cannot carry a
  * meaningful one. Power BI Desktop asks the person who opens the file to confirm data-source permissions, as for any
  * file received from someone else.
@@ -37,7 +37,7 @@ import { freshModelSupport } from './fresh/model'
 import { writeFreshDataModel } from './fresh/datamodel'
 
 export type PackageKind = 'pbix' | 'pbit'
-export type PackagePath = 'pbit' | 'pbix-original-model' | 'pbix-metadata' | 'pbix-lumen-data'
+export type PackagePath = 'pbit' | 'pbix-original-model' | 'pbix-metadata' | 'pbix-celestory-data'
 
 /**
  * Flip a path to `true` once a file written by it has been confirmed to open in Power BI Desktop. Until then the Save
@@ -49,7 +49,7 @@ export const VERIFIED_IN_DESKTOP: Record<PackagePath, boolean> = {
   'pbix-metadata': false,
   // verified 2026-11-20 in Power BI Desktop 2.159: a minimal model, the built-in sample, a Microsoft sample and a
   // refreshed PBIP project opened, showed the expected values and saved
-  'pbix-lumen-data': true
+  'pbix-celestory-data': true
 }
 
 /** Container `Version` part written for new packages (the value current Desktop writes). */
@@ -60,10 +60,10 @@ const DEFAULT_SETTINGS = { Version: 4, ReportSettings: {}, QueriesSettings: { Ty
 const DEFAULT_METADATA = { Version: 5, AutoCreatedRelationships: [] as unknown[] }
 
 export const CANNOT_WRITE_DATA =
-  "Lumen can't write this model's data into a .pbix yet. Save a .pbit (Power BI loads the data from your sources when it opens the file) or a PBIP project."
+  "Celestory can't write this model's data into a .pbix yet. Save a .pbit (Power BI loads the data from your sources when it opens the file) or a PBIP project."
 
 export const PERMISSIONS_NOTE =
-  'Power BI Desktop will ask whoever opens the file to confirm data source permissions (Lumen never writes the machine-specific SecurityBindings part).'
+  'Power BI Desktop will ask whoever opens the file to confirm data source permissions (Celestory never writes the machine-specific SecurityBindings part).'
 
 // ---------------------------------------------------------------------------------------------
 // source packages
@@ -192,7 +192,7 @@ const TITLES: Record<PackagePath, string> = {
   pbit: 'Power BI template (.pbit)',
   'pbix-original-model': 'Power BI file, keeping the original data model',
   'pbix-metadata': 'Power BI file with updated measures and metadata',
-  'pbix-lumen-data': 'Power BI file with data written by Lumen'
+  'pbix-celestory-data': 'Power BI file with data written by Celestory'
 }
 
 function planFor(kind: PackageKind, path: PackagePath, detail: string, changes?: ModelChangeReport): PackagePlan {
@@ -219,15 +219,15 @@ export async function planPackage(kind: PackageKind, input: PlanInput): Promise<
     return planFor(kind, 'pbit', 'The template holds the model and the report without data. Power BI Desktop loads the data from the Power Query sources when it opens the file. ' + PERMISSIONS_NOTE)
   }
   const blockedHard = (blockers: string[]): PackagePlan => ({ kind, title: 'Power BI file (.pbix)', detail: CANNOT_WRITE_DATA, experimental: true, blockers })
-  // when the original data model cannot be kept, Lumen writes the whole data model itself (stage E) if it can
+  // when the original data model cannot be kept, Celestory writes the whole data model itself (stage E) if it can
   const blocked = (blockers: string[]): PackagePlan => {
     if (!project.model.tables.length) return blockedHard(['The project has no data model (a live-connected report has no data to save in a .pbix).'])
     const unsupported = freshModelSupport(project.model, project.data)
-    if (unsupported.length) return blockedHard([...blockers, ...unsupported.slice(0, 8).map((u) => `Not supported by Lumen's data model writer: ${u}.`)])
+    if (unsupported.length) return blockedHard([...blockers, ...unsupported.slice(0, 8).map((u) => `Not supported by Celestory's data model writer: ${u}.`)])
     return planFor(
       kind,
-      'pbix-lumen-data',
-      'Lumen writes the whole data model (tables, columns, data, relationships, hierarchies and measures) from what is loaded now, as Power BI stores it after a refresh. ' + PERMISSIONS_NOTE
+      'pbix-celestory-data',
+      'Celestory writes the whole data model (tables, columns, data, relationships, hierarchies and measures) from what is loaded now, as Power BI stores it after a refresh. ' + PERMISSIONS_NOTE
     )
   }
   if (!sourcePath(project) || !input.source) return blocked(['The model was not read from a .pbix file, so there is no Power BI data model to keep.'])
@@ -235,15 +235,15 @@ export async function planPackage(kind: PackageKind, input: PlanInput): Promise<
   if (!src.get('DataModel')) return blocked(['The source file has no embedded data model (template, live connection or report-only file).'])
   const read = packageFileOf(project.data)
   if (input.sourceFile && read && (read.path !== input.sourceFile.path || read.size !== input.sourceFile.size || read.mtime !== input.sourceFile.mtime))
-    return blockedHard([`${input.sourceFile.path} changed on disk since Lumen read it; reopen it to save a .pbix from it.`])
+    return blockedHard([`${input.sourceFile.path} changed on disk since Celestory read it; reopen it to save a .pbix from it.`])
   const dataChanges = dataChangedSinceRead(project.data, project.model)
-  if (dataChanges === undefined) return blocked(['Lumen cannot tell whether the data changed since the file was opened.'])
+  if (dataChanges === undefined) return blocked(['Celestory cannot tell whether the data changed since the file was opened.'])
   if (dataChanges.length) return blocked([`Data changed since the file was opened (${dataChanges.slice(0, 5).join(', ')}${dataChanges.length > 5 ? ', ...' : ''}).`])
   const original = await readPbix(input.source, { loadData: false })
   const changes = classifyModelChanges(original.model, project.model)
   if (changes.unsupported.length) return blocked(changes.unsupported.slice(0, 8))
-  if (!changes.changes.length) return planFor(kind, 'pbix-original-model', 'The data model is unchanged: Lumen copies the original data model byte for byte and writes the report. ' + PERMISSIONS_NOTE)
-  return planFor(kind, 'pbix-metadata', `Lumen writes ${changes.changes.length} model change(s) (${changes.summary}) into the original data model and keeps all data. ${PERMISSIONS_NOTE}`, changes)
+  if (!changes.changes.length) return planFor(kind, 'pbix-original-model', 'The data model is unchanged: Celestory copies the original data model byte for byte and writes the report. ' + PERMISSIONS_NOTE)
+  return planFor(kind, 'pbix-metadata', `Celestory writes ${changes.changes.length} model change(s) (${changes.summary}) into the original data model and keeps all data. ${PERMISSIONS_NOTE}`, changes)
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -269,7 +269,7 @@ export async function writePackage(kind: PackageKind, input: PlanInput, opts: Wr
   if (!plan.path) throw new Error(`${plan.detail}${plan.blockers.length ? `\n\n${plan.blockers.join('\n')}` : ''}`)
   const src = input.source ? openSourcePackage(input.source) : undefined
   if (plan.path === 'pbit') return { ...writePbit(input.project, src, opts), plan }
-  if (plan.path === 'pbix-lumen-data') return { ...(await writePbixWithLumenData(input.project, src, opts)), plan }
+  if (plan.path === 'pbix-celestory-data') return { ...(await writePbixWithCelestoryData(input.project, src, opts)), plan }
   return { ...(await writePbixFromSource(input.project, src!, plan, opts)), plan }
 }
 
@@ -307,11 +307,11 @@ export function writePbit(project: ProjectDocument, src: SourcePackage | undefin
 }
 
 /**
- * `.pbix` with a data model written by Lumen (stage E): the template's parts plus `DataModel` (stored, last), in the
+ * `.pbix` with a data model written by Celestory (stage E): the template's parts plus `DataModel` (stored, last), in the
  * order of a November 2025 Desktop file: Version, [Content_Types].xml, DiagramLayout, Report/Layout, Settings,
  * Metadata, report resources, DataModel.
  */
-export async function writePbixWithLumenData(project: ProjectDocument, src: SourcePackage | undefined, opts: WritePackageOptions & { cryptKey?: Uint8Array; noImpersonationInfo?: boolean } = {}): Promise<{ bytes: Uint8Array; diagnostics: string[] }> {
+export async function writePbixWithCelestoryData(project: ProjectDocument, src: SourcePackage | undefined, opts: WritePackageOptions & { cryptKey?: Uint8Array; noImpersonationInfo?: boolean } = {}): Promise<{ bytes: Uint8Array; diagnostics: string[] }> {
   const diagnostics: string[] = []
   const dm = await writeFreshDataModel(project.model, project.data, { now: opts.date?.getTime(), cryptKey: opts.cryptKey, noImpersonationInfo: opts.noImpersonationInfo })
   diagnostics.push(...dm.diagnostics)

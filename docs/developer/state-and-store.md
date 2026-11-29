@@ -14,7 +14,7 @@ The renderer uses [zustand](https://github.com/pmndrs/zustand) stores. Each has 
 |---|---|---|---|
 | `useApp` | `src/renderer/src/state/store.ts` | the document: open `ProjectDocument`, the `QueryEngine` built from it, resolved theme, active view and page, edit selection, undo and redo stacks, canvas zoom | in the project files, on save |
 | `useInteraction` | `src/renderer/src/state/interaction.ts` | runtime report interaction: slicer selections, cross-filter, drill state, drill-through and the Back stack, focus mode, spotlight, tooltip, context menu, applied bookmark | partly (see below) |
-| `useShell` | `src/renderer/src/app/shellState.ts` | UI-only shell state: backstage page, ribbon tab, pane layout, the open dialog, data notices, user options, Performance analyzer log | user options and pane layout in `localStorage` (`lumen.options`, `lumen.panes`) |
+| `useShell` | `src/renderer/src/app/shellState.ts` | UI-only shell state: backstage page, ribbon tab, pane layout, the open dialog, data notices, user options, Performance analyzer log | user options and pane layout in `localStorage` (`celestory.options`, `celestory.panes`) |
 
 A few feature modules keep small stores of their own (for example `useModelingDialogs` in
 `src/renderer/src/dialogs/modeling/host.tsx`, and the Model view's per-user diagram preferences in
@@ -69,7 +69,7 @@ const immer = new Immer({ autoFreeze: false })
    re-queries only what changed. `autoFreeze` is off because loaders and engines annotate some objects in place;
    `produce` never mutates the previous report, so snapshots stay valid.
 4. If the edit replaced `report.theme`, the theme is re-resolved and every registered *theme follower* runs on the
-   produced report in the same undo step (`onReportThemeChange`; Lumen icons drawn in theme colours use it to
+   produced report in the same undo step (`onReportThemeChange`; Celestory icons drawn in theme colours use it to
    re-bake).
 5. The snapshot is pushed (the stack keeps the last 100), the redo stack is cleared, `dirty` is set and `revision`
    is incremented.
@@ -104,7 +104,7 @@ must stay the same objects to save byte-identically (see [Saving and round-trip]
 After the mutator runs:
 
 - `withReconciledSidecars(prev, next)` (`src/core/io/diagramSidecar.ts`) renames or drops references to renamed
-  and deleted tables and relationships in Lumen's diagram sidecar, in the same undo step;
+  and deleted tables and relationships in Celestory's diagram sidecar, in the same undo step;
 - the engine is rebuilt: `createEngine(model, data)`, then `engine.processCalculated()` for calculated tables and
   columns, then the active **View as** roles are re-applied;
 - an engine build error is stored in `engineError` rather than thrown.
@@ -115,7 +115,7 @@ After the mutator runs:
 |---|---|---|---|
 | `mutateReport(label, fn, opts?)` | yes | no | every report edit |
 | `mutateModel(label, fn)` | yes | yes | every semantic model edit |
-| `mutateModelSidecars(label, fn)` | yes | no | Model view layout edits (`diagramLayout.json`, `diagramLayout.lumen.json`); several files in one step |
+| `mutateModelSidecars(label, fn)` | yes | no | Model view layout edits (`diagramLayout.json`, `diagramLayout.celestory.json`); several files in one step |
 | `patchModelSidecar(path, content)` | no | no | a non-semantic sidecar write; `null` removes the file |
 | `patchReport(fn)` | no | no | runtime state Power BI persists in the document (slicer selections, bookmark application, icon re-bakes) |
 | `dataChanged()` | no | yes | data was refreshed or imported |
@@ -168,7 +168,7 @@ Native file dialogs go through the host bridge (`window.wbi.dialog`); see
 
 Unit tests import the stores directly and call their actions. End-to-end journeys run the app with the route
 option `e2e=1`; `src/renderer/src/app/e2eHooks.ts` then exposes `useApp`, `useShell` and `useInteraction` on
-`window.__lumen` so a journey can wait on precise state (for example the undo stack depth) instead of sleeping. The
+`window.__celestory` so a journey can wait on precise state (for example the undo stack depth) instead of sleeping. The
 hooks are never installed in normal runs. See [End-to-end tests](end-to-end-tests.md).
 
 ## Considerations and limitations

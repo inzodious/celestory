@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Print the direct npm dependencies of Lumen as Markdown tables (runtime, then development), with the installed
+// Print the direct npm dependencies of Celestory as Markdown tables (runtime, then development), with the installed
 // version and the licence declared in each package's own package.json. Used for
 // docs/developer/dependencies-and-licences.md; run after `npm install` and paste the output there.
 // Usage: node scripts/docs/deps-table.mjs

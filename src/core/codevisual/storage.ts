@@ -1,7 +1,7 @@
 /**
  * Code visual: code files beside visual.json in PBIR folders (PBIP projects and the PBIP part of `.wbi` bundles).
  *
- *   definition/pages/<page>/visuals/<visual>/visual.json   lumenCode.files = '{"html":"code.html","css":"code.css"}'
+ *   definition/pages/<page>/visuals/<visual>/visual.json   celestoryCode.files = '{"html":"code.html","css":"code.css"}'
  *   definition/pages/<page>/visuals/<visual>/code.html     the template
  *   definition/pages/<page>/visuals/<visual>/code.css      the stylesheet
  *   definition/pages/<page>/visuals/<visual>/code.jsx      the JSX component

@@ -94,7 +94,7 @@ const categoryLabelsCard: FormatCardDef = {
   ]
 }
 
-/** Shape map: map type is fixed to the built-in geometry Lumen has (US states / world countries). */
+/** Shape map: map type is fixed to the built-in geometry Celestory has (US states / world countries). */
 const shapeCard: FormatCardDef = {
   object: 'shape',
   displayName: 'Map settings',

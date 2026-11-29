@@ -2,7 +2,7 @@
 
 > **Applies to:** Creators · Analysts
 
-A hierarchy is an ordered list of columns of one table, such as Category ▸ Subcategory ▸ Product, that report visuals can drill through level by level. Lumen reads, uses and saves hierarchies, and can create simple ones; editing the levels of a hierarchy is not supported yet. This article explains what you can do.
+A hierarchy is an ordered list of columns of one table, such as Category ▸ Subcategory ▸ Product, that report visuals can drill through level by level. Celestory reads, uses and saves hierarchies, and can create simple ones; editing the levels of a hierarchy is not supported yet. This article explains what you can do.
 
 ## Prerequisites
 
@@ -44,7 +44,7 @@ ORDER BY [Total Sales] DESC
 1. In the **Data** pane, right-click the column that should be the top level.
 2. Select **New hierarchy**.
 
-Lumen adds a hierarchy named *column* `Hierarchy` (for example **Country Hierarchy**) with that column as its only level.
+Celestory adds a hierarchy named *column* `Hierarchy` (for example **Country Hierarchy**) with that column as its only level.
 
 ## Rename, hide or delete a hierarchy
 
@@ -52,8 +52,8 @@ Right-click the hierarchy in the **Data** pane and select **Rename**, **Hide** o
 
 ## Differences from Power BI Desktop
 
-- You cannot add a level to a hierarchy, remove a level, or change the order of levels in Lumen. Dragging a column onto a hierarchy in the **Data** pane does nothing, and the **Properties** pane shows the levels read-only. A hierarchy you create therefore has one level. Build multi-level hierarchies in Power BI Desktop or by editing the TMDL file; Lumen keeps them when it saves.
-- Power BI Desktop's automatic date hierarchy (auto date/time) is not created by Lumen; see [Model data](README.md#not-supported).
+- You cannot add a level to a hierarchy, remove a level, or change the order of levels in Celestory. Dragging a column onto a hierarchy in the **Data** pane does nothing, and the **Properties** pane shows the levels read-only. A hierarchy you create therefore has one level. Build multi-level hierarchies in Power BI Desktop or by editing the TMDL file; Celestory keeps them when it saves.
+- Power BI Desktop's automatic date hierarchy (auto date/time) is not created by Celestory; see [Model data](README.md#not-supported).
 
 ## Related content
 

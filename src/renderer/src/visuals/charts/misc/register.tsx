@@ -67,7 +67,7 @@ export function registerMiscVisuals(): void {
     displayName: 'Narrative',
     category: 'chart',
     icon: ICONS.aiNarratives,
-    // Power BI's Narrative has no field wells (it summarizes the page); Lumen also accepts fields to
+    // Power BI's Narrative has no field wells (it summarizes the page); Celestory also accepts fields to
     // summarize a specific measure / category, like "Summarize" on a single visual.
     roles: [
       { name: 'Category', displayName: 'Category', kind: 'grouping', max: 1 },

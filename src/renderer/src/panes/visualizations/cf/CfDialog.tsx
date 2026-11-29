@@ -225,7 +225,7 @@ function FooterLeft({ target, visual, existing, onRemove }: { target: CFTarget; 
           Remove
         </Button>
       )}
-      {!rendered && <span className="wbi-cf__note">Saved in Power BI format. Lumen doesn't preview conditional formatting on this property yet.</span>}
+      {!rendered && <span className="wbi-cf__note">Saved in Power BI format. Celestory doesn't preview conditional formatting on this property yet.</span>}
     </div>
   )
 }
@@ -242,7 +242,7 @@ function StopEditor({ label, stop, auto, theme, onChange }: { label: string; sto
   const kinds = [auto, 'number', ...(stop.kind === 'custom' ? ['custom'] : [])]
   const options = [
     ...kinds.map((k) => ({ value: k, label: STOP_KIND_LABEL[k] })),
-    // Percent / Percentile need visual-level aggregates Lumen's evaluators don't compute (see rules.ts)
+    // Percent / Percentile need visual-level aggregates Celestory's evaluators don't compute (see rules.ts)
     { value: 'percent', label: 'Percent (not supported yet)', disabled: true },
     { value: 'percentile', label: 'Percentile (not supported yet)', disabled: true }
   ]

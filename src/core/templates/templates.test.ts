@@ -43,16 +43,16 @@ const offline: RefreshHost = {
 
 describe('gallery templates', () => {
   const gallery = REPORT_TEMPLATES
-  const LUMEN_FONTS = /barlow|roboto condensed|open sans/gi
+  const CELESTORY_FONTS = /barlow|roboto condensed|open sans/gi
 
-  it('eleven designs, each with a style, a compatibility flag and Lumen-only features listed when they have any', () => {
+  it('eleven designs, each with a style, a compatibility flag and Celestory-only features listed when they have any', () => {
     expect(gallery.length).toBe(11)
     expect(new Set(gallery.map((t) => t.style)).size).toBe(11)
     for (const t of gallery) {
-      expect(t.compatibility === 'powerbi' || t.compatibility === 'lumen').toBe(true)
-      expect((t.lumenFeatures?.length ?? 0) > 0).toBe(t.compatibility === 'lumen')
+      expect(t.compatibility === 'powerbi' || t.compatibility === 'celestory').toBe(true)
+      expect((t.celestoryFeatures?.length ?? 0) > 0).toBe(t.compatibility === 'celestory')
     }
-    expect(gallery.filter((t) => t.compatibility === 'lumen').map((t) => t.id)).toEqual(['orbital', 'blacktop', 'aurora', 'regolith'])
+    expect(gallery.filter((t) => t.compatibility === 'celestory').map((t) => t.id)).toEqual(['orbital', 'blacktop', 'aurora', 'regolith'])
   })
 
   for (const tpl of gallery) {
@@ -73,7 +73,7 @@ describe('gallery templates', () => {
       it('every visual is empty; its sample resolves in the sample dataset and returns data', () => {
         const p = projectFromTemplate(tpl, readTemplate(tpl.id))
         const ds = parseSampleDataset(p.model.sidecarFiles?.[SAMPLE_DATA_FILE])
-        expect(ds, 'sampleData.lumen.json').toBeDefined()
+        expect(ds, 'sampleData.celestory.json').toBeDefined()
         const { model, data } = sampleDatasetModel(ds!)
         const engine = createEngine(model, data)
         for (const t of model.tables)
@@ -102,17 +102,17 @@ describe('gallery templates', () => {
         expect(samples).toBeGreaterThan(4)
       })
 
-      it(tpl.compatibility === 'powerbi' ? 'uses no Lumen-only effects or fonts (Power BI compatible)' : 'uses Lumen-only effects', () => {
+      it(tpl.compatibility === 'powerbi' ? 'uses no Celestory-only effects or fonts (Power BI compatible)' : 'uses Celestory-only effects', () => {
         const p = projectFromTemplate(tpl, readTemplate(tpl.id))
-        const styled = p.report!.pages.flatMap((pg) => pg.visuals).filter((v) => (v.json.annotations ?? []).some((a: any) => a.name === 'Lumen_Style'))
+        const styled = p.report!.pages.flatMap((pg) => pg.visuals).filter((v) => (v.json.annotations ?? []).some((a: any) => a.name === 'Celestory_Style'))
         const text = JSON.stringify(p.report!.pages.map((pg) => pg.visuals.map((v) => v.json)))
         const theme = JSON.stringify(p.report!.resources ? Object.values(p.report!.resources).filter((r) => r.path.endsWith(`${tpl.id}.json`)).map((r) => new TextDecoder().decode(r.bytes)) : [])
         expect(theme.length).toBeGreaterThan(500)
         if (tpl.compatibility === 'powerbi') {
           expect(styled).toEqual([])
-          // fonts bundled with Lumen that Power BI Desktop does not offer
-          expect(text.match(LUMEN_FONTS) ?? []).toEqual([])
-          expect(theme.match(LUMEN_FONTS) ?? []).toEqual([])
+          // fonts bundled with Celestory that Power BI Desktop does not offer
+          expect(text.match(CELESTORY_FONTS) ?? []).toEqual([])
+          expect(theme.match(CELESTORY_FONTS) ?? []).toEqual([])
         } else expect(styled.length).toBeGreaterThan(0)
       })
     })

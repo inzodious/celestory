@@ -38,7 +38,7 @@ async function evaluateExtra(formula: (prev: string) => string): Promise<Preview
   const q = selectedQuery()
   if (!q) return null
   const step = currentStep()
-  const r = addStep(q.source, step, '__lumen_tmp', formula)
+  const r = addStep(q.source, step, '__celestory_tmp', formula)
   if (!r) return null
   const res = await previewDraftQuery({ name: q.name, source: r.source }, { step: r.name, rowLimit: MAX_VALUES })
   if (!res.result.ok || res.result.preview.kind !== 'list') return null

@@ -1,4 +1,4 @@
-/* Print stylesheet for the Lumen documentation PDFs (scripts/docs/build-pdf.mjs). A4; margins and the footer come
+/* Print stylesheet for the Celestory documentation PDFs (scripts/docs/build-pdf.mjs). A4; margins and the footer come
    from printToPDF (scripts/docs/pdf-print.cjs). Selawik is embedded by build-pdf.mjs (@font-face rules). */
 
 :root {

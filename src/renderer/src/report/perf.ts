@@ -4,7 +4,7 @@
  * so the container can log "DAX query" / "Visual display" / "Other" time like PBI's Performance analyzer.
  * Cache hits (cachedEngine) are timed too — they show up as ~0 ms queries, which matches PBI's cached-query behavior.
  *
- * How a visual's duration is split (approximation of PBI's categories — Lumen's engine runs in the renderer, so there
+ * How a visual's duration is split (approximation of PBI's categories — Celestory's engine runs in the renderer, so there
  * is no network / queueing time to report):
  *   - DAX query      = time inside the engine calls the visual made;
  *   - Visual display = render time of the visual's own component tree (between its two <PerfMark>s) minus the query
@@ -353,5 +353,5 @@ export function toExportJson(log: readonly PerfEntry[], now: Date = new Date()):
     events.push({ name: 'Render', component: 'Report Canvas', id: `${id}-render`, parentId: id, metrics: { durationMs: round(e.render) } })
     events.push({ name: 'Other', component: 'Report Canvas', id: `${id}-other`, parentId: id, metrics: { durationMs: round(e.other) } })
   }
-  return JSON.stringify({ version: '1.1.0', generator: 'Lumen', exportedAt: now.toISOString(), events }, null, 2)
+  return JSON.stringify({ version: '1.1.0', generator: 'Celestory', exportedAt: now.toISOString(), events }, null, 2)
 }

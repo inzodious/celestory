@@ -167,7 +167,7 @@ export function axisTitleClass(theme: ResolvedTheme): { size: number; family: st
  * themes", text-class table): `lightLabel` = category-axis labels, `smallLightLabel` = value-axis labels and data
  * labels. A derived class overrides only its own properties and inherits the rest from `label`: `lightLabel`
  * overrides the colour, so it takes the label face and size; `smallLightLabel` overrides colour and size (9pt), so
- * it takes only the face. With the base theme's label (10pt) Lumen keeps the measured 9pt axis size (VISUAL_DEFAULTS
+ * it takes only the face. With the base theme's label (10pt) Celestory keeps the measured 9pt axis size (VISUAL_DEFAULTS
  * "Known open questions"); a report theme that sets another label size moves the category axis with it. A theme
  * that defines the derived class itself wins. Colours stay the structural #605E5C unless the derived class sets one.
  */

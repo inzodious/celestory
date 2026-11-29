@@ -2,7 +2,7 @@
 
 > **Applies to:** Creators · Analysts
 
-Lumen has one DAX editor, used by the formula bar, DAX query view and the dialogs that take DAX (row-level security filters, calculation items). This article describes where the formula bar appears, how to commit and cancel, and what the editor does while you type: autocomplete, parameter hints, hover help, error checking and formatting.
+Celestory has one DAX editor, used by the formula bar, DAX query view and the dialogs that take DAX (row-level security filters, calculation items). This article describes where the formula bar appears, how to commit and cancel, and what the editor does while you type: autocomplete, parameter hints, hover help, error checking and formatting.
 
 ## Where the formula bar appears
 
@@ -27,7 +27,7 @@ Calculation groups do not open in the formula bar; edit their items in the calcu
 | Commit a formula with several lines | Ctrl+Enter, or the check mark |
 | New line | Shift+Enter (or Enter when the formula already has several lines) |
 | Cancel your edits | Esc, or the cross (**Cancel**) |
-| Commit by leaving | Click outside the formula bar: Lumen commits, as Power BI Desktop does |
+| Commit by leaving | Click outside the formula bar: Celestory commits, as Power BI Desktop does |
 | Expand or collapse the bar | The chevron at the right end |
 
 Changing the name before `=` renames the object and updates references to it in other formulas and in the report.
@@ -64,7 +64,7 @@ Errors are underlined in the text, marked in the line-number gutter, and the fir
 
 ## Live value
 
-The formula bar shows the value of the measure you are editing at its right end, updated as you type (about half a second after you stop). This is a Lumen addition; Power BI Desktop has no equivalent.
+The formula bar shows the value of the measure you are editing at its right end, updated as you type (about half a second after you stop). This is a Celestory addition; Power BI Desktop has no equivalent.
 
 - For a measure, the value is computed with the filters of the current report page: report and page filters and the page's slicer selections, but no visual's own context. Hover the value to see which filters were used. In Table view and Model view no filters apply.
 - For a calculated table, it shows the number of rows the expression returns.
@@ -76,7 +76,7 @@ Turn it off with **Formula bar options** (**…**) > **Show live value**.
 ## Format DAX
 
 - Shift+Alt+F, or **Formula bar options** (**…**) > **Format DAX**, reformats the formula following the basic DAX Formatter (daxformatter.com) conventions: function names and keywords in upper case, `FUNC ( arg1, arg2 )` spacing, a call longer than 80 characters broken into one argument per line with 4-space indentation, and `VAR` / `RETURN` on their own lines. Only whitespace and the letter case of functions and keywords change.
-- **Formula bar options** > **Format on commit** formats every formula when you commit it. Lumen only formats a formula without syntax errors, so a broken formula is never reshaped.
+- **Formula bar options** > **Format on commit** formats every formula when you commit it. Celestory only formats a formula without syntax errors, so a broken formula is never reshaped.
 - Ctrl+/ comments or uncomments the selected lines (`//`).
 
 ## Other editing features

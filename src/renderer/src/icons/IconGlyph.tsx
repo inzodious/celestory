@@ -1,6 +1,6 @@
 /**
  * An icon as a React element: the icon library's own component (react-icons / @fluentui/react-icons), never markup
- * assembled by Lumen. The same element tree is drawn on the canvas, in the picker and the Format pane, and rendered
+ * assembled by Celestory. The same element tree is drawn on the canvas, in the picker and the Format pane, and rendered
  * to the picture copy saved for Power BI (picture.ts), so all of them show the same thing.
  *
  * Tree: an outer `<svg viewBox="0 0 256 256">` that only positions (padding, image fit through preserveAspectRatio)

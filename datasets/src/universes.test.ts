@@ -1,7 +1,7 @@
 /**
  * Generic checks every universe must pass (tiny scale): determinism, scale budget, grain / FK /
  * SCD2 validity, reconciliation invariants, planted bronze issues, semantic model (DAX parses and
- * every reference resolves, TMDL round-trips through Lumen's reader, measures evaluate in Lumen's
+ * every reference resolves, TMDL round-trips through Celestory's reader, measures evaluate in Celestory's
  * engine), report fields and README content.
  */
 import { createHash } from 'node:crypto'
@@ -219,7 +219,7 @@ describe.each(UNIVERSES.map((u) => [u.id, u] as const))('universe %s', (_id, u: 
     for (const t of m.tables) for (const h of t.hierarchies) for (const lv of h.levels) expect(t.columns.some((col) => col.name === lv.column)).toBe(true)
   })
 
-  it('writes TMDL that Lumen reads back losslessly', () => {
+  it('writes TMDL that Celestory reads back losslessly', () => {
     const files = modelToTmdlFiles(sample.model)
     const read = readTmdlFiles(files)
     expect(read.errors).toEqual([])
@@ -242,7 +242,7 @@ describe.each(UNIVERSES.map((u) => [u.id, u] as const))('universe %s', (_id, u: 
     expect(param?.expression).toContain('IsParameterQuery=true')
   })
 
-  it('evaluates its measures in the Lumen engine', () => {
+  it('evaluates its measures in the Celestory engine', () => {
     const engine = createEngine(sample.model, sample.data, { now: () => DEFAULT_TODAY })
     const failures: string[] = []
     let nonBlank = 0

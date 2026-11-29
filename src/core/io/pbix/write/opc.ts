@@ -7,7 +7,7 @@
  *  - `[Content_Types].xml`: UTF-8 with BOM, `<Default Extension="json" ContentType="" />` plus an `<Override>` with an
  *    empty content type for each extension-less part (`application/json` for /Settings and /Metadata), written in the
  *    order of the parts;
- *  - Desktop pads local headers with a 0xA220 "growth hint" extra field; it is optional and Lumen does not write it.
+ *  - Desktop pads local headers with a 0xA220 "growth hint" extra field; it is optional and Celestory does not write it.
  * Part names are percent-encoded like OPC part URIs (Desktop's reader decodes them; see container.ts DAXQueries).
  * Raw entries of a source package can be copied without recompression, byte for byte (`addRaw`).
  */

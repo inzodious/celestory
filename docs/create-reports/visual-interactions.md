@@ -3,7 +3,7 @@
 > **Applies to:** Creators · Analysts
 
 Selecting a data point in one visual filters or highlights the other visuals on the page. This article explains
-cross-filtering and cross-highlighting in Lumen, how to select several points, how to clear a selection, and what you
+cross-filtering and cross-highlighting in Celestory, how to select several points, how to clear a selection, and what you
 can and can't change about the interactions.
 
 ![The Overview page of the sample after selecting the Bikes slice of the Sales by category donut: the cards show bike figures only, the bars of Sales by country and Sales by year and channel show a dark highlighted part for bikes over a pale full bar, and the other donut slices are dimmed.](../images/create-reports/visual-interactions-cross-highlight.png)
@@ -50,12 +50,12 @@ other visuals on the page too. Select the visual, then on the contextual **Forma
 ## Edit interactions
 
 > [!IMPORTANT]
-> Lumen has no **Edit interactions** mode in this version: you can't change how one visual affects another from the
+> Celestory has no **Edit interactions** mode in this version: you can't change how one visual affects another from the
 > ribbon. Interactions saved in a report (Power BI's `visualInteractions` list in the page definition, set with
 > **Format > Edit interactions** in Power BI Desktop) are read and applied: *Filter*, *Highlight* and *None* for each
 > source and target pair.
 
-The same applies to the report setting that makes cross-filtering the default instead of cross-highlighting: Lumen
+The same applies to the report setting that makes cross-filtering the default instead of cross-highlighting: Celestory
 honors it when the file has it, but has no option to change it. (The **Options > Report settings** page of the current
 file only shows a note.)
 
@@ -71,7 +71,7 @@ file only shows a note.)
 ## Differences from Power BI Desktop
 
 - No **Edit interactions** mode and no report setting for the default interaction (see above).
-- In Power BI Desktop, Ctrl also adds to a selection across several visuals; Lumen keeps one source visual at a
+- In Power BI Desktop, Ctrl also adds to a selection across several visuals; Celestory keeps one source visual at a
   time.
 
 ## Related content

@@ -4,7 +4,7 @@
  * column is selected). Built from the main ribbon's building blocks (RibbonGroup / RibbonButton /
  * RibbonStack) so it shares their look.
  *
- * Omitted (not applicable to Lumen): Combine Files, Column From Examples, Invoke Custom Function,
+ * Omitted (not applicable to Celestory): Combine Files, Column From Examples, Invoke Custom Function,
  * Parse (XML/JSON), Trigonometry, Query Dependencies, Tools / Help tabs.
  */
 import { useState, type ReactElement } from 'react'

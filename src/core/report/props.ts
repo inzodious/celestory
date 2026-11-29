@@ -41,7 +41,7 @@ export interface PropContext {
   objects?: ObjectsBag
   containerObjects?: ObjectsBag
   theme: ResolvedTheme
-  /** Lumen-only gradient fills of the owner (gradientFill.ts `Lumen_Fill` annotation) */
+  /** Celestory-only gradient fills of the owner (gradientFill.ts `Celestory_Fill` annotation) */
   fills?: FillEntry[]
 }
 

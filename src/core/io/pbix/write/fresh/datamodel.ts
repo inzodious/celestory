@@ -1,5 +1,5 @@
 /**
- * Stage E entry point: a `DataModel` stream for any supported model, written entirely by Lumen (no bytes of a source
+ * Stage E entry point: a `DataModel` stream for any supported model, written entirely by Celestory (no bytes of a source
  * file). model.ts builds the metadata rows and the column files, this module writes `metadata.sqlitedb` (sql.js, the
  * reader's SQLite) with the schema of schema.ts, the database's `.db.xml`, packs everything into an ABF (abf.ts) and
  * compresses it with XPress9 (../datamodelwrite.ts).
@@ -39,7 +39,7 @@ export interface FreshDataModelResult {
 
 export class UnsupportedModelError extends Error {
   constructor(readonly features: string[]) {
-    super(`Lumen can't write this model's data into a .pbix yet: ${features.join('; ')}.`)
+    super(`Celestory can't write this model's data into a .pbix yet: ${features.join('; ')}.`)
   }
 }
 
@@ -159,7 +159,7 @@ export async function writeFreshDataModel(model: SemanticModel, data: DataStore,
     databaseId,
     backupObjectId: uuid().toUpperCase(),
     databaseObjectId: uuid().toUpperCase(),
-    serverRoot: '\\\\?\\C:\\Lumen\\AnalysisServicesWorkspace\\Data',
+    serverRoot: '\\\\?\\C:\\Celestory\\AnalysisServicesWorkspace\\Data',
     dbXml,
     files: [...built.files, { folder: '', name: 'metadata.sqlitedb', bytes: meta }],
     cryptKey: opts.cryptKey ?? databaseKeyFile(),

@@ -1,12 +1,12 @@
 /** Bookmarks (capture → change a slicer → apply restores) and drill-through (set up in the UI → context menu → Back). */
 import { describe, expect, it } from 'vitest'
-import { useLumen, goToPage, settle, visualByTitle, untilVisualText, dataPaneRow, deselectAll, lumenEval, until, waitIdle, visualText } from './harness'
+import { useCelestory, goToPage, settle, visualByTitle, untilVisualText, dataPaneRow, deselectAll, celestoryEval, until, waitIdle, visualText } from './harness'
 
 describe('bookmarks and drill-through', () => {
-  const lumen = useLumen({ route: { sample: '1' } })
+  const celestory = useCelestory({ route: { sample: '1' } })
 
   it('a bookmark restores the slicer state it captured', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     await goToPage(page, 'Products')
     const slicer = page.locator('.wbi-page [data-type="slicer"]').filter({ hasText: /^Category/ })
     const table = await visualByTitle(page, 'Product details')
@@ -41,12 +41,12 @@ describe('bookmarks and drill-through', () => {
   })
 
   it('drill-through: a page with a drill-through field, reached from a bar\'s context menu, then Back', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     // target page: new page, drill-through field Region[Country] dragged into the page's drill-through well
     await page.evaluate(() => (document.body.dataset.wbiReady = '0'))
     await page.locator('.wbi-tab-add').click()
     await waitIdle(page)
-    const target = await lumenEval(page, (l) => l.useApp.getState().activePage!)
+    const target = await celestoryEval(page, (l) => l.useApp.getState().activePage!)
     await page.getByRole('tab', { name: 'Build visual' }).click()
     const country = await dataPaneRow(page, ['Region', 'Country'])
     await country.dragTo(page.locator('.wbi-viz__drill .wbi-well__drop'))
@@ -57,7 +57,7 @@ describe('bookmarks and drill-through', () => {
     // a card with Total Sales to observe the drill-through filter
     await deselectAll(page)
     await page.getByRole('listbox', { name: 'Visual types' }).getByRole('option', { name: /^Card/ }).first().click()
-    const card = await until(page, () => window.__lumen!.useApp.getState().selectedVisuals[0])
+    const card = await until(page, () => window.__celestory!.useApp.getState().selectedVisuals[0])
     await (await dataPaneRow(page, ['_Measures', 'Sales', 'Total Sales'])).locator('.wbi-dtree__check input, .wbi-dtree__check [role="checkbox"]').first().click()
     const total = await untilVisualText(page, card, (t) => /\$/.test(t))
     // the new card lands on top of the Back button: drag it away (exercises a canvas move)
@@ -85,15 +85,15 @@ describe('bookmarks and drill-through', () => {
     const { clickShape } = await import('./harness')
     await clickShape(page, chart, 'svg rect', idx, { button: 'right' })
     await page.getByRole('menuitem', { name: 'Drill through' }).hover()
-    const targetName = await lumenEval(page, (l, n) => String(l.useApp.getState().project!.report!.pages.find((p) => p.name === n)!.json.displayName), target)
+    const targetName = await celestoryEval(page, (l, n) => String(l.useApp.getState().project!.report!.pages.find((p) => p.name === n)!.json.displayName), target)
     await page.getByRole('menuitem', { name: targetName, exact: true }).click()
-    await expect.poll(() => lumenEval(page, (l) => l.useApp.getState().activePage)).toBe(target)
+    await expect.poll(() => celestoryEval(page, (l) => l.useApp.getState().activePage)).toBe(target)
     await waitIdle(page)
     const drilled = await untilVisualText(page, card, (t) => /\$/.test(t) && t !== total)
     expect(drilled).not.toBe(total)
     // Back (Ctrl+click while editing, like PBI Desktop)
     await back.click({ modifiers: ['Control'] })
-    await expect.poll(() => lumenEval(page, (l) => l.useApp.getState().project!.report!.pages.find((p) => p.name === l.useApp.getState().activePage)!.json.displayName)).toBe('Overview')
+    await expect.poll(() => celestoryEval(page, (l) => l.useApp.getState().project!.report!.pages.find((p) => p.name === l.useApp.getState().activePage)!.json.displayName)).toBe('Overview')
     void visualText
   })
 })

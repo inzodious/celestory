@@ -91,7 +91,7 @@ export function genericSampleDataset(seed = 20261123): SampleDataset {
     ['Closed Won', 5, 410]
   ]
   const ds: SampleDataset = {
-    $lumen: 'sampleData',
+    $celestory: 'sampleData',
     version: 1,
     tables: [
       {

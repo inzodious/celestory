@@ -22,7 +22,7 @@ import { cloneDeep } from '@core/clone'
 import { CODE_VISUAL_TYPE } from '@core/codevisual/model'
 import { chooseTemplateFor, openCodeEditor } from '../../visuals/code/editorHost'
 
-const PROJ_MIME = 'application/x-lumen-projection'
+const PROJ_MIME = 'application/x-celestory-projection'
 
 interface GalleryItem {
   type: string

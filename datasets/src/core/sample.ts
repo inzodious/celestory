@@ -1,5 +1,5 @@
 /**
- * In-memory sample for the Lumen app: a universe's semantic model plus its gold tables as a
+ * In-memory sample for the Celestory app: a universe's semantic model plus its gold tables as a
  * `DataStore` (keyed by model table name; columns keep their snake_case source names, which the
  * engine resolves through `sourceColumn`). Pure TS — safe to run in the renderer or a worker.
  *

@@ -1,8 +1,8 @@
 /**
- * `.pbit` / `.pbix` writer (package.ts) end to end through Lumen's reader:
+ * `.pbit` / `.pbix` writer (package.ts) end to end through Celestory's reader:
  *  - always: the built-in sample as a template; the MIT-licensed `data-profiling-demo.pbix` fixture (a Power BI Desktop
  *    2018 file) saved with an edited report (original DataModel bytes kept) and with measure edits (stage D);
- *  - with LUMEN_SAMPLES_DIR: the same for every Microsoft sample, plus part-by-part comparisons with the source.
+ *  - with CELESTORY_SAMPLES_DIR: the same for every Microsoft sample, plus part-by-part comparisons with the source.
  */
 import { describe, expect, it } from 'vitest'
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -49,7 +49,7 @@ function tableHash(doc: ProjectDocument): Record<string, string> {
 }
 
 async function withTmp<T>(fn: (dir: string) => Promise<T>): Promise<T> {
-  const dir = mkdtempSync(join(tmpdir(), 'lumen-pbix-'))
+  const dir = mkdtempSync(join(tmpdir(), 'celestory-pbix-'))
   try {
     return await fn(dir)
   } finally {
@@ -62,8 +62,8 @@ function setTitle(doc: ProjectDocument, title: string): string {
   if (!page) {
     // a report without visuals gets one (a card), so the edit is a real report change
     const p = doc.report!.pages[0]
-    p.visuals.push({ name: 'lumenEdited', json: { name: 'lumenEdited', position: { x: 10, y: 10, z: 0, width: 200, height: 100 }, visual: { visualType: 'textbox', objects: {} } } })
-    return 'lumenEdited'
+    p.visuals.push({ name: 'celestoryEdited', json: { name: 'celestoryEdited', position: { x: 10, y: 10, z: 0, width: 200, height: 100 }, visual: { visualType: 'textbox', objects: {} } } })
+    return 'celestoryEdited'
   }
   const v = page.visuals.find((x) => x.json.visual)!
   v.json.visual.visualContainerObjects ??= {}
@@ -78,7 +78,7 @@ function titleOf(doc: ProjectDocument, name: string): string | undefined {
 
 describe('package paths', () => {
   it('are labelled experimental until confirmed in Power BI Desktop (stage E confirmed in 2.159)', () => {
-    expect(VERIFIED_IN_DESKTOP).toEqual({ pbit: false, 'pbix-original-model': false, 'pbix-metadata': false, 'pbix-lumen-data': true })
+    expect(VERIFIED_IN_DESKTOP).toEqual({ pbit: false, 'pbix-original-model': false, 'pbix-metadata': false, 'pbix-celestory-data': true })
   })
 })
 
@@ -131,12 +131,12 @@ describe('.pbit from the built-in sample', () => {
     expect(Buffer.compare(Buffer.from(a.bytes), Buffer.from(b.bytes))).toBe(0)
   })
 
-  it('becomes a .pbix with the data model written by Lumen (stage E), which reopens with the same model, data and report', async () => {
+  it('becomes a .pbix with the data model written by Celestory (stage E), which reopens with the same model, data and report', async () => {
     const doc = createSampleProject()
     await withTmp(async (dir) => {
       const plan = await planPackageSave(doc, 'pbix', nodeFs)
-      expect(plan.path, plan.blockers.join('; ')).toBe('pbix-lumen-data')
-      expect(plan.experimental).toBe(!VERIFIED_IN_DESKTOP['pbix-lumen-data'])
+      expect(plan.path, plan.blockers.join('; ')).toBe('pbix-celestory-data')
+      expect(plan.experimental).toBe(!VERIFIED_IN_DESKTOP['pbix-celestory-data'])
       const before = tableHash(doc)
       const visuals = visualsOf(doc)
       const out = join(dir, 'Sample.pbix')
@@ -186,7 +186,7 @@ async function checkPbixKeepingModel(src: string): Promise<void> {
   await withTmp(async (dir) => {
     const doc = await openProject(src, nodeFs)
     const before = tableHash(doc)
-    const visual = setTitle(doc, 'Edited by Lumen')
+    const visual = setTitle(doc, 'Edited by Celestory')
     const plan = await planPackageSave(doc, 'pbix', nodeFs)
     expect(plan.path, plan.blockers.join('; ')).toBe('pbix-original-model')
     const out = join(dir, 'Edited.pbix')
@@ -259,12 +259,12 @@ async function checkMeasureEdits(src: string): Promise<void> {
     const edited = t.measures[0]
     if (edited) {
       edited.formatString = '#,0.00'
-      edited.description = 'Edited by Lumen'
-      edited.displayFolder = 'Lumen'
+      edited.description = 'Edited by Celestory'
+      edited.displayFolder = 'Celestory'
       edited.expression = `${edited.expression} + 0`
     }
     const removed = t.measures.length > 1 ? t.measures.pop() : undefined
-    t.measures.push({ name: 'Lumen Added', expression: 'COUNTROWS ( VALUES ( ' + `'${t.name.replace(/'/g, "''")}'` + ' ) )', formatString: '0', displayFolder: 'Lumen', isHidden: true, annotations: { PBI_FormatHint: '{"isGeneralNumber":true}' } })
+    t.measures.push({ name: 'Celestory Added', expression: 'COUNTROWS ( VALUES ( ' + `'${t.name.replace(/'/g, "''")}'` + ' ) )', formatString: '0', displayFolder: 'Celestory', isHidden: true, annotations: { PBI_FormatHint: '{"isGeneralNumber":true}' } })
     const plan = await planPackageSave(doc, 'pbix', nodeFs)
     expect(plan.path, plan.blockers.join('; ')).toBe('pbix-metadata')
     const out = join(dir, 'Measures.pbix')
@@ -300,7 +300,7 @@ describe('.pbix from a Power BI Desktop file (MIT fixture)', () => {
   it('refuses model changes it cannot write (a new calculated column)', async () => {
     const doc = await openProject(FIXTURE, nodeFs)
     const t = doc.model.tables.find((x) => x.columns.length)!
-    t.columns.push({ name: 'Lumen Calc', kind: 'calculated', dataType: 'int64', expression: '1' })
+    t.columns.push({ name: 'Celestory Calc', kind: 'calculated', dataType: 'int64', expression: '1' })
     const plan = await planPackageSave(doc, 'pbix', nodeFs)
     expect(plan.path).toBeUndefined()
     expect(plan.detail).toBe(CANNOT_WRITE_DATA)
@@ -320,7 +320,7 @@ describe('.pbix from a Power BI Desktop file (MIT fixture)', () => {
   })
 })
 
-const DIR = process.env.LUMEN_SAMPLES_DIR
+const DIR = process.env.CELESTORY_SAMPLES_DIR
 const samples = DIR && existsSync(DIR) ? readdirSync(DIR).filter((f) => /\.pbix$/i.test(f)).sort() : []
 
 describe.skipIf(!samples.length)('.pbix / .pbit from the Microsoft samples', () => {

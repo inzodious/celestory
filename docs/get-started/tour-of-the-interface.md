@@ -2,12 +2,12 @@
 
 > **Applies to:** Creators · Analysts
 
-This article names the parts of the Lumen window and says what each one is for. If you know Power BI Desktop, most
-of it will look familiar; the article points out where Lumen differs.
+This article names the parts of the Celestory window and says what each one is for. If you know Power BI Desktop, most
+of it will look familiar; the article points out where Celestory differs.
 
 The screenshots show the built-in sample report (**File > New > Sample report**) in a 1440 x 900 window.
 
-![The Lumen window with numbered markers: 1 quick access buttons, 2 search box, 3 ribbon tabs, 4 ribbon commands, 5 view switcher, 6 report canvas, 7 page tabs, 8 Filters pane, 9 Visualizations pane, 10 Data pane, 11 pane switcher, 12 status bar](../images/get-started/tour-of-the-interface-annotated.png)
+![The Celestory window with numbered markers: 1 quick access buttons, 2 search box, 3 ribbon tabs, 4 ribbon commands, 5 view switcher, 6 report canvas, 7 page tabs, 8 Filters pane, 9 Visualizations pane, 10 Data pane, 11 pane switcher, 12 status bar](../images/get-started/tour-of-the-interface-annotated.png)
 
 | # | Area | What it is for |
 |---|---|---|
@@ -26,7 +26,7 @@ The screenshots show the built-in sample report (**File > New > Sample report**)
 
 ## Title bar and search
 
-The title bar holds the Lumen logo, three quick access buttons (**Save**, **Undo**, **Redo**), the name of the open
+The title bar holds the Celestory logo, three quick access buttons (**Save**, **Undo**, **Redo**), the name of the open
 report, a **Search** box and the window buttons. Double-click the title bar to maximize or restore the window.
 
 The **Search** box finds commands by name and keyword: type "measure" to find **New measure**, "pdf" to find
@@ -36,7 +36,7 @@ results and Enter to run one.
 ![The Search box with the text measure and one result, New measure, in the Actions group](../images/get-started/tour-of-the-interface-search.png)
 
 > [!NOTE]
-> The search box searches Lumen's commands. Unlike Power BI Desktop's search, it does not search the fields of your
+> The search box searches Celestory's commands. Unlike Power BI Desktop's search, it does not search the fields of your
 > model or Microsoft's help content.
 
 ## Ribbon
@@ -159,7 +159,7 @@ drag a field onto a field well or the canvas for more control.
 
 - There is no **Publish** to the Power BI service: the button is disabled.
 - The title-bar search finds commands only.
-- The **Help** tab links to Microsoft's Power BI documentation, which describes Power BI Desktop, not Lumen.
+- The **Help** tab links to Microsoft's Power BI documentation, which describes Power BI Desktop, not Celestory.
 - Table, Model and DAX query view show only the **Home** and **Help** tabs plus contextual tabs; the **Modeling**
   tab exists in Report view.
 - The Power Query editor replaces the main window's contents instead of opening a second window.

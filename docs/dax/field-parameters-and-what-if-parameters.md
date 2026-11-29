@@ -2,7 +2,7 @@
 
 > **Applies to:** Creators · Analysts
 
-Parameters let report readers change what a visual shows. A *what-if parameter* (Numeric range) gives a measure a value that the reader picks with a slicer. A *field parameter* (Fields) lets the reader pick which measures or columns a visual uses. In Lumen both are created from **Modeling > New parameter**, with the same table shapes Power BI Desktop writes.
+Parameters let report readers change what a visual shows. A *what-if parameter* (Numeric range) gives a measure a value that the reader picks with a slicer. A *field parameter* (Fields) lets the reader pick which measures or columns a visual uses. In Celestory both are created from **Modeling > New parameter**, with the same table shapes Power BI Desktop writes.
 
 ## Prerequisites
 
@@ -29,7 +29,7 @@ Parameters let report readers change what a visual shows. A *what-if parameter* 
 
 3. Select **Create**.
 
-Lumen creates:
+Celestory creates:
 
 - a calculated table **Discount Pct** with the expression `GENERATESERIES(0, 20, 5)` and one column, **Discount Pct**, holding 0, 5, 10, 15 and 20;
 - a measure **Discount Pct Value** = `SELECTEDVALUE('Discount Pct'[Discount Pct], 0)`;
@@ -45,7 +45,7 @@ Reference the parameter's measure in your own measure:
 Sales after discount = [Total Sales] * ( 1 - [Discount Pct Value] / 100 )
 ```
 
-With the parameter created as above, this query returns the value for each slicer position (run in Lumen after creating the parameter):
+With the parameter created as above, this query returns the value for each slicer position (run in Celestory after creating the parameter):
 
 ```dax
 DEFINE
@@ -76,7 +76,7 @@ ORDER BY 'Discount Pct'[Discount Pct]
 
 ![The Fields parameter dialog with Total Sales, Units and Margin % selected](../images/dax/field-parameters-and-what-if-parameters-fields.png)
 
-Lumen creates a calculated table with the same shape as Power BI Desktop:
+Celestory creates a calculated table with the same shape as Power BI Desktop:
 
 ```dax
 Metric =

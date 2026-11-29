@@ -2,7 +2,7 @@
 
 > **Applies to:** Developers
 
-This article lists the tools for finding out why Lumen does something: the developer tools, where log output goes,
+This article lists the tools for finding out why Celestory does something: the developer tools, where log output goes,
 headless screenshots with `scripts/capture.sh`, the route options and developer routes that put the app in a known
 state, and the failure signatures you are most likely to meet.
 
@@ -26,16 +26,16 @@ Useful starting points in the developer tools console of a normal run:
   (see [End-to-end tests](end-to-end-tests.md#readiness-signals));
 - the route: `location.hash` (setting it switches to a developer route, see below).
 
-The stores (`useApp`, `useShell`, `useInteraction`) are exposed as `window.__lumen` only when the app starts with
+The stores (`useApp`, `useShell`, `useInteraction`) are exposed as `window.__celestory` only when the app starts with
 the route option `e2e=1`. To inspect them by hand, start a capture-free run with that option, for example
-`WBI_ROUTE='#/?e2e=1&sample=1' npm start`, and read `__lumen.useApp.getState()` in the console.
+`WBI_ROUTE='#/?e2e=1&sample=1' npm start`, and read `__celestory.useApp.getState()` in the console.
 
 ## Where output goes
 
 | Process | Output |
 |---|---|
-| Main process | the terminal that started Lumen (`npm run dev`, `npm start`, `scripts/lumen.sh`). The main process itself writes almost nothing. |
-| Renderer | the developer tools console. In headless modes it is also written to a file: `<out>.png.log` for `scripts/capture.sh`, `<outdir>/<report>/console.log` for the sweep, and the `errors` list of `window.__lumen` in the end-to-end journeys (saved as `<test>.log` on failure). |
+| Main process | the terminal that started Celestory (`npm run dev`, `npm start`, `scripts/celestory.sh`). The main process itself writes almost nothing. |
+| Renderer | the developer tools console. In headless modes it is also written to a file: `<out>.png.log` for `scripts/capture.sh`, `<outdir>/<report>/console.log` for the sweep, and the `errors` list of `window.__celestory` in the end-to-end journeys (saved as `<test>.log` on failure). |
 
 Renderer messages use a bracketed prefix that names the area, so you can filter the console:
 `[export]`, `[sweep]`, `[sample]`, `[icons]`, `[mobile]`, `[canvas]`, `[model]`, `[launch]`, `[gallery]`, and
@@ -88,7 +88,7 @@ Options after `#/?` put the app shell into a state before the capture (`applyRou
 | `perf=1` | start a Performance analyzer recording and refresh the visuals |
 | `notice=1` | show the "no data" notice |
 | `export=pdf\|pptx\|png\|html&exportPath=/abs/file` | scripted export after opening (`pngScale=<n>` for PNG) |
-| `e2e=1` | install the end-to-end hooks on `window.__lumen` |
+| `e2e=1` | install the end-to-end hooks on `window.__celestory` |
 
 ### Developer routes
 
@@ -125,7 +125,7 @@ build configuration references it.
 | Sweep line ends with `STUCK on page <name>` | The renderer hung on that page; `report.json` `inProgress` names it, `console.log` has the last messages. |
 | Sweep line ends with `(cache guard OFF!)` or `report.json` shows `cacheBlocked: false` | The app ran without the `.pbi/cache.abf` guard; the sweep refuses to open projects in that state. |
 | `no report.json (crash or timeout; see console.log)` | The sweep's renderer crashed or exceeded `WBI_TIMEOUT`. |
-| `Lumen did not launch` in a journey | The app failed in `beforeAll`: usually no build in `out/e2e` (run `e2e/run.sh` without `--no-build`) or a crash at start. |
+| `Celestory did not launch` in a journey | The app failed in `beforeAll`: usually no build in `out/e2e` (run `e2e/run.sh` without `--no-build`) or a crash at start. |
 | `[e2e] failure artifacts: …png / .log` | A journey failed; open the screenshot first. |
 | A journey sees old behaviour | `--no-build` reused a stale `out/e2e/`. Rebuild. |
 

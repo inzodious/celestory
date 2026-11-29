@@ -1,16 +1,17 @@
 /**
- * Lumen end-to-end harness: launches the BUILT app (`out/e2e/`, built by e2e/run.sh) with Playwright's Electron
+ * Celestory end-to-end harness: launches the BUILT app (`out/e2e/`, built by e2e/run.sh) with Playwright's Electron
  * driver and offers DOM-level helpers the journeys share.
  *
- *  - `useLumen(opts)` registers beforeAll/afterAll hooks for one app instance per test file and saves a screenshot
- *    plus the renderer error log to `$LUMEN_E2E_OUT` (default: a temp dir) whenever a test fails.
+ *  - `useCelestory(opts)` registers beforeAll/afterAll hooks for one app instance per test file and saves a screenshot
+ *    plus the renderer error log to `$CELESTORY_E2E_OUT` (default: a temp dir) whenever a test fails.
  *  - Waits never sleep for a fixed time: they poll `body[data-wbi-ready]` / `[data-wbi-busy]` (app/readiness.ts),
- *    DOM conditions, or the stores exposed on `window.__lumen` (app/e2eHooks.ts, enabled by the `e2e=1` route option).
+ *    DOM conditions, or the stores exposed on `window.__celestory` (app/e2eHooks.ts, enabled by the `e2e=1` route option).
  *  - Native dialogs (open/save) are stubbed in the main process (`stubSaveDialog`, `stubOpenDialog`).
  *
  * Environment: needs a display — run through `e2e/run.sh` (xvfb-run) or set DISPLAY yourself.
- * `LUMEN_SAMPLES_DIR` points at Microsoft's public sample PBIX files (journeys needing them are skipped without it).
+ * `CELESTORY_SAMPLES_DIR` points at Microsoft's public sample PBIX files (journeys needing them are skipped without it).
  */
+import '../src/shared/legacyEnv'
 import { _electron, type ElectronApplication, type Locator, type Page } from 'playwright-core'
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -18,14 +19,14 @@ import { join, resolve } from 'node:path'
 import { afterAll, beforeAll, onTestFailed, expect } from 'vitest'
 
 export const ROOT = resolve(import.meta.dirname, '..')
-/** Built app entry (e2e/run.sh builds into out/e2e; LUMEN_E2E_APP overrides, e.g. `out/main/index.js`). */
-export const APP_ENTRY = resolve(ROOT, process.env['LUMEN_E2E_APP'] ?? 'out/e2e/main/index.js')
-export const SAMPLES_DIR = process.env['LUMEN_SAMPLES_DIR'] ?? ''
-export const OUT_DIR = process.env['LUMEN_E2E_OUT'] || mkdtempSync(join(tmpdir(), 'lumen-e2e-'))
+/** Built app entry (e2e/run.sh builds into out/e2e; CELESTORY_E2E_APP overrides, e.g. `out/main/index.js`). */
+export const APP_ENTRY = resolve(ROOT, process.env['CELESTORY_E2E_APP'] ?? 'out/e2e/main/index.js')
+export const SAMPLES_DIR = process.env['CELESTORY_SAMPLES_DIR'] ?? ''
+export const OUT_DIR = process.env['CELESTORY_E2E_OUT'] || mkdtempSync(join(tmpdir(), 'celestory-e2e-'))
 mkdirSync(OUT_DIR, { recursive: true })
 
 export interface LaunchOptions {
-  /** file or folder to open at launch (like `lumen <path>`) */
+  /** file or folder to open at launch (like `celestory <path>`) */
   open?: string
   /** extra `#/?…` route options (see app/App.tsx applyRouteOptions), e.g. { sample: '1' } */
   route?: Record<string, string>
@@ -34,22 +35,22 @@ export interface LaunchOptions {
   /** keep showing the start screen (default: start=0 unless route.start is given) */
 }
 
-export interface Lumen {
+export interface Celestory {
   app: ElectronApplication
   page: Page
   /** scratch directory private to this app instance (saves, exports, generated data) */
   tmp: string
 }
 
-export async function launchLumen(opts: LaunchOptions = {}): Promise<Lumen> {
+export async function launchCelestory(opts: LaunchOptions = {}): Promise<Celestory> {
   const tmp = mkdtempSync(join(OUT_DIR, 'run-'))
   const route = new URLSearchParams({ e2e: '1', ...(opts.route ?? {}) })
   if (!route.has('start') && !route.has('sample')) route.set('start', '0')
   const env: Record<string, string> = {}
   for (const [k, v] of Object.entries(process.env)) if (v !== undefined && k !== 'ELECTRON_RUN_AS_NODE') env[k] = v
   Object.assign(env, {
-    LUMEN_E2E: '1',
-    LUMEN_USER_DATA: join(tmp, 'profile'),
+    CELESTORY_E2E: '1',
+    CELESTORY_USER_DATA: join(tmp, 'profile'),
     WBI_BLOCK_CACHE: '1',
     WBI_ROUTE: `#/?${route.toString()}`,
     WBI_SIZE: opts.size ?? '1600x1000',
@@ -64,21 +65,21 @@ export async function launchLumen(opts: LaunchOptions = {}): Promise<Lumen> {
 }
 
 /** One app per test file. Returns a getter (the instance exists only after beforeAll). */
-export function useLumen(opts: LaunchOptions = {}): () => Lumen {
-  let lumen: Lumen | undefined
+export function useCelestory(opts: LaunchOptions = {}): () => Celestory {
+  let celestory: Celestory | undefined
   beforeAll(async () => {
-    lumen = await launchLumen(opts)
+    celestory = await launchCelestory(opts)
   }, 120_000)
   afterAll(async () => {
-    await lumen?.app.close().catch(() => undefined)
+    await celestory?.app.close().catch(() => undefined)
   }, 30_000)
   return () => {
-    if (!lumen) throw new Error('Lumen did not launch')
-    const l = lumen
+    if (!celestory) throw new Error('Celestory did not launch')
+    const l = celestory
     onTestFailed(async ({ task }) => {
       const base = join(OUT_DIR, `${task.name.replace(/[^\w.-]+/g, '_').slice(0, 80)}`)
       await l.page.screenshot({ path: `${base}.png` }).catch(() => undefined)
-      const errors = await l.page.evaluate(() => window.__lumen?.errors ?? []).catch(() => [])
+      const errors = await l.page.evaluate(() => window.__celestory?.errors ?? []).catch(() => [])
       writeFileSync(`${base}.log`, errors.join('\n\n'))
       console.error(`[e2e] failure artifacts: ${base}.png / .log`)
     })
@@ -286,7 +287,7 @@ export async function deselectAll(page: Page): Promise<void> {
   const x = pg.x + pg.width + 4 < vp.x + vp.width ? pg.x + pg.width + 4 : vp.x + 4
   const y = pg.y + pg.height + 4 < vp.y + vp.height ? pg.y + pg.height + 4 : vp.y + 4
   await page.mouse.click(x, y)
-  await until(page, () => window.__lumen!.useApp.getState().selectedVisuals.length === 0)
+  await until(page, () => window.__celestory!.useApp.getState().selectedVisuals.length === 0)
 }
 
 /** Inner text of one visual's content area. */
@@ -317,13 +318,13 @@ export function expectAllRendered(statuses: VisualStatus[], allow: Array<VisualS
 }
 
 // ---------------------------------------------------------------------------------------------
-// App state (window.__lumen)
+// App state (window.__celestory)
 // ---------------------------------------------------------------------------------------------
 
-/** Evaluate against the exposed stores: `lumenEval(page, (l) => l.useApp.getState().view)`. */
-export async function lumenEval<T, A = undefined>(page: Page, fn: (l: NonNullable<Window['__lumen']>, arg: A) => T | Promise<T>, arg?: A): Promise<T> {
+/** Evaluate against the exposed stores: `celestoryEval(page, (l) => l.useApp.getState().view)`. */
+export async function celestoryEval<T, A = undefined>(page: Page, fn: (l: NonNullable<Window['__celestory']>, arg: A) => T | Promise<T>, arg?: A): Promise<T> {
   // a CDP-evaluated expression (not in-page eval, which the renderer CSP forbids)
-  return page.evaluate(`(${fn.toString()})(window.__lumen, ${JSON.stringify(arg ?? null)})`) as Promise<T>
+  return page.evaluate(`(${fn.toString()})(window.__celestory, ${JSON.stringify(arg ?? null)})`) as Promise<T>
 }
 
 /** Open a file/folder through the app's own open command (the native Open dialog is not under test). */
@@ -331,7 +332,7 @@ export async function openFile(page: Page, path: string): Promise<void> {
   await page.evaluate(() => {
     document.body.dataset.wbiReady = '0'
   })
-  const ok = await lumenEval(page, (l, p) => l.openPath(p, { skipConfirm: true }), path)
+  const ok = await celestoryEval(page, (l, p) => l.openPath(p, { skipConfirm: true }), path)
   expect(ok).toBe(true)
   await waitIdle(page, 120_000)
 }
@@ -356,12 +357,12 @@ export async function stubOpenDialog(app: ElectronApplication, paths: string[] |
 
 /** Renderer console errors captured so far (app/e2eHooks.ts). */
 export async function rendererErrors(page: Page): Promise<string[]> {
-  return page.evaluate(() => window.__lumen?.errors.slice() ?? [])
+  return page.evaluate(() => window.__celestory?.errors.slice() ?? [])
 }
 
-/** Typed `window.__lumen` for the e2e TypeScript project. */
+/** Typed `window.__celestory` for the e2e TypeScript project. */
 declare global {
   interface Window {
-    __lumen?: import('../src/renderer/src/app/e2eHooks').LumenE2EHooks
+    __celestory?: import('../src/renderer/src/app/e2eHooks').CelestoryE2EHooks
   }
 }

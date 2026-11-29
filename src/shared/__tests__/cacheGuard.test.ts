@@ -14,7 +14,7 @@ describe('WBI_BLOCK_CACHE guard', () => {
     expect(blockCacheFromArgv(['electron', '--type=renderer', BLOCK_CACHE_ARG])).toBe(true)
     expect(blockCacheFromArgv(['electron', '--type=renderer'])).toBe(false)
     // must be the global name src/core/io/open.ts checks
-    expect(BLOCK_CACHE_GLOBAL).toBe('__LUMEN_BLOCK_CACHE_ABF__')
+    expect(BLOCK_CACHE_GLOBAL).toBe('__CELESTORY_BLOCK_CACHE_ABF__')
   })
 })
 
@@ -38,7 +38,7 @@ describe('preload exposes the guard to the page', () => {
     return exposed
   }
 
-  it('sets __LUMEN_BLOCK_CACHE_ABF__ when main passes the switch', async () => {
+  it('sets __CELESTORY_BLOCK_CACHE_ABF__ when main passes the switch', async () => {
     const exposed = await exposedWith([BLOCK_CACHE_ARG])
     expect(exposed[BLOCK_CACHE_GLOBAL]).toBe(true)
     expect(exposed['wbi']).toBeTruthy()

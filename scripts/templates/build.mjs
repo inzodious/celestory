@@ -5,7 +5,7 @@
  * Each design in scripts/templates/designs/<id>.mjs becomes a PBIP project under src/core/templates/<id>/
  * (`<Name>.Report` + `<Name>.SemanticModel`), and src/core/templates/catalog.ts lists them for the gallery.
  * The output is checked in; rerun this after changing a design. Previews (the gallery thumbnails) are
- * made from Lumen's own render: scripts/templates/previews.sh.
+ * made from Celestory's own render: scripts/templates/previews.sh.
  */
 import { readdirSync, rmSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -28,11 +28,11 @@ function build(design) {
   write(join(sm, 'definition.pbism'), json({ $schema: 'https://developer.microsoft.com/json-schemas/fabric/item/semanticModel/definitionProperties/1.0.0/schema.json', version: '4.2', settings: {} }))
   write(join(sm, 'definition', 'database.tmdl'), 'database\n\tcompatibilityLevel: 1606\n\n')
   // no data tables: the model holds the two default measure tables, and the design's tables become the sample
-  // dataset the empty visuals draw (sampleData.lumen.json, Lumen-only, never loaded into the model)
+  // dataset the empty visuals draw (sampleData.celestory.json, Celestory-only, never loaded into the model)
   const tables = ['_measures_kpi', '_measures_format']
   write(join(sm, 'definition', 'tables', '_measures_kpi.tmdl'), measureTable(seed, '_measures_kpi', 'kpi_blank'))
   write(join(sm, 'definition', 'tables', '_measures_format.tmdl'), measureTable(seed, '_measures_format', 'fmt_blank'))
-  write(join(sm, 'sampleData.lumen.json'), JSON.stringify(sampleDataset(design)) + '\n')
+  write(join(sm, 'sampleData.celestory.json'), JSON.stringify(sampleDataset(design)) + '\n')
   const model = [
     'model Model',
     '\tculture: en-US',
@@ -50,7 +50,7 @@ function build(design) {
     '',
     'annotation __PBI_TimeIntelligenceEnabled = 0',
     '',
-    `annotation Lumen_Template = ${design.id}`,
+    `annotation Celestory_Template = ${design.id}`,
     '',
     ...tables.map((t) => `ref table ${t}`),
     ''
@@ -83,7 +83,7 @@ const catalog = designs.map((d) => ({
   description: d.description,
   style: d.style,
   compatibility: d.compatibility,
-  ...(d.lumenFeatures?.length ? { lumenFeatures: d.lumenFeatures } : {}),
+  ...(d.celestoryFeatures?.length ? { celestoryFeatures: d.celestoryFeatures } : {}),
   swatch: d.swatch
 }))
 write(

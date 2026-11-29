@@ -2,13 +2,13 @@
 
 > **Applies to:** Developers
 
-Lumen lets you put an icon on a report without Power BI's workarounds (an image file per icon, an SVG data URI built
-in a DAX measure, a web URL): pick it, colour it, and it renders, exports, saves and reopens in Lumen. The saved
+Celestory lets you put an icon on a report without Power BI's workarounds (an image file per icon, an SVG data URI built
+in a DAX measure, a web URL): pick it, colour it, and it renders, exports, saves and reopens in Celestory. The saved
 report is designed so that Power BI Desktop sees an ordinary image; that has not been verified (see the end of
 [How an icon is saved](#how-an-icon-is-saved)).
 
 The icons are **the React components of icon libraries**, rendered natively on the canvas, in the picker, in the
-Format pane and in exports. Lumen never assembles icon SVG from path data.
+Format pane and in exports. Celestory never assembles icon SVG from path data.
 
 ## Sets
 
@@ -17,7 +17,7 @@ Format pane and in exports. Lumen never assembles icon SVG from path data.
 | **Lucide** | `react-icons/lu` (react-icons 5.7.0) | ISC (Feather-derived parts MIT); react-icons MIT | 1,541 | colour (theme colour or hex), stroke width 0.5 – 3, padding |
 | **Fluent Color** | the unsized `*Color` components of `@fluentui/react-icons` (2.0.346, 20 px grid) | MIT | 196 | none (fixed artwork), padding |
 
-The plain Fluent regular / filled icons are Lumen's own UI icons, not an icon-picker set. A new Lucide icon is drawn in
+The plain Fluent regular / filled icons are Celestory's own UI icons, not an icon-picker set. A new Lucide icon is drawn in
 the theme foreground (theme colour 1, "Black" in the swatches), so it follows a theme change. Fluent marks its
 `*Color` components as deprecated in favour of a future colour API; they are still shipped and unchanged.
 
@@ -35,7 +35,7 @@ synonym table (`SYNONYMS` in `src/core/icons/search.ts`; the libraries ship no t
 | `src/core/icons/types.ts`, `sets.ts` | `IconRef` `{ set, name, color?, strokeWidth?, padding? }`; set metadata (labels, licences, which controls apply); removed set ids |
 | `src/core/icons/ref.ts` | parse / serialise references, colours (`#RRGGBB` or `theme:<ColorId>[:<percent>]`), theme resolution, component name → icon name |
 | `src/core/icons/curated.ts`, `search.ts` | Business & dashboards, search (pure, over names) |
-| `src/core/icons/bake.ts` | storing a picture in PBIR, the `Lumen_Icon` annotation, fingerprints, stale / removed-set references, re-bake |
+| `src/core/icons/bake.ts` | storing a picture in PBIR, the `Celestory_Icon` annotation, fingerprints, stale / removed-set references, re-bake |
 | `src/renderer/src/icons/registry.ts` | the sets as lazily imported component modules; names (`LuChartColumn` → `chart-column`) |
 | `src/renderer/src/icons/sets/fluentColor.generated.ts` | barrel of the Fluent `*Color` components (`node scripts/icons/gen-fluent-color.mjs`) |
 | `src/renderer/src/icons/IconGlyph.tsx` | the element tree of an icon (canvas, picker, Format pane) |
@@ -55,7 +55,7 @@ via `preserveAspectRatio`) with the library component nested in it:
 * Fluent: the root is always `width="1em"`, so the box is set with `fontSize`; `idPrefix` scopes its gradient, clip
   and filter ids. Fluent does **not** make them unique by itself: two copies of the same colour icon on a page would
   share ids (and an icon in a hidden element would break the visible one's gradients). Every canvas / picker instance
-  gets a `useId`-based prefix; the saved picture uses `lumen-`. Every shape of every Fluent Color icon has its own fill
+  gets a `useId`-based prefix; the saved picture uses `celestory-`. Every shape of every Fluent Color icon has its own fill
   (tested), so they look the same on dark backgrounds.
 
 ## Lazy loading
@@ -69,15 +69,15 @@ initial JS (entry + modulepreloads) 7.78 MB, chunks `lu` 1.08 MB, `fluentColor.g
 
 ## How an icon is saved
 
-Power BI knows nothing about Lumen, so every icon is **baked**: a picture of it is stored the way Power BI stores that
-visual's image, and Lumen keeps the editable reference beside it. The picture is the component's own output
+Power BI knows nothing about Celestory, so every icon is **baked**: a picture of it is stored the way Power BI stores that
+visual's image, and Celestory keeps the editable reference beside it. The picture is the component's own output
 (`renderToStaticMarkup` of `iconSvgElement` in the renderer: a standalone SVG document with `xmlns`, 256 px intrinsic
 size, colours resolved to hex through the report theme, ids prefixed, no external references); `core/icons/bake.ts`
 only stores the string.
 
 * **Image visual**: a registered resource, like an uploaded image (the form of every image visual in Microsoft's
-  sample reports and of Lumen's Insert ▸ Image):
-  `StaticResources/RegisteredResources/LumenIcon_<set>_<name>_<hash>.svg`, listed in `report.json`
+  sample reports and of Celestory's Insert ▸ Image):
+  `StaticResources/RegisteredResources/CelestoryIcon_<set>_<name>_<hash>.svg`, listed in `report.json`
   `resourcePackages[RegisteredResources]` with `type: "Image"`, referenced by
   `visual.objects.general[0].properties.imageUrl = { expr: { ResourcePackageItem } }` (a visual already using the
   newer `objects.image[0].properties.sourceFile` shape keeps it). Image fit stays `imageScaling.imageScalingType`.
@@ -92,12 +92,12 @@ only stores the string.
   or the Image source is switched back (also after save and reopen). An icon found in a stray selector-less
   entry behind a `{ id: 'default' }` one (where the card never shows it) is moved onto the right entry on open.
 * **The reference**: the visual's `annotations` (visualContainer schema: `[{ name, value: string }]`, preserved and
-  ignored by Power BI), name `Lumen_Icon`:
+  ignored by Power BI), name `Celestory_Icon`:
 
 ```json
 "annotations": [{
-  "name": "Lumen_Icon",
-  "value": "{\"version\":2,\"icons\":[{\"slot\":{\"object\":\"general\",\"property\":\"imageUrl\",\"form\":\"resource\"},\"icon\":{\"set\":\"lucide\",\"name\":\"trending-up\",\"color\":\"theme:4\",\"strokeWidth\":1.5},\"bake\":\"dbf6565bef73a1c2\",\"resource\":\"LumenIcon_lucide_trending-up_dbf6565bef73.svg\"}]}"
+  "name": "Celestory_Icon",
+  "value": "{\"version\":2,\"icons\":[{\"slot\":{\"object\":\"general\",\"property\":\"imageUrl\",\"form\":\"resource\"},\"icon\":{\"set\":\"lucide\",\"name\":\"trending-up\",\"color\":\"theme:4\",\"strokeWidth\":1.5},\"bake\":\"dbf6565bef73a1c2\",\"resource\":\"CelestoryIcon_lucide_trending-up_dbf6565bef73.svg\"}]}"
 }]
 ```
 
@@ -106,20 +106,20 @@ one (none, or a series `metadata`); `id: 'default'` is ignored when slots are co
 `restore` (raw PBIR values of the slot's source properties before the icon, `null` = absent).
 
 * **On open** a binding whose slot no longer holds what was baked (the picture was replaced in Power BI, or by an
-  image edit in Lumen) is stale: the image wins and the binding is dropped. A binding to a set Lumen no longer offers
+  image edit in Celestory) is stale: the image wins and the binding is dropped. A binding to a set Celestory no longer offers
   (`fluent`, `phosphor`, `tabler`, `iconpark`) is dropped too and its picture stays as a plain
   image. Both are reported as info diagnostics (`pruneStaleIcons`, `core/io/open.ts`).
 * **Re-bake** happens on every icon edit, inside the same undo step when the report theme changes
   (`onReportThemeChange` in `state/store.ts`; icons with literal colours and Fluent Color icons are left alone), and
-  before every save. Old baked resources are deleted once nothing references them (only `LumenIcon_` items are ever
+  before every save. Old baked resources are deleted once nothing references them (only `CelestoryIcon_` items are ever
   deleted).
 * **Canvas and exports**: the image visual draws the component inline (never the file content: an annotation in a file
   cannot inject markup), the card draws its data URI with `<img>`. Both stay vector in PDF export; PNG / PowerPoint /
   HTML exports are page captures and show them like any visual.
-* **PBIX**: Lumen does not write `.pbix` (Save of a PBIX offers PBIP or `.wbi`), so icons are saved through PBIP or
+* **PBIX**: Celestory does not write `.pbix` (Save of a PBIX offers PBIP or `.wbi`), so icons are saved through PBIP or
   the `.wbi` bundle (PBIP + data), never into a PBIX.
 
-What is verified: the round trip in Lumen (unit tests and the `e2e/icons.e2e.ts` journey: save PBIP, reopen, edit),
+What is verified: the round trip in Celestory (unit tests and the `e2e/icons.e2e.ts` journey: save PBIP, reopen, edit),
 and that saved `visual.json` files with an icon (image visual with a Lucide and with a Fluent Color icon, card with a
 callout icon) validate against Microsoft's published visualContainer 2.4.0 schema and the schemas it references
 (visualConfiguration 2.2.0, formattingObjectDefinitions 1.4.0, semanticQuery 1.3.0, filterConfiguration 1.2.0).

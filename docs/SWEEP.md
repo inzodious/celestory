@@ -32,7 +32,7 @@ node scripts/sweep-summary.mjs <outdir> [--cards] [--all] [--json]
   (`src/core/data/standIns.ts`), formulas that compare to them stay blank. `--app-defaults` uses the app's seed and
   fact-table size but reuses the literals (compare it with `--private` to count what privacy costs).
 * **`WBI_BLOCK_CACHE=1` is always set.** The main process passes `--wbi-block-cache` to the renderer, and the
-  preload exposes `__LUMEN_BLOCK_CACHE_ABF__ = true`, so `openProject` never decodes a PBIP `.pbi/cache.abf`.
+  preload exposes `__CELESTORY_BLOCK_CACHE_ABF__ = true`, so `openProject` never decodes a PBIP `.pbi/cache.abf`.
   The renderer refuses to open anything if the guard is missing (`report.json` → `cacheBlocked`).
   `scripts/capture.sh` sets the same flag by default. Code: `src/shared/cacheGuard.ts` (+ tests in
   `src/shared/__tests__/cacheGuard.test.ts`).
@@ -80,17 +80,17 @@ shown inactive. A hidden window stops painting, which makes `capturePage` return
 
 `src/renderer/src/app/sweep/__tests__/samples.test.ts`:
 
-* `LUMEN_SAMPLES_DIR=…/pbix-samples npx vitest run src/renderer/src/app/sweep`: opens each Microsoft
+* `CELESTORY_SAMPLES_DIR=…/pbix-samples npx vitest run src/renderer/src/app/sweep`: opens each Microsoft
   sample, probes every visual (query builds and runs, no engine errors), and checks **published values**
   (see the oracle below). About 30 s.
-* `LUMEN_CORPUS_DIR=… npx vitest run src/renderer/src/app/sweep`: PBIP corpus + synthetic data. It checks
+* `CELESTORY_CORPUS_DIR=… npx vitest run src/renderer/src/app/sweep`: PBIP corpus + synthetic data. It checks
   that every report opens and that at most 25% of data-bound visuals fail or return nothing.
-  `LUMEN_SWEEP_DUMP=<dir>` writes per-report probe JSON for triage. `LUMEN_SWEEP_TRACE=1` logs each
+  `CELESTORY_SWEEP_DUMP=<dir>` writes per-report probe JSON for triage. `CELESTORY_SWEEP_TRACE=1` logs each
   visual as it is probed, which helps find slow queries.
 
 ### Accuracy oracle (Microsoft Learn "Take a tour of the … sample" pages)
 
-| Sample | Published value | Lumen |
+| Sample | Published value | Celestory |
 |---|---|---|
 | Store Sales | This Year Sales **$22.05M** | 22,051,952 ✓ |
 | Retail Analysis | **104** stores, **10** new | 104 / 10 ✓ |
@@ -99,7 +99,7 @@ shown inactive. A hidden window stops painting, which makes `capturePage` return
 | Supplier Quality | **33 million** defects, **77,000** downtime minutes | 32,983,053 / 76,607 ✓ |
 
 Not usable as an oracle: the Procurement text says "Mexico City 11.05%, Atlanta 0.08%", but those figures
-were taken under a selection; overall Lumen gets 9.06% / 0.07%. Regional Sales and Competitive Marketing
+were taken under a selection; overall Celestory gets 9.06% / 0.07%. Regional Sales and Competitive Marketing
 have no published figures.
 
 ## Status summary
@@ -174,7 +174,7 @@ Status: ✅ fixed · 🔶 open (reported to the lane) · ℹ️ not a bug / appr
 | Sales Overview | What-if parameter slicer renders as a list instead of PBI's single-value slider | tables | 🔶 |
 | Win/Loss Ratio Overview | Custom visual FlowVisual (Sankey) unsupported placeholder | tables (custom) | ✅ (renders now) |
 | Industries Overview | Scatter query 7 s, pivot 3.5 s | dax (perf) | 🔶 |
-| Q&A Query | qnaVisual saved fields reference a column that isn't in the model. Lumen now shows "Something's wrong with one or more fields"; PBI would re-run the question | canvas | ℹ️ |
+| Q&A Query | qnaVisual saved fields reference a column that isn't in the model. Celestory now shows "Something's wrong with one or more fields"; PBI would re-run the question | canvas | ℹ️ |
 
 ### Competitive Marketing Analysis
 | Page | Issue | Lane | Status |
@@ -182,7 +182,7 @@ Status: ✅ fixed · 🔶 open (reported to the lane) · ℹ️ not a bug / appr
 | Executive Overview, Top 10 Regions | multiRowCard rows clipped vertically | tables | ✅ |
 | Executive Overview, Top 10 Regions | Card display units inconsistent ("$15K" next to "$1,338"; PBI ≈ "$14.68K") | tables | 🔶 regression |
 | Executive Overview | "Total Sales by Product and Channel" (Series = Channel): legend starts with "(Blank)" and bars aren't split by channel (single pink color from a dataPoint selector) | charts | 🔶 |
-| Executive Overview | "Total Sales by Channel Over Time": both Category projections `active` (expand all → Channel › Months) and Series = Channel; Lumen shows Channel only with legend "(Blank)" | charts | 🔶 (expand-all axis ✅; series coloring still "(Blank)") |
+| Executive Overview | "Total Sales by Channel Over Time": both Category projections `active` (expand all → Channel › Months) and Series = Channel; Celestory shows Channel only with legend "(Blank)" | charts | 🔶 (expand-all axis ✅; series coloring still "(Blank)") |
 | all pages (hidden visuals) | `% Units Market Share R12M` by month takes 25–42 s per query | dax (perf) | 🔶 |
 
 ### Supplier Quality
@@ -209,7 +209,7 @@ intentional: the measure is `BLANK()` and the cards hold icons.
 | C07 | 5 | 86 / 86 | 86 / 86 | |
 | C08 | 1 | 0 / 0 | 0 / 0 | the report has one empty page ℹ️ |
 | C09 | 7 | 22 / 22 | 22 / 22 | pivot / table queries 25–33 s (dax perf, open) |
-| C10 | 6 | 10 / 10 | 9 / 10 | a visual uses a measure missing from the referenced model; Lumen now shows PBI's "Something's wrong with one or more fields" ✅ (canvas) |
+| C10 | 6 | 10 / 10 | 9 / 10 | a visual uses a measure missing from the referenced model; Celestory now shows PBI's "Something's wrong with one or more fields" ✅ (canvas) |
 | C11 | 4 | 103 / 103 | 103 / 103 | |
 | C12 | 4 | 103 / 103 | 103 / 103 | |
 | C13 | 4 | 62 / 62 | 62 / 62 | two field-parameter tables reference tables that aren't in the model ℹ️ |
@@ -247,9 +247,9 @@ Re-run after other lanes land fixes (always rebuild first; `sweep.sh` does it wh
 ```bash
 npm run build
 scripts/sweep.sh /path/to/pbix-samples /tmp/sweep-ms
-LUMEN_CORPUS_DIR=… scripts/sweep.sh "$LUMEN_CORPUS_DIR" /tmp/sweep-corpus --sample-data
+CELESTORY_CORPUS_DIR=… scripts/sweep.sh "$CELESTORY_CORPUS_DIR" /tmp/sweep-corpus --sample-data
 node scripts/sweep-summary.mjs /tmp/sweep-ms --cards
-LUMEN_SAMPLES_DIR=/path/to/pbix-samples npx vitest run src/renderer/src/app/sweep
+CELESTORY_SAMPLES_DIR=/path/to/pbix-samples npx vitest run src/renderer/src/app/sweep
 ```
 
 Triage tips: `--pages 3` re-renders one page. `--dax 'EVALUATE …'` runs a query inside the app after

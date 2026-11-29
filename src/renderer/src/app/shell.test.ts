@@ -53,7 +53,7 @@ describe('missing data detection', () => {
     expect(p.report?.pages).toHaveLength(1)
     expect(p.model.tables.map((t) => t.name)).toEqual(['_measures_kpi', '_measures_format'])
     expect(tablesWithoutData(p)).toEqual([])
-    expect(p.report?.report.annotations).toEqual([{ name: 'Lumen_SampleData', value: 'on' }])
+    expect(p.report?.report.annotations).toEqual([{ name: 'Celestory_SampleData', value: 'on' }])
     expect(p.dirty).toBe(false)
   })
 })

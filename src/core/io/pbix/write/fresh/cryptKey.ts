@@ -13,13 +13,13 @@
  *   [128, 144) the GUID again
  * Desktop decrypts the key of a file saved on another computer (a key written on one machine opened on another in
  * Power BI Desktop 2.159), but rejects a key whose encrypted part it cannot decrypt ("Invalid cryptographic key").
- * Lumen therefore ships one key written by Power BI Desktop 2.159 when it saved a Lumen-written test model
- * (DESKTOP_KEY below). The key only protects stored data source passwords; Lumen files store none, and the key holds
+ * Celestory therefore ships one key written by Power BI Desktop 2.159 when it saved a Celestory-written test model
+ * (DESKTOP_KEY below). The key only protects stored data source passwords; Celestory files store none, and the key holds
  * no data.
  */
 export const DESKTOP_KEY_BASE64 = 'mLwhXS2N5k6o5dA4qslEQQQAAAAwAAAAUAAAABAAAAABAAAABwAAAP////8AAAAAAQIAAANmAAAApAAA7KSwdjLLXYk4UiqFAlQE1qGMxBApZ0OwAPFkRIIwCUIW2jrldNzmyitZEnxdQ0ofjlAVwVjYoPaa591R0PcCAAAAAACYvCFdLY3mTqjl0DiqyURB'
 
-/** The database key file written into every data model Lumen builds. */
+/** The database key file written into every data model Celestory builds. */
 export function databaseKeyFile(): Uint8Array {
   const s = atob(DESKTOP_KEY_BASE64)
   const out = new Uint8Array(s.length)

@@ -1,5 +1,5 @@
 /**
- * Builds a Lumen `SemanticModel` (src/core/model/types.ts) for a universe's gold star schema:
+ * Builds a Celestory `SemanticModel` (src/core/model/types.ts) for a universe's gold star schema:
  * import partitions in M reading the gold Parquet files through a `LakehousePath` parameter, the
  * date table, relationships (incl. inactive role-playing + bidirectional bridge), hierarchies,
  * display folders, a `_Measures` table, a time-intelligence calculation group and an optional

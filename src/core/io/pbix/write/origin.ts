@@ -3,7 +3,7 @@
  * `DataModel` still matches the document (stage B of the PBIX writer, docs/developer/file-format-io.md).
  *
  * The model is compared by re-reading the source file (no state needed). Data has no cheap content comparison, so the
- * reader records which `TableData` objects it produced: every data change in Lumen (refresh, Enter data, sample data,
+ * reader records which `TableData` objects it produced: every data change in Celestory (refresh, Enter data, sample data,
  * a `.wbi` load) replaces a table's `TableData` object, never edits one in place (see `DataStore`). A store without a
  * record (or any replaced / added / removed table) counts as changed. Tables computed from the model (calculated
  * tables, calculation groups) are excluded: the engine rebuilds them from definitions that the model comparison checks.
@@ -24,7 +24,7 @@ export function rememberPackageData(data: DataStore, file?: PackageFileInfo): vo
   loaded.set(data, { tables: new Map(data.tables), file })
 }
 
-/** Update the file a store's data is known to match (after Lumen wrote that data into a new `.pbix`). */
+/** Update the file a store's data is known to match (after Celestory wrote that data into a new `.pbix`). */
 export function movePackageData(data: DataStore, file: PackageFileInfo): void {
   const rec = loaded.get(data)
   if (rec) rec.file = file

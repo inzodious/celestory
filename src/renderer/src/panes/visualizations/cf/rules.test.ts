@@ -264,7 +264,7 @@ describe('cf rules: written shapes render through the shared CF evaluator', () =
 // Corpus round-trip (generic assertions only; content never leaves the corpus)
 // ---------------------------------------------------------------------------------------------
 
-const CORPUS = process.env.LUMEN_CORPUS_DIR
+const CORPUS = process.env.CELESTORY_CORPUS_DIR
 
 function* visualFiles(dir: string): Generator<string> {
   for (const name of readdirSync(dir)) {
@@ -321,7 +321,7 @@ describe.skipIf(!CORPUS || !existsSync(CORPUS))('cf rules: corpus round-trip', (
 })
 
 // Public Microsoft sample PBIX files (legacy Layout JSON uses the same expression shapes).
-const SAMPLES = process.env.LUMEN_PBIX_SAMPLES
+const SAMPLES = process.env.CELESTORY_PBIX_SAMPLES
 
 describe.skipIf(!SAMPLES || !existsSync(SAMPLES))('cf rules: sample PBIX round-trip', () => {
   it('gradients / rules / icons / field values in sample layouts round-trip', async () => {

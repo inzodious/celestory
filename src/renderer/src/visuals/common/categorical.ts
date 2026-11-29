@@ -53,7 +53,7 @@ export interface Series {
   color: string
   /** per point colors (show all data points / conditional formatting) */
   pointColors?: Array<string | undefined>
-  /** Lumen gradient fill of the series (bars / slices drawn with `color`), color.ts `pointGradient` */
+  /** Celestory gradient fill of the series (bars / slices drawn with `color`), color.ts `pointGradient` */
   gradient?: GradientFill
   /** per point gradient fills, parallel to pointColors */
   pointGradients?: Array<GradientFill | undefined>

@@ -2,7 +2,7 @@
  * Column quality / distribution / profile statistics for the Power Query Editor (View ▸ Data Preview).
  *
  * Approximation: Power BI profiles the top 1000 rows by default (or the entire data set on request);
- * Lumen always profiles the rows of the preview (at most 1000), and the status bar says so.
+ * Celestory always profiles the rows of the preview (at most 1000), and the status bar says so.
  *
  * Definitions follow Power Query: Valid = not an error and not empty; Error = error cells;
  * Empty = null or empty text; Distinct = number of different values (null included); Unique = values

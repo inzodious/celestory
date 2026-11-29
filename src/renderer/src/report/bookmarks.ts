@@ -80,7 +80,7 @@ export function identitiesToHighlight(visualJson: any, ids: DataPointIdentity[])
 // Power BI may store a selection as `DecomposedSelectors` instead of `SelectorsByColumn[]`. The format is not documented
 // beyond Microsoft's bookmark JSON schema descriptions, and none of the public sample reports contain one, so this is
 // derived from the schema (an APPROXIMATION of what Desktop writes; unknown parts are tolerated and the raw value is
-// always kept in the bookmark file — Lumen only decodes it to apply the selection):
+// always kept in the bookmark file — Celestory only decodes it to apply the selection):
 //   decomposedIdentities.columns  DecomposedTree[]: the boolean shape of a scope identity with the column expressions at
 //                                 the leaves ({ value }) and And nodes as { left, right }
 //   decomposedIdentities.values   [selector][identity] = { "<column index>": [expressions in leaf order] }

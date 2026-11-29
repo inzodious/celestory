@@ -41,7 +41,7 @@
 .wbi-mv-edge__line { stroke: var(--wbi-border-strong, #8a8886); stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .wbi-mv-edge.is-inactive .wbi-mv-edge__line { stroke-dasharray: 6 4; }
 .wbi-mv-edge.is-active .wbi-mv-edge__line { stroke: var(--wbi-fg, #252423); stroke-width: 2.5; }
-/* hover: a soft halo along the line says "this can be grabbed" (Lumen addition) */
+/* hover: a soft halo along the line says "this can be grabbed" (Celestory addition) */
 .wbi-mv-edge.is-active .wbi-mv-edge__hit { stroke: rgba(242, 200, 17, .28); }
 /* the hovered / selected line repeated faintly above the cards, the selected line's grab area, "+" handles */
 .wbi-mv-ghost { fill: none; stroke: var(--wbi-fg, #252423); stroke-opacity: .35; stroke-dasharray: 5 4; pointer-events: none; stroke-linecap: round; }
@@ -147,7 +147,7 @@
 .wbi-mv__tabadd { padding: 0 8px; }
 .wbi-mv__addtable { width: 200px; display: flex; align-items: center; margin-left: 12px; }
 
-/* status line while hovering / dragging lines, editing tips (Lumen additions) */
+/* status line while hovering / dragging lines, editing tips (Celestory additions) */
 .wbi-mv__status { position: absolute; left: 50%; bottom: 54px; transform: translateX(-50%); max-width: calc(100% - 40px); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: rgba(37, 36, 35, .88); color: #fff; font-size: 12px; padding: 5px 12px; border-radius: 4px; pointer-events: none; box-shadow: 0 1.6px 3.6px rgba(0,0,0,.16); }
 .wbi-mv__tips { position: absolute; left: 12px; top: calc(var(--wbi-mv-top, 0px) + 52px); width: 360px; max-width: calc(100% - 24px); background: var(--wbi-bg, #fff); border: 1px solid var(--wbi-border, #e1dfdd); border-radius: var(--wbi-radius, 4px); box-shadow: 0 6.4px 14.4px rgba(0,0,0,.13), 0 1.2px 3.6px rgba(0,0,0,.1); font-size: 12px; color: var(--wbi-fg, #252423); z-index: 3; }
 .wbi-mv__tipshead { display: flex; align-items: center; justify-content: space-between; padding: 6px 6px 2px 12px; font-weight: 600; font-size: 13px; }

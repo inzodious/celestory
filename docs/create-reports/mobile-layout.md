@@ -3,18 +3,18 @@
 > **Applies to:** Creators
 
 The mobile layout is a second, portrait arrangement of a report page for phones. You place the page's visuals on a
-phone canvas and can format them differently for the phone. This article shows how to build a mobile layout in Lumen.
+phone canvas and can format them differently for the phone. This article shows how to build a mobile layout in Celestory.
 
 ![The mobile layout of the Overview page: a phone canvas with the Sales by category donut and the Sales by country bar chart placed on it, and the Page visuals pane listing the page's visuals with a green check next to the two placed ones.](../images/create-reports/mobile-layout-phone-canvas.png)
 
 ## Prerequisites
 
-- A report open in Lumen, in edit mode. The steps use the **Overview** page of the built-in sample.
+- A report open in Celestory, in edit mode. The steps use the **Overview** page of the built-in sample.
 
 ## Open the mobile layout
 
 Select **View > Mobile layout** (in the **Mobile** group), or the phone icon (**Mobile layout**) of the layout switch
-at the bottom right of the canvas. Lumen shows:
+at the bottom right of the canvas. Celestory shows:
 
 - the **phone canvas**, empty for a page without a mobile layout, with three controls below it: **Gridlines**,
   **Snap to grid** and **Lock visuals**;
@@ -57,9 +57,9 @@ appears next to the note; select it to drop them.
 
 ## How the mobile layout is saved
 
-Lumen writes the phone positions and the phone-only formatting into each visual's `mobile.json` file in the report,
+Celestory writes the phone positions and the phone-only formatting into each visual's `mobile.json` file in the report,
 which is where Power BI Desktop keeps them. A visual that is not on the phone layout has no phone position. Opening a
-Lumen-made mobile layout in Power BI Desktop has not been verified.
+Celestory-made mobile layout in Power BI Desktop has not been verified.
 
 ## Considerations and limitations
 

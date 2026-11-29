@@ -3,10 +3,10 @@
  * value's index in the dictionary, 2 = BLANK). The inverse of `parseDictionary` + `decodeColumn` in
  * `../../datamodel/`.
  *
- * Lumen writes every column hash-encoded. Power BI chooses between hash and value encoding per column; both occur for
+ * Celestory writes every column hash-encoded. Power BI chooses between hash and value encoding per column; both occur for
  * every data type in real files (all seven Microsoft samples and a November 2025 Desktop file), and a hash-encoded
  * column needs no `.hidx` hash index (only value-encoded columns carry one), so hash encoding keeps the set of file
- * kinds Lumen writes small.
+ * kinds Celestory writes small.
  *
  * Storage per data type (every real file examined; `DictionaryStorage.DataType` / `ColumnStorage.Statistics_DBType` /
  * `Statistics_XMType` in brackets):

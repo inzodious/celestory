@@ -214,7 +214,7 @@
   },
   "annotations": [
     {
-      "name": "Lumen_SampleData",
+      "name": "Celestory_SampleData",
       "value": "{\"query\":{\"queryState\":{\"Data\":{\"projections\":[{\"field\":{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Entity\":\"_Ledger\"}},\"Property\":\"Singles Note\"}},\"queryRef\":\"_Ledger.Singles Note\",\"nativeQueryRef\":\"Singles Note\"}]}}}}"
     }
   ]

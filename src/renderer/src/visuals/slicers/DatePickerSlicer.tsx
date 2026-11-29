@@ -128,7 +128,7 @@ export function DatePickerSlicer(p: Props) {
     ctx.setSlicerFilter(pickerFilter(field, next, anchors, now, opts))
   }
 
-  const galleryOpen = p.visualJson?.__lumenGalleryOpen as 'manual' | 'relative' | undefined
+  const galleryOpen = p.visualJson?.__celestoryGalleryOpen as 'manual' | 'relative' | undefined
   const [open, setOpen] = useState<false | 'manual' | 'relative'>(galleryOpen ?? false)
   const btnRef = useRef<HTMLButtonElement>(null)
   const [drag, setDrag] = useState<[number | undefined, number | undefined] | null>(null)

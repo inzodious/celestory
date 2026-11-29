@@ -1,6 +1,6 @@
 /**
  * Runs a universe: builds the GenContext, prepends the framework's conformed date (and time)
- * dimensions, type-checks every row against its TableSpec and converts rows to the Lumen
+ * dimensions, type-checks every row against its TableSpec and converts rows to the Celestory
  * `TableData` contract. `collectUniverse` materialises everything in memory (tiny/small scale,
  * tests, in-app samples); the Node writer streams batches instead.
  */

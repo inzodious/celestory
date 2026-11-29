@@ -1,5 +1,5 @@
 /**
- * Gradient tab of the color picker (Lumen-only, core/report/gradientFill.ts): a preview bar with draggable stops,
+ * Gradient tab of the color picker (Celestory-only, core/report/gradientFill.ts): a preview bar with draggable stops,
  * the selected stop's color (theme swatches + hex), its position, the gradient type and angle.
  */
 import { useRef, useState } from 'react'

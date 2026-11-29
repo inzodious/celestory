@@ -10,11 +10,11 @@ page.
 
 ## Prerequisites
 
-- A report open in Lumen. The steps use the built-in sample (**File > New > Sample report**, or start Lumen with the
+- A report open in Celestory. The steps use the built-in sample (**File > New > Sample report**, or start Celestory with the
   sample).
 - Edit mode (the default). In reading view (**View > Reading view**) you can use slicers but not add or format them.
 
-## Slicer types in Lumen
+## Slicer types in Celestory
 
 The Visualizations pane offers several slicer visuals. They all filter the page the same way; they differ in how they
 look and what they write to the report file.
@@ -38,7 +38,7 @@ article uses the classic **Slicer**, which is the one most reports use.
 4. In the **Data** pane, select the check box of the column to filter on, for example **Product > Category**. You can
    also drag the column into the slicer's **Field** well.
 
-The slicer lists the column's values. Lumen picks the starting style from the column's data type, the way Power BI
+The slicer lists the column's values. Celestory picks the starting style from the column's data type, the way Power BI
 Desktop does:
 
 | Column type | Starting style |
@@ -117,7 +117,7 @@ lists every property):
 | **Date range** | **Include today** and **Anchor date** for relative styles |
 | **Numeric inputs**, **Date inputs** | Font and background of the range boxes |
 | **Button (date picker)**, **Text — date range (date picker)**, **Text — relative summary (date picker)** | Parts of the **Date picker** style |
-| **Lumen options** | Lumen-only extras (see below) |
+| **Celestory options** | Celestory-only extras (see below) |
 
 Container formatting (title, background, border, shadow) is on the **General** tab, as for every visual: see
 [Visual titles, borders and backgrounds](visual-titles-borders-and-backgrounds.md).
@@ -125,10 +125,10 @@ Container formatting (title, background, border, shadow) is on the **General** t
 To add a search box to a list or dropdown slicer, turn on **Options > Search**, or right-click the slicer and select
 **Search**.
 
-### Lumen options
+### Celestory options
 
-The **Lumen options** card adds behavior Power BI Desktop does not have. These properties are saved in a
-`lumenSlicer` object in the visual's definition; Power BI Desktop is designed to ignore objects it does not know, but
+The **Celestory options** card adds behavior Power BI Desktop does not have. These properties are saved in a
+`celestorySlicer` object in the visual's definition; Power BI Desktop is designed to ignore objects it does not know, but
 this has not been verified, and Power BI will not apply them.
 
 - **Dropdown summary**: what a closed dropdown shows when several values are selected: **Power BI ("Multiple
@@ -155,7 +155,7 @@ this has not been verified, and Power BI will not apply them.
 
 - There is no separate **Tile** entry in **Style**. Use **Options > Orientation > Horizontal** (which is what Power BI
   saves for tiles in older reports).
-- The **Lumen options** card is a Lumen addition.
+- The **Celestory options** card is a Celestory addition.
 - Slicer items are computed the way Power BI's slicer query does: values of the column, without a measure, so two
   slicers on two dimension tables do not filter each other's lists. Add a visual-level filter on a measure to the
   slicer to keep only items with data.

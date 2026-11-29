@@ -1,5 +1,5 @@
 /**
- * Docker helpers for the live connector integration tests (LUMEN_IT=1): start a throwaway container
+ * Docker helpers for the live connector integration tests (CELESTORY_IT=1): start a throwaway container
  * with a random host port, wait until it answers, remove it afterwards.
  */
 import { execFileSync } from 'node:child_process'
@@ -32,7 +32,7 @@ export interface Container {
 
 /** Runs `image` detached with `containerPort` published on a random 127.0.0.1 port. */
 export function startContainer(opts: { name: string; image: string; port: number; env?: Record<string, string>; args?: string[]; cmd?: string[] }): Container {
-  const name = `lumen-it-${opts.name}-${process.pid}`
+  const name = `celestory-it-${opts.name}-${process.pid}`
   try {
     execFileSync('docker', ['rm', '-f', name], { stdio: 'pipe' })
   } catch {

@@ -39,7 +39,7 @@ export function genericSampleEngine(): QueryEngine {
   return genericEngine
 }
 
-/** The engine of a report's sample dataset (`sampleData.lumen.json`), or null when it has none or it can't be read. */
+/** The engine of a report's sample dataset (`sampleData.celestory.json`), or null when it has none or it can't be read. */
 export function reportSampleEngine(sidecarText: string | undefined): QueryEngine | null {
   if (!sidecarText) return null
   if (reportEngines.has(sidecarText)) return reportEngines.get(sidecarText)!

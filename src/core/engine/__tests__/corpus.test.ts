@@ -1,7 +1,7 @@
 /**
- * DAX engine over a local corpus of PBIP semantic models (location from LUMEN_CORPUS_DIR only; skipped when unset).
+ * DAX engine over a local corpus of PBIP semantic models (location from CELESTORY_CORPUS_DIR only; skipped when unset).
  * Assertions are generic: every DAX expression parses, uses only known functions, and every measure evaluates
- * against small synthetic data with relationship-consistent keys. Set LUMEN_CORPUS_VERBOSE=1 to print details.
+ * against small synthetic data with relationship-consistent keys. Set CELESTORY_CORPUS_VERBOSE=1 to print details.
  */
 import { describe, expect, it } from 'vitest'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
@@ -12,8 +12,8 @@ import type { DataStore, Scalar } from '../../model/data'
 import { parseExpression, walk, FUNCTIONS } from '../../dax/tabular'
 import { createEngine } from '../engine'
 
-const CORPUS = process.env.LUMEN_CORPUS_DIR
-const VERBOSE = !!process.env.LUMEN_CORPUS_VERBOSE
+const CORPUS = process.env.CELESTORY_CORPUS_DIR
+const VERBOSE = !!process.env.CELESTORY_CORPUS_VERBOSE
 
 function findDirs(root: string, suffix: string): string[] {
   const out: string[] = []
@@ -159,7 +159,7 @@ describe.skipIf(!CORPUS || !existsSync(CORPUS))('DAX engine over the corpus', ()
     const timing = { calc: 0, groups: 0 }
     const byMessage = new Map<string, number>()
     const note = (raw: string, scrubbed: string) => {
-      const k = process.env.LUMEN_CORPUS_RAW ? raw.slice(0, 300) : scrubbed
+      const k = process.env.CELESTORY_CORPUS_RAW ? raw.slice(0, 300) : scrubbed
       byMessage.set(k, (byMessage.get(k) ?? 0) + 1)
     }
     const scrub = (msg: string) => msg.replace(/'[^']*'|\[[^\]]*\]|"[^"]*"/g, '…').slice(0, 140)

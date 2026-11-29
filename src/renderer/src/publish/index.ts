@@ -37,7 +37,7 @@ export interface PublishPrefs {
   motion: boolean
 }
 
-const PREFS_KEY = 'lumen.publish'
+const PREFS_KEY = 'celestory.publish'
 
 function readPrefs(): PublishPrefs {
   const fallback: PublishPrefs = { target: 'folder', trimData: true, stripQueries: true, motion: true }
@@ -85,7 +85,7 @@ export interface PublishRunOptions extends PublishOptions {
   path?: string
   /** saved destinations: the dashboard's folder, site or project name there */
   site?: string
-  /** Lumen Server: who may open the dashboard (absent: keep the server's setting) */
+  /** Celestory Server: who may open the dashboard (absent: keep the server's setting) */
   access?: { mode: 'public' | 'password' | 'users'; password?: string }
   /** write into a folder that holds other files without asking */
   replace?: boolean
@@ -107,7 +107,7 @@ export async function publishReport(opts: PublishRunOptions): Promise<PublishRes
   const host = window.wbi.publish
   if (!project?.report || publishing) return null
   if (!host) {
-    toast({ kind: 'error', title: 'Publish failed', message: 'This build of Lumen cannot publish dashboards.' })
+    toast({ kind: 'error', title: 'Publish failed', message: 'This build of Celestory cannot publish dashboards.' })
     return null
   }
   const title = (opts.title ?? '').trim() || project.name
@@ -134,7 +134,7 @@ export async function publishReport(opts: PublishRunOptions): Promise<PublishRes
         useApp.getState().setBusy(null)
         const choice = await confirmDialog({
           title: 'Publish into this folder?',
-          message: `${target} already holds other files. Publishing writes index.html, an assets folder, report.wbi and lumen-publish.json into it, replacing files with those names.`,
+          message: `${target} already holds other files. Publishing writes index.html, an assets folder, report.wbi and celestory-publish.json into it, replacing files with those names.`,
           buttons: ['Publish', 'Cancel'],
           primary: 0
         })

@@ -89,8 +89,8 @@ const VISUAL_CALC = new Set(['RUNNINGSUM', 'MOVINGAVERAGE', 'PREVIOUS', 'NEXT', 
 /** Introductory notes per category page (facts about the whole category). */
 const CATEGORY_INTRO: Record<string, string> = {
   'Time intelligence':
-    "Classic (date-column based) time intelligence is implemented. The week-based functions (DATESWTD, TOTALWTD, STARTOFWEEK, …) work only with Power BI's calendar-based time intelligence, which Lumen does not implement. See [Time intelligence](../../dax/time-intelligence.md).",
-  INFO: "The INFO functions query the metadata of Power BI's Analysis Services engine. Lumen has no such engine and implements none of them. To inspect a model, use Model view and the Properties pane.",
+    "Classic (date-column based) time intelligence is implemented. The week-based functions (DATESWTD, TOTALWTD, STARTOFWEEK, …) work only with Power BI's calendar-based time intelligence, which Celestory does not implement. See [Time intelligence](../../dax/time-intelligence.md).",
+  INFO: "The INFO functions query the metadata of Power BI's Analysis Services engine. Celestory has no such engine and implements none of them. To inspect a model, use Model view and the Properties pane.",
   Financial: 'No financial function is implemented.',
   Statistical: 'The probability distribution functions (NORM.DIST, T.DIST, …) and LINEST / LINESTX are not implemented.'
 }
@@ -141,19 +141,19 @@ it('generates the DAX function support reference', () => {
       return `| ${esc(n)} | ${st} | ${esc(NOTES[n]?.note ?? '')} |`
     })
     summary.push({ cat, total: names.length, impl, partial, missing })
-    let md = header(`DAX ${cat === 'INFO' ? 'INFO' : cat.toLowerCase()} functions in Lumen`)
-    md += `Support status, in Lumen's DAX engine, of every function that Microsoft's DAX reference lists under **${cat} functions**: `
+    let md = header(`DAX ${cat === 'INFO' ? 'INFO' : cat.toLowerCase()} functions in Celestory`)
+    md += `Support status, in Celestory's DAX engine, of every function that Microsoft's DAX reference lists under **${cat} functions**: `
     md += `${impl} implemented, ${partial} partial and ${missing} not implemented, out of ${names.length}.\n\n`
     if (CATEGORY_INTRO[cat]) md += `${CATEGORY_INTRO[cat]}\n\n`
     md += '| Function | Status | Notes |\n|---|---|---|\n' + rows.join('\n') + '\n\n'
-    md += '## Related content\n\n- [DAX function support (all categories)](../dax-function-support.md)\n- [Known differences from the Power BI engine](../../dax/known-differences-from-the-power-bi-engine.md)\n- [DAX in Lumen](../../dax/dax-in-lumen-overview.md)\n'
+    md += '## Related content\n\n- [DAX function support (all categories)](../dax-function-support.md)\n- [Known differences from the Power BI engine](../../dax/known-differences-from-the-power-bi-engine.md)\n- [DAX in Celestory](../../dax/dax-in-celestory-overview.md)\n'
     writeFileSync(join(OUT_DIR, `${slug(cat)}.md`), md)
   }
 
-  // ---- functions Lumen implements that Microsoft's list does not contain ---------------------------------------------
+  // ---- functions Celestory implements that Microsoft's list does not contain ---------------------------------------------
   const extras = [...implemented].filter((n) => !msNames.has(n)).sort()
   const extraRows = extras.map((n) => {
-    const kind = VISUAL_CALC.has(n) ? 'Visual calculation' : n === 'TOPNSKIP' ? 'Power BI internal' : 'Lumen extension'
+    const kind = VISUAL_CALC.has(n) ? 'Visual calculation' : n === 'TOPNSKIP' ? 'Power BI internal' : 'Celestory extension'
     return `| ${esc(n)} | ${kind} | ${esc(NOTES[n]?.note ?? '')} |`
   })
 
@@ -163,7 +163,7 @@ it('generates the DAX function support reference', () => {
   // ---- main page ----------------------------------------------------------------------------------------------------
   const tot = summary.reduce((a, s) => ({ total: a.total + s.total, impl: a.impl + s.impl, partial: a.partial + s.partial, missing: a.missing + s.missing }), { total: 0, impl: 0, partial: 0, missing: 0 })
   let md = header('DAX function support')
-  md += "This reference lists which DAX functions Lumen's DAX engine implements. Use it to check whether a measure written for Power BI Desktop evaluates in Lumen, and where results can differ.\n\n"
+  md += "This reference lists which DAX functions Celestory's DAX engine implements. Use it to check whether a measure written for Power BI Desktop evaluates in Celestory, and where results can differ.\n\n"
   md += "> [!NOTE]\n> This page and its category pages are generated from the engine's function registry by `scripts/docs/gen-dax-function-support.gen.ts`. "
   md += `The comparison list is the table of contents of Microsoft's DAX function reference (<${ms.source}>), retrieved on ${ms.retrievedAt}; `
   md += 'a function Microsoft added after that date is missing from these tables. To refresh both, run `node scripts/docs/gen-dax-m-fetch-microsoft-lists.mjs`, then `npx vitest run --config scripts/docs/gen-dax-m-connector.vitest.config.ts gen-dax`.\n\n'
@@ -180,8 +180,8 @@ it('generates the DAX function support reference', () => {
   md += "## Functions not in Microsoft's list\n\n"
   md += `The engine also accepts ${extras.length} functions that the comparison list does not contain:\n\n`
   md += '- **Visual calculation**: functions Microsoft documents with visual calculations rather than in the DAX function list. They work only inside a visual calculation.\n'
-  md += '- **Power BI internal**: functions that Power BI writes into its own generated queries; Lumen accepts them so that copied queries run.\n'
-  md += "- **Lumen extension**: Excel-style functions the engine accepts but Microsoft's DAX reference does not document. Do not use them in a model you also open in Power BI Desktop: it is not expected to accept them.\n\n"
+  md += '- **Power BI internal**: functions that Power BI writes into its own generated queries; Celestory accepts them so that copied queries run.\n'
+  md += "- **Celestory extension**: Excel-style functions the engine accepts but Microsoft's DAX reference does not document. Do not use them in a model you also open in Power BI Desktop: it is not expected to accept them.\n\n"
   md += '| Function | Kind | Notes |\n|---|---|---|\n' + extraRows.join('\n') + '\n\n'
   md += '## Statements and keywords\n\n'
   md += "These are part of the language rather than functions, and are supported: `VAR` / `RETURN`, `EVALUATE`, `DEFINE` with `MEASURE`, `VAR`, `TABLE`, `COLUMN` and `FUNCTION`, `ORDER BY`, `START AT`, the `IN` operator and table constructors `{ … }`. "
@@ -190,7 +190,7 @@ it('generates the DAX function support reference', () => {
     md += '## Autocomplete entries without an implementation\n\n'
     md += `The DAX editor's autocomplete offers ${catalogOnly.length} function${catalogOnly.length === 1 ? '' : 's'} that the engine does not implement: ${catalogOnly.map((n) => `\`${n}\``).join(', ')}. A formula that uses ${catalogOnly.length === 1 ? 'it' : 'them'} fails when it is evaluated.\n\n`
   }
-  md += '## Related content\n\n- [DAX in Lumen](../dax/dax-in-lumen-overview.md)\n- [Known differences from the Power BI engine](../dax/known-differences-from-the-power-bi-engine.md)\n- [Troubleshoot a measure](../dax/troubleshoot-a-measure.md)\n- [M function support](m-function-support.md)\n- [DAX function reference on Microsoft Learn](https://learn.microsoft.com/dax/dax-function-reference)\n'
+  md += '## Related content\n\n- [DAX in Celestory](../dax/dax-in-celestory-overview.md)\n- [Known differences from the Power BI engine](../dax/known-differences-from-the-power-bi-engine.md)\n- [Troubleshoot a measure](../dax/troubleshoot-a-measure.md)\n- [M function support](m-function-support.md)\n- [DAX function reference on Microsoft Learn](https://learn.microsoft.com/dax/dax-function-reference)\n'
   writeFileSync(OUT_MAIN, md)
 
   console.log(`categories: ${categories.length}; implemented ${tot.impl}/${tot.total}; partial ${tot.partial}; extras ${extras.length}; catalog-only ${catalogOnly.join(',')}`)

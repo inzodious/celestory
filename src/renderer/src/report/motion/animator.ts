@@ -1,5 +1,5 @@
 /**
- * Visual animations (Lumen extension of Power BI's load / filter animations), driven from the DOM a visual renders.
+ * Visual animations (Celestory extension of Power BI's load / filter animations), driven from the DOM a visual renders.
  *
  * One `VisualAnimator` watches a visual container's content with a MutationObserver. It acts only while armed:
  *  - `enter` (the visual appeared: page load, page change, new visual): marks that the renderer added play their entrance

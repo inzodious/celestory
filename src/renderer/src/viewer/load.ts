@@ -1,6 +1,6 @@
 /**
- * Loading a published dashboard: `lumen-publish.json` next to the page names the bundle; the bundle is a `.wbi`.
- * `?src=<folder or manifest URL>` points the viewer at another dashboard (Lumen Server's shared viewer).
+ * Loading a published dashboard: `celestory-publish.json` next to the page names the bundle; the bundle is a `.wbi`.
+ * `?src=<folder or manifest URL>` points the viewer at another dashboard (Celestory Server's shared viewer).
  */
 import { openWbi } from '@core/io/open'
 import { PUBLISH_MANIFEST, type PublishManifest } from '@core/publish/bundle'
@@ -56,7 +56,7 @@ async function readBytes(res: Response, total: number, onProgress?: (fraction: n
 
 export async function loadDashboard(url: string, onProgress?: (fraction: number) => void): Promise<LoadedDashboard> {
   const manifest = (await (await fetchOk(url)).json()) as PublishManifest
-  if (manifest?.format !== 'lumen-publish') throw new Error('This folder does not hold a published Lumen dashboard.')
+  if (manifest?.format !== 'celestory-publish') throw new Error('This folder does not hold a published Celestory dashboard.')
   const bytes = await readBytes(await fetchOk(new URL(manifest.bundle, url).href), manifest.bytes, onProgress)
   return { manifest, bytes, project: await openDashboard(manifest, bytes) }
 }

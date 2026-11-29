@@ -17,7 +17,7 @@
  *
  * The schema's third method, `BestSplit`, is read as `MaxSplit` (Power BI Desktop writes Max/Min).
  * An AI level's `queryRefs` holds the field chosen when it was last computed; Power BI re-runs the split
- * whenever the path or the filter context changes, and so does Lumen (see resolveAiField in query.ts).
+ * whenever the path or the filter context changes, and so does Celestory (see resolveAiField in query.ts).
  */
 import type { Scalar } from '@core/model/data'
 import { literalExpr, literalValue, type SQExpr } from '@core/report/sq'

@@ -28,7 +28,7 @@ interface Stored {
   updatedAt: number
 }
 
-export const DESTINATION_KINDS: PublishDestinationKind[] = ['github-pages', 'netlify', 'cloudflare-pages', 's3', 'lumen-server']
+export const DESTINATION_KINDS: PublishDestinationKind[] = ['github-pages', 'netlify', 'cloudflare-pages', 's3', 'celestory-server']
 
 export class DestinationStore {
   private entries: Map<string, DestinationEntry> | null = null

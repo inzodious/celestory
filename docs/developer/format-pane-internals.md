@@ -65,7 +65,7 @@ export interface BagTarget {
 - `raw`: the resolved stored value, explicit then theme (`target.resolveRaw`, which is `rawProp()` from `core/report/props.ts`);
 - `value`: what the control shows.
 
-The order for `value` is: explicit value, theme `visualStyles`, the renderer's own default (`target.defaults`), the card definition's `default`, and finally nothing, which numeric and dropdown controls show as **Auto** and color pickers as the "no color" swatch. Power BI never shows an empty box for a property the visual draws with, and neither should Lumen.
+The order for `value` is: explicit value, theme `visualStyles`, the renderer's own default (`target.defaults`), the card definition's `default`, and finally nothing, which numeric and dropdown controls show as **Auto** and color pickers as the "no color" swatch. Power BI never shows an empty box for a property the visual draws with, and neither should Celestory.
 
 ### Writing: `writeProp`
 
@@ -93,7 +93,7 @@ Values are wrapped as PBIR literals by `wrapFor()`: booleans as `true` / `false`
 
 An objects bag holds, per object, an array of entries `{ properties, selector? }`. `setRaw()` delegates to `writeEntryProp()` in `src/core/report/entries.ts`, the single rule every writer shares (Format pane, conditional formatting, built-in icons, `setObjectProp`):
 
-- `selector: { id: 'default' }` and no selector are the same group. Current Power BI writes `{ id: 'default' }` for the new card's and other new-format visuals' general formatting; older reports and Lumen leave the selector out; every reader treats them alike.
+- `selector: { id: 'default' }` and no selector are the same group. Current Power BI writes `{ id: 'default' }` for the new card's and other new-format visuals' general formatting; older reports and Celestory leave the selector out; every reader treats them alike.
 - A value goes into the **first** entry of the selector's group, the one readers reach first, or into a new entry when the group is empty; copies in later entries of the group are removed.
 - Clearing removes the property from every entry of the group.
 
@@ -130,12 +130,12 @@ The **fx** button appears on a row when `cfKindFor()` (`cf/target.ts`) returns a
 
 `findCF()` and `writeCF()` read and write the value; `cf/rules.ts` builds and parses the PBIR shapes Power BI writes for **Field value**, **Gradient** (`FillRule`), **Rules** (`Conditional`), icons and data bars. Parsing is lossless: what the editor does not model is kept and written back unchanged.
 
-`cfRendered(visualType, target)` says whether Lumen's renderer evaluates the fx value of a target. When it does not, the fx dialog shows "Saved in Power BI format. Lumen doesn't preview conditional formatting on this property yet." The renderer side lives in `visuals/common/conditionalFormatting.ts`, `visuals/common/color.ts` and, for container colors, `report/containerCF.ts`.
+`cfRendered(visualType, target)` says whether Celestory's renderer evaluates the fx value of a target. When it does not, the fx dialog shows "Saved in Power BI format. Celestory doesn't preview conditional formatting on this property yet." The renderer side lives in `visuals/common/conditionalFormatting.ts`, `visuals/common/color.ts` and, for container colors, `report/containerCF.ts`.
 
 ## Considerations and limitations
 
 - `cfRendered()` treats `dataPoint.fill` as rendered for every visual type. A new visual that offers a `dataPoint.fill` color row should evaluate its fx value (as the charts do through `buildCategorical`) or set `conditional: false` on the property, or the dialog will not warn that nothing is drawn.
-- Gradient and rule bounds of type **Percent** and **Percentile** are not offered, because Lumen's evaluators do not compute the visual-level aggregates Power BI encodes for them (stated in `cf/rules.ts`).
+- Gradient and rule bounds of type **Percent** and **Percentile** are not offered, because Celestory's evaluators do not compute the visual-level aggregates Power BI encodes for them (stated in `cf/rules.ts`).
 - The pane writes every number as a double literal (`3D`), also for properties Power BI itself writes as integers (`3L`). How Power BI Desktop reads such a value back has not been verified.
 - A theme-set value is shown as the theme's value, not compared with the renderer: pane and renderer resolve it through the same `props.ts` code.
 

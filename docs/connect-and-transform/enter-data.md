@@ -23,7 +23,7 @@ None. The table can be created in a new report or added to an open one.
 
 ## How the data is stored
 
-Lumen writes the query Power BI Desktop writes for entered data: the rows are serialized as JSON, compressed and encoded in Base64 inside the query, every column is declared as text, and a **Changed Type** step converts the columns to the types Lumen detects from the values (whole number, decimal number, date, true/false or text):
+Celestory writes the query Power BI Desktop writes for entered data: the rows are serialized as JSON, compressed and encoded in Base64 inside the query, every column is declared as text, and a **Changed Type** step converts the columns to the types Celestory detects from the values (whole number, decimal number, date, true/false or text):
 
 ```powerquery
 let
@@ -43,11 +43,11 @@ in
 ## Considerations and limitations
 
 - Enter data is meant for small tables. All rows are kept inside the query text.
-- Sample data never replaces the rows of an entered table: when Lumen generates [sample data](sample-data.md), it decodes these rows and uses them as they are.
+- Sample data never replaces the rows of an entered table: when Celestory generates [sample data](sample-data.md), it decodes these rows and uses them as they are.
 
 ## Differences from Power BI Desktop
 
-- The dialog is titled **Create Table** and has **Load** and **Edit** buttons, as in Power BI Desktop. Lumen detects column types from the values at once; the generated query matches Power BI's format, so the table can be opened in Power BI Desktop (designed to; not verified).
+- The dialog is titled **Create Table** and has **Load** and **Edit** buttons, as in Power BI Desktop. Celestory detects column types from the values at once; the generated query matches Power BI's format, so the table can be opened in Power BI Desktop (designed to; not verified).
 
 ## Related content
 

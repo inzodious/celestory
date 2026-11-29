@@ -35,14 +35,14 @@ describe('sample spec annotations', () => {
     const r: any = {}
     expect(reportSampleDataOn(r)).toBe(false)
     setReportSampleData(r, true)
-    expect(r.annotations).toEqual([{ name: 'Lumen_SampleData', value: 'on' }])
+    expect(r.annotations).toEqual([{ name: 'Celestory_SampleData', value: 'on' }])
     expect(reportSampleDataOn(r)).toBe(true)
     setReportSampleData(r, false)
     expect(reportSampleDataOn(r)).toBe(false)
   })
 
   it('visual spec: stored as JSON next to other annotations; off keeps the query', () => {
-    const v: any = { annotations: [{ name: 'Lumen_Style', value: '{}' }], visual: { visualType: 'donutChart' } }
+    const v: any = { annotations: [{ name: 'Celestory_Style', value: '{}' }], visual: { visualType: 'donutChart' } }
     const query = { queryState: { Category: { projections: [{ field: { Column: { Expression: { SourceRef: { Entity: 'T' } }, Property: 'C' } }, queryRef: 'T.C' }] } } }
     setVisualSampleSpec(v, { query })
     expect(v.annotations).toHaveLength(2)
@@ -52,12 +52,12 @@ describe('sample spec annotations', () => {
     setVisualSampleOff(v, false)
     expect(visualSampleSpec(v)).toEqual({ query })
     setVisualSampleSpec(v, undefined)
-    expect(v.annotations).toEqual([{ name: 'Lumen_Style', value: '{}' }])
+    expect(v.annotations).toEqual([{ name: 'Celestory_Style', value: '{}' }])
   })
 
   it('ignores a malformed spec', () => {
-    expect(visualSampleSpec({ annotations: [{ name: 'Lumen_SampleData', value: 'not json' }] })).toBeUndefined()
-    expect(visualSampleSpec({ annotations: [{ name: 'Lumen_SampleData', value: '{"query":{"x":1}}' }] })).toEqual({})
+    expect(visualSampleSpec({ annotations: [{ name: 'Celestory_SampleData', value: 'not json' }] })).toBeUndefined()
+    expect(visualSampleSpec({ annotations: [{ name: 'Celestory_SampleData', value: '{"query":{"x":1}}' }] })).toEqual({})
   })
 
   it('fields: a visual has fields only when a role has a projection', () => {
@@ -90,7 +90,7 @@ describe('sample spec annotations', () => {
 
 describe('sample dataset', () => {
   const ds: SampleDataset = {
-    $lumen: 'sampleData',
+    $celestory: 'sampleData',
     version: 1,
     tables: [
       { name: 'Facts', columns: [{ name: 'Month', type: 'string', sortBy: 'MonthNo' }, { name: 'MonthNo', type: 'int64', hidden: true }, { name: 'Day', type: 'dateTime' }, { name: 'Amount', type: 'double' }], rows: [['Feb', 2, '2025-02-01', 5], ['Jan', 1, '2025-01-01', 3], ['Jan', 1, '2025-01-15', 4]] },
@@ -105,7 +105,7 @@ describe('sample dataset', () => {
 
   it('round-trips and rejects other files', () => {
     expect(parseSampleDataset(serializeSampleDataset(ds))).toEqual(ds)
-    expect(parseSampleDataset('{"$lumen":"diagramLayout"}')).toBeUndefined()
+    expect(parseSampleDataset('{"$celestory":"diagramLayout"}')).toBeUndefined()
     expect(parseSampleDataset('nope')).toBeUndefined()
     expect(parseSampleDataset(undefined)).toBeUndefined()
   })

@@ -7,23 +7,23 @@
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { Page } from 'playwright-core'
-import { dataPaneRow, deselectAll, lumenEval, settle, useLumen, waitIdle } from './harness'
+import { dataPaneRow, deselectAll, celestoryEval, settle, useCelestory, waitIdle } from './harness'
 
-const SHOTS = process.env['LUMEN_E2E_SHOTS'] ?? ''
+const SHOTS = process.env['CELESTORY_E2E_SHOTS'] ?? ''
 const samples = (page: Page) => page.locator('.wbi-page .wbi-vc[data-sample]')
-const errors = (page: Page) => lumenEval(page, (l) => l.errors.filter((e) => !/Warning:/.test(e)))
+const errors = (page: Page) => celestoryEval(page, (l) => l.errors.filter((e) => !/Warning:/.test(e)))
 
 async function viewTab(page: Page) {
   await page.locator('.wbi-ribbon [role="tab"]', { hasText: /^View$/ }).click()
 }
 
 describe('sample data on a template', () => {
-  const lumen = useLumen({ route: { template: 'boardroom' } })
+  const celestory = useCelestory({ route: { template: 'boardroom' } })
 
   it('has no data tables, only _measures_kpi and _measures_format; its empty visuals draw the designed sample', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     await waitIdle(page)
-    const model = await lumenEval(page, (l) => {
+    const model = await celestoryEval(page, (l) => {
       const p = l.useApp.getState().project!
       return { tables: p.model.tables.map((t) => t.name), queries: p.report!.pages.flatMap((pg) => pg.visuals).filter((v) => v.json.visual?.query).length }
     })
@@ -38,7 +38,7 @@ describe('sample data on a template', () => {
   })
 
   it('View ▸ Sample data hides every sample and brings them back', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     const before = await samples(page).count()
     await viewTab(page)
     const toggle = page.locator('.wbi-ribbon').getByRole('button', { name: 'Sample data', exact: true })
@@ -51,7 +51,7 @@ describe('sample data on a template', () => {
   })
 
   it('clears one visual’s sample from its context menu and shows it again', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     const target = samples(page).first()
     const name = (await target.getAttribute('data-visual'))!
     const vc = page.locator(`.wbi-page .wbi-vc[data-visual="${name}"]`)
@@ -66,11 +66,11 @@ describe('sample data on a template', () => {
   })
 
   it('a field dropped into a visual replaces its sample', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     const card = page.locator('.wbi-page .wbi-vc[data-type="cardVisual"][data-sample]').first()
     const name = (await card.getAttribute('data-visual'))!
     await card.click()
-    await expect(lumenEval(page, (l) => l.useApp.getState().selectedVisuals)).resolves.toEqual([name])
+    await expect(celestoryEval(page, (l) => l.useApp.getState().selectedVisuals)).resolves.toEqual([name])
     const row = await dataPaneRow(page, ['_measures_kpi', 'kpi_blank'])
     await row.locator('.wbi-dtree__check input, .wbi-dtree__check [role="checkbox"]').first().click()
     await settle(page)
@@ -82,14 +82,14 @@ describe('sample data on a template', () => {
 })
 
 describe('sample data on a new report', () => {
-  const lumen = useLumen({ route: { sample: '1' } })
+  const celestory = useCelestory({ route: { sample: '1' } })
 
   it('a new blank report has both measure tables; an inserted chart draws a generic sample until it gets fields', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     await waitIdle(page)
     await page.locator('.wbi-page').click({ position: { x: 5, y: 5 } })
     await page.keyboard.press('Control+n')
-    await expect.poll(() => lumenEval(page, (l) => l.useApp.getState().project?.model.tables.map((t) => t.name))).toEqual(['_measures_kpi', '_measures_format'])
+    await expect.poll(() => celestoryEval(page, (l) => l.useApp.getState().project?.model.tables.map((t) => t.name))).toEqual(['_measures_kpi', '_measures_format'])
     await page.getByRole('tab', { name: 'Build visual' }).click()
     await page.getByRole('listbox', { name: 'Visual types' }).getByRole('option', { name: 'Clustered column chart', exact: true }).click()
     const vc = page.locator('.wbi-page .wbi-vc[data-type="clusteredColumnChart"]')
@@ -99,7 +99,7 @@ describe('sample data on a new report', () => {
     await vc.hover()
     await expect.poll(() => vc.locator('.wbi-vc-sample').count()).toBe(1)
     if (SHOTS) await page.screenshot({ path: join(SHOTS, 'mockup-new-report.png') })
-    await expect.poll(() => lumenEval(page, (l) => l.useApp.getState().project!.report!.pages[0].visuals[0].json.visual.query ?? null)).toBeNull()
+    await expect.poll(() => celestoryEval(page, (l) => l.useApp.getState().project!.report!.pages[0].visuals[0].json.visual.query ?? null)).toBeNull()
     expect(await errors(page)).toEqual([])
   })
 })

@@ -6,7 +6,7 @@
  * onChange receives the hex color and, when a theme swatch was picked, the ThemeDataColor
  * reference ({ colorId, percent }) so callers can store `{ expr: { ThemeDataColor } }` like PBI.
  *
- * With `onGradient`, the popover has Solid / Gradient tabs (Lumen-only gradient fills, core/report/gradientFill.ts):
+ * With `onGradient`, the popover has Solid / Gradient tabs (Celestory-only gradient fills, core/report/gradientFill.ts):
  * the Gradient tab edits `gradient` (or starts one from the current color) and the swatch shows it.
  */
 import { useEffect, useMemo, useRef, useState } from 'react'

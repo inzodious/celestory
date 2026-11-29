@@ -2,14 +2,14 @@
 
 > **Applies to:** Creators · Analysts
 
-A visual calculation is a DAX expression that Power BI stores in a visual, not in the model, and evaluates over the visual's own grid of values (its *visual matrix*). This article explains how Lumen evaluates the visual calculations in a report, which functions they can use, and how the window functions `OFFSET`, `INDEX`, `WINDOW`, `RANK` and `ROWNUMBER` with `ORDERBY`, `PARTITIONBY` and `MATCHBY` behave in Lumen.
+A visual calculation is a DAX expression that Power BI stores in a visual, not in the model, and evaluates over the visual's own grid of values (its *visual matrix*). This article explains how Celestory evaluates the visual calculations in a report, which functions they can use, and how the window functions `OFFSET`, `INDEX`, `WINDOW`, `RANK` and `ROWNUMBER` with `ORDERBY`, `PARTITIONBY` and `MATCHBY` behave in Celestory.
 
 > [!IMPORTANT]
-> Lumen evaluates and displays visual calculations that a report already contains (created in Power BI Desktop). It has no command to add or edit one. You can run them in DAX query view with Power BI's `WITH VISUAL SHAPE` query syntax, as shown below.
+> Celestory evaluates and displays visual calculations that a report already contains (created in Power BI Desktop). It has no command to add or edit one. You can run them in DAX query view with Power BI's `WITH VISUAL SHAPE` query syntax, as shown below.
 
-## How Lumen evaluates a visual calculation
+## How Celestory evaluates a visual calculation
 
-When a table, matrix or chart has visual calculations, Lumen:
+When a table, matrix or chart has visual calculations, Celestory:
 
 1. Queries the visual's fields at every level it shows: each row group level, each column group level and the totals (totals are real evaluations, as in Power BI).
 2. Builds the visual matrix from those cells. Combinations with no data get cells too (Power BI's *densify*), so a calculation such as a running total has a value where the base measure is blank.
@@ -19,7 +19,7 @@ The visual shows the calculated values next to its other fields, including in to
 
 ### Functions that only work in visual calculations
 
-| Function | What it does in Lumen |
+| Function | What it does in Celestory |
 |---|---|
 | `RUNNINGSUM`, `MOVINGAVERAGE` | Running sum and moving average along an axis |
 | `PREVIOUS`, `NEXT`, `FIRST`, `LAST` | Value of a neighbouring, the first or the last cell along an axis |
@@ -31,11 +31,11 @@ The visual shows the calculated values next to its other fields, including in to
 
 `ROWNUMBER`, `RANK`, `INDEX`, `OFFSET` and `WINDOW` also accept an axis inside a visual calculation.
 
-**Axes** are `ROWS`, `COLUMNS`, `ROWS COLUMNS` and `COLUMNS ROWS`. **Reset** (`HIGHESTPARENT`, `LOWESTPARENT`, a number, or a field reference) restarts the calculation at a level of the hierarchy. Lumen traverses cells of the same level along the axis in ascending order of the axis's group values (using a field's sort-by column when it has one).
+**Axes** are `ROWS`, `COLUMNS`, `ROWS COLUMNS` and `COLUMNS ROWS`. **Reset** (`HIGHESTPARENT`, `LOWESTPARENT`, a number, or a field reference) restarts the calculation at a level of the hierarchy. Celestory traverses cells of the same level along the axis in ascending order of the axis's group values (using a field's sort-by column when it has one).
 
 ### Example: the query Power BI sends
 
-Power BI sends a visual with calculations to the engine as a `TABLE … WITH VISUAL SHAPE` query, and Lumen's Performance analyzer shows the same form under **Copy query**. For a visual with **Year** on rows, **Total Sales**, and three calculations:
+Power BI sends a visual with calculations to the engine as a `TABLE … WITH VISUAL SHAPE` query, and Celestory's Performance analyzer shows the same form under **Copy query**. For a visual with **Year** on rows, **Total Sales**, and three calculations:
 
 ```dax
 DEFINE
@@ -93,7 +93,7 @@ With **Year** and **Quarter** on rows and these calculations:
 | Running in year | `RUNNINGSUM ( [Total Sales], HIGHESTPARENT )` |
 | Share of year | `DIVIDE ( [Total Sales], COLLAPSE ( [Total Sales], ROWS ) )` |
 
-Lumen computes, for the quarters of 2023 and 2024 (the 2025 rows follow the same pattern):
+Celestory computes, for the quarters of 2023 and 2024 (the 2025 rows follow the same pattern):
 
 | Year | Quarter | Total Sales | Running total | Running in year | Share of year |
 |---|---|---|---|---|---|
@@ -179,16 +179,16 @@ ORDER BY [Position]
 
 ## Considerations and limitations
 
-- **No authoring.** Lumen cannot add, edit or remove a visual calculation. Edit the report in Power BI Desktop, or edit the visual's PBIR JSON.
+- **No authoring.** Celestory cannot add, edit or remove a visual calculation. Edit the report in Power BI Desktop, or edit the visual's PBIR JSON.
 - **Small multiples.** A visual with visual calculations and small multiples (a `ROWPAGES` axis) is not supported and shows an error.
-- **Order along an axis.** Lumen orders cells by their group values (or the sort-by column). Whether that matches Power BI for a visual sorted by a measure has not been verified.
+- **Order along an axis.** Celestory orders cells by their group values (or the sort-by column). Whether that matches Power BI for a visual sorted by a measure has not been verified.
 - **Sorting by a visual calculation** is not supported (Power BI does not support it either).
-- **Generated query numbering.** In the query shown by **Copy query**, Lumen numbers the `IsDM<n>Total` flags by the level's position among the visual's columns; Power BI uses its internal projection index, so the names can differ. The results do not depend on it.
+- **Generated query numbering.** In the query shown by **Copy query**, Celestory numbers the `IsDM<n>Total` flags by the level's position among the visual's columns; Power BI uses its internal projection index, so the names can differ. The results do not depend on it.
 - The engine reports errors per calculation (for example a reference to a field that is not in the visual), so one failing calculation does not stop the others from being evaluated.
 
 ## Related content
 
-- [Evaluation context in Lumen](evaluation-context-in-lumen.md)
+- [Evaluation context in Celestory](evaluation-context-in-celestory.md)
 - [DAX query view](dax-query-view.md)
 - [Troubleshoot a measure](troubleshoot-a-measure.md)
 - [User-defined functions](user-defined-functions.md)

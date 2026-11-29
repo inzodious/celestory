@@ -18,7 +18,7 @@ You can save the current Model view layout as an image to put in documentation, 
    - **SVG image** (`.svg`): a vector drawing that scales without losing quality and can be edited in a vector editor.
 5. Select **Save**. A notification confirms the path: *Diagram exported to …*.
 
-If you type a name without an extension, Lumen adds `.png`.
+If you type a name without an extension, Celestory adds `.png`.
 
 ## What the image contains
 
@@ -34,7 +34,7 @@ The image shows the whole layout, not only the part visible on screen, on a ligh
 
 - The image is drawn from the layout's data, not captured from the screen: hidden fields are listed like any other field (they are not greyed), data-type icons are not drawn, and long names are shortened with an ellipsis.
 - Text uses the Segoe UI font when it is installed, otherwise a similar sans-serif font. An SVG file names the fonts rather than embedding them, so it can look slightly different on another computer.
-- An empty layout cannot be exported; Lumen shows *This layout has nothing to export.*
+- An empty layout cannot be exported; Celestory shows *This layout has nothing to export.*
 - Exporting does not change the model or the file.
 
 ## Related content

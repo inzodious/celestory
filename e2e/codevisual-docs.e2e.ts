@@ -2,17 +2,17 @@
  * The code visual documentation, run in the app: every step of the two tutorials
  * (docs/create-reports/tutorial-build-a-kpi-tile-with-html-and-css.md, tutorial-build-a-drillable-bar-list.md) and the
  * how-to's screenshots, on the built-in sample at 1440 × 900. The steps always run (they are the tutorials' test);
- * screenshots are written only when LUMEN_DOCS_IMAGES names the docs/images folder.
+ * screenshots are written only when CELESTORY_DOCS_IMAGES names the docs/images folder.
  */
 import { describe, expect, it } from 'vitest'
 import { join } from 'node:path'
 import type { FrameLocator, Page } from 'playwright-core'
-import { useLumen, waitIdle, settle, lumenEval, dataPaneRow, deselectAll, untilVisualText } from './harness'
+import { useCelestory, waitIdle, settle, celestoryEval, dataPaneRow, deselectAll, untilVisualText } from './harness'
 import { TUTORIAL_KPI } from './fixtures/codevisualTutorial'
 import { templateVisual } from './fixtures/codevisualTemplates'
 
-const IMAGES = process.env['LUMEN_DOCS_IMAGES'] ?? ''
-const TYPE = 'lumenCodeVisualC0DE5A1E7B3F4E2A9D6C8B1F0E4A7D3C'
+const IMAGES = process.env['CELESTORY_DOCS_IMAGES'] ?? ''
+const TYPE = 'celestoryCodeVisualC0DE5A1E7B3F4E2A9D6C8B1F0E4A7D3C'
 
 async function shot(page: Page, file: string, target: { selector?: string; clip?: { x: number; y: number; width: number; height: number } } = {}): Promise<void> {
   if (!IMAGES) return
@@ -40,7 +40,7 @@ async function insertCodeVisual(page: Page, template: string): Promise<string> {
 }
 
 async function codeVisuals(page: Page): Promise<string[]> {
-  return lumenEval(page, (l, t) => {
+  return celestoryEval(page, (l, t) => {
     const s = l.useApp.getState()
     return s.project!.report!.pages.find((p) => p.name === s.activePage)!.visuals.filter((v) => v.json.visual?.visualType === t).map((v) => v.name)
   }, TYPE)
@@ -85,10 +85,10 @@ async function openEditor(page: Page, visual: string): Promise<void> {
 }
 
 describe('code visual documentation', () => {
-  const lumen = useLumen({ route: { sample: '1' }, size: '1440x900' })
+  const celestory = useCelestory({ route: { sample: '1' }, size: '1440x900' })
 
   it('tutorial: build a KPI tile with HTML and CSS', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     await newPage(page)
     // 1. Insert > Code visual, KPI tile
     const v = await insertCodeVisual(page, 'KPI tile')
@@ -128,7 +128,7 @@ describe('code visual documentation', () => {
     await dlg.getByRole('button', { name: 'Apply' }).click()
     await dlg.locator('.wbi-modal__footer').getByRole('button', { name: 'Close' }).click()
     await expect.poll(() => frameOf(page, v).locator('.value').innerText()).toBe('$6,487,996')
-    await lumenEval(page, (l, n) => {
+    await celestoryEval(page, (l, n) => {
       const s = l.useApp.getState()
       s.mutateReport('place', (r: any) => {
         const x = r.pages.find((p: any) => p.name === s.activePage).visuals.find((q: any) => q.name === n)
@@ -136,21 +136,21 @@ describe('code visual documentation', () => {
       })
     }, v)
     await deselectAll(page)
-    await lumenEval(page, (l) => l.useApp.getState().setZoom(1))
+    await celestoryEval(page, (l) => l.useApp.getState().setZoom(1))
     await settle(page)
     await shot(page, 'create-reports/tutorial-build-a-kpi-tile-with-html-and-css-result.png', { selector: `.wbi-page [data-visual="${v}"]` })
-    await lumenEval(page, (l) => l.useApp.getState().setZoom(null))
+    await celestoryEval(page, (l) => l.useApp.getState().setZoom(null))
   })
 
   it('tutorial: build a drillable, selectable bar list', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     await newPage(page)
     const v = await insertCodeVisual(page, 'Bar list (drill and select)')
     for (const f of ['Category', 'Subcategory', 'Product']) await (await dataPaneRow(page, ['Product', f])).dragTo(well(page, 'Rows'))
     await (await dataPaneRow(page, ['_Measures', 'Sales', 'Total Sales'])).dragTo(well(page, 'Values'))
     await settle(page)
     await rendered(page, v)
-    await lumenEval(page, (l, n) => {
+    await celestoryEval(page, (l, n) => {
       const s = l.useApp.getState()
       s.mutateReport('place', (r: any) => {
         const x = r.pages.find((p: any) => p.name === s.activePage).visuals.find((q: any) => q.name === n)
@@ -161,18 +161,18 @@ describe('code visual documentation', () => {
     await settle(page)
     await page.mouse.move(700, 880)
     await shot(page, 'create-reports/code-visual-wells.png', { clip: { x: 48, y: 160, width: 1392, height: 740 } })
-    await lumenEval(page, (l) => l.useApp.getState().setZoom(null))
+    await celestoryEval(page, (l) => l.useApp.getState().setZoom(null))
     // a native card next to it
     await deselectAll(page)
     await page.getByRole('listbox', { name: 'Visual types' }).getByRole('option', { name: 'Card', exact: true }).first().click()
     await (await dataPaneRow(page, ['_Measures', 'Sales', 'Total Sales'])).dragTo(well(page, 'Value'))
     await settle(page)
-    const card = await lumenEval(page, (l) => {
+    const card = await celestoryEval(page, (l) => {
       const s = l.useApp.getState()
       return s.project!.report!.pages.find((p) => p.name === s.activePage)!.visuals.find((x) => /card/i.test(x.json.visual?.visualType ?? ''))!.name
     })
     // lay the two visuals out side by side (setup)
-    await lumenEval(page, (l, a) => {
+    await celestoryEval(page, (l, a) => {
       const s = l.useApp.getState()
       s.mutateReport('place', (r: any) => {
         const vs = r.pages.find((p: any) => p.name === s.activePage).visuals
@@ -190,7 +190,7 @@ describe('code visual documentation', () => {
     await clickInFrame(page, v, '.bl__row', 'Road Bikes')
     const road = await untilVisualText(page, card, (t) => t !== total && /\$/.test(t))
     expect(road).not.toBe(total)
-    await lumenEval(page, (l) => {
+    await celestoryEval(page, (l) => {
       l.useApp.getState().selectVisuals([])
       l.useApp.getState().setZoom(1)
     })
@@ -206,7 +206,7 @@ describe('code visual documentation', () => {
       const b = (await page.locator(`.wbi-page [data-visual="${card}"]`).boundingBox())!
       await shot(page, 'create-reports/tutorial-build-a-drillable-bar-list-selected.png', { clip: { x: a.x - 12, y: Math.min(a.y, b.y) - 12, width: b.x + b.width - a.x + 24, height: a.height + 24 } })
     }
-    await lumenEval(page, (l) => l.useApp.getState().setZoom(null))
+    await celestoryEval(page, (l) => l.useApp.getState().setZoom(null))
     await settle(page)
     // back up
     await clickInFrame(page, v, '[data-drill-up]')
@@ -214,7 +214,7 @@ describe('code visual documentation', () => {
   })
 
   it('how-to screenshots: picker, editor, parameters', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     await deselectAll(page)
     await page.getByRole('tab', { name: 'Build visual' }).click()
     await page.getByRole('listbox', { name: 'Visual types' }).getByRole('option', { name: 'Code visual', exact: true }).click()
@@ -238,7 +238,7 @@ describe('code visual documentation', () => {
   })
 
   it('overview screenshot: starter templates on a page', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     await newPage(page)
     const vs = [
       templateVisual('ovkpi000000000000000', 'kpi', { x: 16, y: 16, w: 300, h: 170 }),
@@ -246,7 +246,7 @@ describe('code visual documentation', () => {
       templateVisual('ovbarlist00000000000', 'barlist', { x: 16, y: 198, w: 300, h: 210 }),
       templateVisual('ovbadges000000000000', 'badges', { x: 328, y: 198, w: 290, h: 210 })
     ]
-    await lumenEval(page, (l, a) => {
+    await celestoryEval(page, (l, a) => {
       const s = l.useApp.getState()
       s.mutateReport('overview', (r: any) => {
         const p = r.pages.find((x: any) => x.name === s.activePage)
@@ -259,6 +259,6 @@ describe('code visual documentation', () => {
     const pg = (await page.locator('.wbi-page').boundingBox())!
     await page.mouse.move(pg.x + 700, pg.y + 500)
     await shot(page, 'visuals/code-visual-overview.png', { clip: { x: pg.x, y: pg.y, width: 634, height: 424 } })
-    await lumenEval(page, (l) => l.useApp.getState().setZoom(null))
+    await celestoryEval(page, (l) => l.useApp.getState().setZoom(null))
   })
 })

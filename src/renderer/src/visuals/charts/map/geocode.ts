@@ -2,7 +2,7 @@
  * Offline geocoding for the map visuals (pure, no DOM, no network).
  *
  * Power BI sends the Location values (with their data category and the parent levels of a geo
- * hierarchy) to Bing / Azure Maps. Lumen resolves them against built-in tables instead:
+ * hierarchy) to Bing / Azure Maps. Celestory resolves them against built-in tables instead:
  * countries, US states, continents, admin-1 regions (approximate centroids), ~21,000 cities /
  * places and US ZIP codes (ZIP3 centroids). Values that cannot be resolved are reported as
  * "not located" in the map caption rather than guessed.

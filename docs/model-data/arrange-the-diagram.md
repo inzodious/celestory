@@ -2,7 +2,7 @@
 
 > **Applies to:** Creators · Analysts
 
-A readable diagram puts fact tables in the middle and their dimension tables around them. This article shows how to let Lumen lay out the tables for you with **Auto arrange**, how to place and size cards yourself, and how to use layouts (tabs) to show a part of a large model.
+A readable diagram puts fact tables in the middle and their dimension tables around them. This article shows how to let Celestory lay out the tables for you with **Auto arrange**, how to place and size cards yourself, and how to use layouts (tabs) to show a part of a large model.
 
 ## Prerequisites
 
@@ -11,7 +11,7 @@ A readable diagram puts fact tables in the middle and their dimension tables aro
 ## Auto arrange the tables
 
 1. On the diagram toolbar, select **Auto arrange** (or right-click the empty canvas and point to **Auto arrange**).
-2. Select an arrangement. The one Lumen recommends for your model is marked **(suggested)**.
+2. Select an arrangement. The one Celestory recommends for your model is marked **(suggested)**.
 
 ![The Auto arrange menu below the diagram toolbar: Star / snowflake (suggested), Layered and Compact grid](../images/model-data/arrange-the-diagram-menu.png)
 
@@ -23,7 +23,7 @@ The cards move to their new places in a short animation, and the view zooms to f
 | **Layered** | Dimensions in rows at the top (snowflake levels higher up), fact tables in the bottom row. | More than three fact tables. |
 | **Compact grid** | Every table in a compact grid: groups first, then tables in alphabetical order. | Fewer than two related tables. |
 
-For **Star / snowflake** and **Layered**, Lumen orders each row to reduce line crossings and centres each table over its neighbours. Very wide rows wrap into staggered sub-rows. Lumen classifies each table from its relationships: a table only on the many side of relationships is a fact, a table on the one side is a dimension, and a small table between two facts (or with a both-directions filter) is a bridge. Tables without relationships (measure tables, parameters, calculation groups, date and calculated tables) are placed in a block to the right, grouped by kind.
+For **Star / snowflake** and **Layered**, Celestory orders each row to reduce line crossings and centres each table over its neighbours. Very wide rows wrap into staggered sub-rows. Celestory classifies each table from its relationships: a table only on the many side of relationships is a fact, a table on the one side is a dimension, and a small table between two facts (or with a both-directions filter) is a bridge. Tables without relationships (measure tables, parameters, calculation groups, date and calculated tables) are placed in a block to the right, grouped by kind.
 
 | Star / snowflake | Layered | Compact grid |
 |---|---|---|
@@ -71,7 +71,7 @@ Line styles, pinch points and table groups are stored per layout, so the same re
 
 ## Differences from Power BI Desktop
 
-- **Auto arrange** with its three arrangements, arranging a selection, and the suggested arrangement are Lumen features. Power BI Desktop has a single automatic layout command.
+- **Auto arrange** with its three arrangements, arranging a selection, and the suggested arrangement are Celestory features. Power BI Desktop has a single automatic layout command.
 - Collapsed cards are not saved.
 
 ## Considerations and limitations

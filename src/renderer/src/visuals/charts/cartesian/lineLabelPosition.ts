@@ -2,7 +2,7 @@
  * Data-label position of a line series point (format pane "Data labels > Position" on line, area and combo
  * charts).
  *
- * "Below" draws the label under its point; every other value (Above, Auto, and Center / Left / Right, which Lumen
+ * "Below" draws the label under its point; every other value (Above, Auto, and Center / Left / Right, which Celestory
  * draws above) draws it above. A label that collides with one already placed is dropped.
  *
  * Power BI's own "Auto" placement is not documented. A rule read off a single Power BI render (labels below at

@@ -14,7 +14,7 @@ import { catalogEntry } from '../visualizations/catalog'
 import { flattenTree, layerName, layerTree, moveLayerAbove, moveTabOrder, renameLayer, tabOrderList } from './layers'
 import './selection.css'
 
-const LAYER_MIME = 'application/x-lumen-layer'
+const LAYER_MIME = 'application/x-celestory-layer'
 
 export function typeDisplayName(type: string): string {
   return getVisual(type)?.displayName ?? catalogEntry(type)?.displayName ?? (type === 'textbox' ? 'Text box' : type === 'actionButton' ? 'Button' : type === 'shape' ? 'Shape' : type === 'image' ? 'Image' : type)

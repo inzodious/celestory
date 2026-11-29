@@ -9,9 +9,9 @@
  *       [u32 LE uncompressed size][u32 LE compressed size][one XPress9 block]
  *     All blocks belong to ONE session (block index 0, 1, 2, …; one session signature), so back-references
  *     may reach into earlier chunks. Nothing follows the last chunk.
- * The multi-threaded framing ("…multithreaded XPrs9.") is read by Lumen but was not seen in any file
+ * The multi-threaded framing ("…multithreaded XPrs9.") is read by Celestory but was not seen in any file
  * written by Power BI Desktop that is available here, so it is not written. Uncompressed DataModel streams
- * (bare ABF, 2017-era samples) are read too; Lumen always writes the XPress9 framing.
+ * (bare ABF, 2017-era samples) are read too; Celestory always writes the XPress9 framing.
  */
 
 import { decompressDataModel } from '../datamodel/container'

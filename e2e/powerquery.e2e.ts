@@ -1,13 +1,13 @@
 /** Power Query: Transform data → select a query → Remove a column → Close & Apply → the model is updated. */
 import { describe, expect, it } from 'vitest'
-import { useLumen, lumenEval, waitIdle, settle, expectAllRendered, visualStatuses } from './harness'
+import { useCelestory, celestoryEval, waitIdle, settle, expectAllRendered, visualStatuses } from './harness'
 
 describe('power query', () => {
-  const lumen = useLumen({ route: { sample: '1' } })
+  const celestory = useCelestory({ route: { sample: '1' } })
 
   it('removes a column with a new applied step and loads it into the model', async () => {
-    const { page } = lumen()
-    const cols = () => lumenEval(page, (l) => l.useApp.getState().project!.model.tables.find((t) => t.name === 'Product')!.columns.map((c) => c.name))
+    const { page } = celestory()
+    const cols = () => celestoryEval(page, (l) => l.useApp.getState().project!.model.tables.find((t) => t.name === 'Product')!.columns.map((c) => c.name))
     expect(await cols()).toContain('Standard Cost')
     await page.locator('.wbi-ribbon').getByRole('button', { name: 'Transform data', exact: true }).click()
     await page.locator('.wbi-pq-queries').waitFor()
@@ -22,12 +22,12 @@ describe('power query', () => {
     await expect.poll(() => header.count()).toBe(0)
     // the generated M uses Table.RemoveColumns
     await page.locator('.wbi-pq-ribbon, .wbi-pqhost').getByRole('button', { name: /^Close & Apply/ }).first().click()
-    await expect.poll(() => lumenEval(page, (l) => l.useApp.getState().view)).toBe('report')
+    await expect.poll(() => celestoryEval(page, (l) => l.useApp.getState().view)).toBe('report')
     await expect.poll(cols).not.toContain('Standard Cost')
-    const m = await lumenEval(page, (l) => l.useApp.getState().project!.model.tables.find((t) => t.name === 'Product')!.partitions[0]!.expression ?? '')
+    const m = await celestoryEval(page, (l) => l.useApp.getState().project!.model.tables.find((t) => t.name === 'Product')!.partitions[0]!.expression ?? '')
     expect(m).toMatch(/Table\.RemoveColumns\([^)]*"Standard Cost"/)
     // data reloaded: the table still has its rows and the report renders
-    await expect.poll(() => lumenEval(page, (l) => l.useApp.getState().project!.data.tables.get('Product')?.columns.map((c) => c.name).includes('Standard Cost') ?? true)).toBe(false)
+    await expect.poll(() => celestoryEval(page, (l) => l.useApp.getState().project!.data.tables.get('Product')?.columns.map((c) => c.name).includes('Standard Cost') ?? true)).toBe(false)
     // the load dialog closes by itself when every table loaded (PBI)
     await expect.poll(() => page.locator('.wbi-modal').count()).toBe(0)
     await waitIdle(page)

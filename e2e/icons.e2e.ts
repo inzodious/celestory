@@ -2,20 +2,20 @@
  * Built-in icons (React components of Lucide via react-icons, and Fluent Color): Insert ▸ Icon opens the picker
  * (search, keyboard, Lucide colour + stroke width), the icon lands on the canvas as an image visual centred in view;
  * a Fluent Color icon too; a card's callout image takes an icon through its Image source without clipping the card's
- * label; Save As PBIP writes the pictures + the Lumen_Icon annotation, and after reopening the icons are still editable.
+ * label; Save As PBIP writes the pictures + the Celestory_Icon annotation, and after reopening the icons are still editable.
  * A card stored the way current Power BI writes it (image settings in a `{ id: 'default' }` entry, the picture from a
  * data-bound column) takes an icon in that entry, draws it where the data picture was, keeps it through save / reopen,
  * and gives the data binding back when the source is switched to "Select from data"; a KPI strip of five such cards
  * takes five icons.
- * `LUMEN_E2E_SHOTS=<dir>` additionally saves screenshots of the picker, the canvas and the Format pane.
+ * `CELESTORY_E2E_SHOTS=<dir>` additionally saves screenshots of the picker, the canvas and the Format pane.
  */
 import { describe, expect, it } from 'vitest'
 import { existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Locator, Page } from 'playwright-core'
-import { useLumen, lumenEval, openFile, settle, stubSaveDialog, untilNode, visualsOfType, waitIdle } from './harness'
+import { useCelestory, celestoryEval, openFile, settle, stubSaveDialog, untilNode, visualsOfType, waitIdle } from './harness'
 
-const SHOTS = process.env['LUMEN_E2E_SHOTS'] ?? ''
+const SHOTS = process.env['CELESTORY_E2E_SHOTS'] ?? ''
 
 async function shot(page: Page, name: string, el?: Locator): Promise<void> {
   if (!SHOTS) return
@@ -36,14 +36,14 @@ async function pickThemeColor(page: Page, scope: Locator, label: string, swatch:
   await expect.poll(() => page.locator('.wbi-colorpop').count()).toBe(0)
 }
 
-/** Lumen_Icon bindings of a visual (from the document store). */
+/** Celestory_Icon bindings of a visual (from the document store). */
 async function bindings(page: Page, visual: string): Promise<any[]> {
-  return lumenEval(
+  return celestoryEval(
     page,
     (l, name) => {
       for (const p of l.useApp.getState().project!.report!.pages) {
         const v = p.visuals.find((x) => x.name === name)
-        const a = v?.json.annotations?.find((x: any) => x.name === 'Lumen_Icon')
+        const a = v?.json.annotations?.find((x: any) => x.name === 'Celestory_Icon')
         if (a) return JSON.parse(a.value).icons
       }
       return []
@@ -61,10 +61,10 @@ async function openFormatCard(page: Page, title: RegExp): Promise<Locator> {
 }
 
 describe('built-in icons', () => {
-  const lumen = useLumen({ route: { sample: '1' } })
+  const celestory = useCelestory({ route: { sample: '1' } })
 
   it('insert Lucide and Fluent Color icons, style them, put an icon on a card, save, reopen and edit again', async () => {
-    const { page, app, tmp } = lumen()
+    const { page, app, tmp } = celestory()
     const imagesBefore = await visualsOfType(page, 'image')
 
     // ---- Insert ▸ Icon opens the picker; Escape closes it without inserting
@@ -119,7 +119,7 @@ describe('built-in icons', () => {
     const lucideVisual = (await visualsOfType(page, 'image')).find((n) => !imagesBefore.includes(n))!
     const vc = page.locator(`.wbi-page [data-visual="${lucideVisual}"]`)
     await vc.locator('.wbi-image-icon[data-icon="lucide:trending-up"] svg svg').waitFor()
-    const theme = await lumenEval(page, (l) => l.useApp.getState().theme.dataColors.slice(0, 4))
+    const theme = await celestoryEval(page, (l) => l.useApp.getState().theme.dataColors.slice(0, 4))
     const drawn = await vc.locator('.wbi-image-icon svg svg').evaluate((el) => ({ color: getComputedStyle(el).color, stroke: el.getAttribute('stroke'), width: el.getAttribute('stroke-width') }))
     const hex = (c: string) => '#' + (c.match(/\d+/g) ?? []).slice(0, 3).map((n) => Number(n).toString(16).padStart(2, '0')).join('').toUpperCase()
     // Theme color 3 = ThemeDataColor 4 = dataColors[2]
@@ -131,7 +131,7 @@ describe('built-in icons', () => {
     expect(b[0].icon).toMatchObject({ set: 'lucide', name: 'trending-up', color: 'theme:4' })
     expect(b[0].icon.strokeWidth).toBeLessThan(2)
     // placed in the middle of the visible page, not over the header at the top-left
-    const pos = await lumenEval(page, (l, n) => l.useApp.getState().project!.report!.pages.flatMap((p) => p.visuals).find((v) => v.name === n)!.json.position, lucideVisual)
+    const pos = await celestoryEval(page, (l, n) => l.useApp.getState().project!.report!.pages.flatMap((p) => p.visuals).find((v) => v.name === n)!.json.position, lucideVisual)
     expect(pos.x).toBeGreaterThan(200)
     expect(pos.y).toBeGreaterThan(150)
     await settle(page)
@@ -160,14 +160,14 @@ describe('built-in icons', () => {
     for (const r of ids.refs) expect(ids.ids).toContain(r)
     expect(ids.ids.every((id) => !id.startsWith('ic_fluent'))).toBe(true)
     // the second insert does not land exactly on the first
-    const pos2 = await lumenEval(page, (l, n) => l.useApp.getState().project!.report!.pages.flatMap((p) => p.visuals).find((v) => v.name === n)!.json.position, fluentVisual)
+    const pos2 = await celestoryEval(page, (l, n) => l.useApp.getState().project!.report!.pages.flatMap((p) => p.visuals).find((v) => v.name === n)!.json.position, fluentVisual)
     expect(`${pos2.x},${pos2.y}`).not.toBe(`${pos.x},${pos.y}`)
 
     // ---- a card's callout image: Image source ▸ Icon; the card's label stays inside the card
     const [card] = await visualsOfType(page, 'cardVisual')
     const cardEl = page.locator(`.wbi-page [data-visual="${card}"]`)
     await cardEl.locator('.wbi-card-value').first().click()
-    await expect.poll(() => lumenEval(page, (l) => l.useApp.getState().selectedVisuals)).toEqual([card])
+    await expect.poll(() => celestoryEval(page, (l) => l.useApp.getState().selectedVisuals)).toEqual([card])
     const callout = await openFormatCard(page, /^Callout image$/)
     const sw = callout.locator('.wbi-card__header [role="switch"]').first()
     if ((await sw.getAttribute('aria-checked')) !== 'true') await sw.click()
@@ -182,7 +182,7 @@ describe('built-in icons', () => {
     await expect.poll(async () => (await bindings(page, card)).length).toBe(1)
     await cardEl.locator('.wbi-card-image img[src^="data:image/svg+xml;base64,"]').first().waitFor()
     // the Format pane shows the icon rows instead of the URL
-    await expect(callout.locator('[data-prop="lumenIcon"]').innerText()).resolves.toContain('Wallet')
+    await expect(callout.locator('[data-prop="celestoryIcon"]').innerText()).resolves.toContain('Wallet')
     expect(await callout.locator('[data-prop="imageUrl"]').count()).toBe(0)
     await settle(page)
     const labelInside = async () => {
@@ -205,13 +205,13 @@ describe('built-in icons', () => {
     await page.getByRole('button', { name: /Power BI project \(\.pbip\)/ }).click()
     const resDir = join(tmp, 'icons', 'Icons.Report', 'StaticResources', 'RegisteredResources')
     await untilNode(() => existsSync(resDir) && readdirSync(resDir).filter((f) => f.endsWith('.svg')).length >= 2, 30_000, 'baked SVGs')
-    await expect.poll(() => lumenEval(page, (l) => l.useApp.getState().project!.dirty)).toBe(false)
-    const lucideFile = readdirSync(resDir).find((f) => f.startsWith('LumenIcon_lucide_trending-up_'))!
+    await expect.poll(() => celestoryEval(page, (l) => l.useApp.getState().project!.dirty)).toBe(false)
+    const lucideFile = readdirSync(resDir).find((f) => f.startsWith('CelestoryIcon_lucide_trending-up_'))!
     const lucideSvg = readFileSync(join(resDir, lucideFile), 'utf8')
     expect(lucideSvg).toMatch(/^<svg xmlns="http:\/\/www.w3.org\/2000\/svg" width="256" height="256"/)
     expect(lucideSvg).toContain(`color:${theme[2].toUpperCase()}`)
-    const fluentFile = readdirSync(resDir).find((f) => f.startsWith('LumenIcon_fluent-color_data-pie_'))!
-    expect(readFileSync(join(resDir, fluentFile), 'utf8')).toMatch(/<linearGradient id="lumen-ic_fluent_data_pie_20_color__a"/)
+    const fluentFile = readdirSync(resDir).find((f) => f.startsWith('CelestoryIcon_fluent-color_data-pie_'))!
+    expect(readFileSync(join(resDir, fluentFile), 'utf8')).toMatch(/<linearGradient id="celestory-ic_fluent_data_pie_20_color__a"/)
     const pageDirs = join(tmp, 'icons', 'Icons.Report', 'definition', 'pages')
     const visualJson = (name: string) => {
       for (const p of readdirSync(pageDirs)) {
@@ -222,7 +222,7 @@ describe('built-in icons', () => {
     }
     const saved = visualJson(lucideVisual)
     expect(saved.visual.objects.general[0].properties.imageUrl.expr.ResourcePackageItem.ItemName).toBe(lucideFile)
-    expect(JSON.parse(saved.annotations.find((a: any) => a.name === 'Lumen_Icon').value).icons[0].icon).toMatchObject({ set: 'lucide', name: 'trending-up', color: 'theme:4' })
+    expect(JSON.parse(saved.annotations.find((a: any) => a.name === 'Celestory_Icon').value).icons[0].icon).toMatchObject({ set: 'lucide', name: 'trending-up', color: 'theme:4' })
     const savedCard = visualJson(card)
     expect(savedCard.visual.objects.image[0].properties.imageUrl.expr.Literal.Value).toMatch(/^'data:image\/svg\+xml;base64,/)
 
@@ -234,10 +234,10 @@ describe('built-in icons', () => {
     await page.locator(`.wbi-page [data-visual="${fluentVisual}"] .wbi-image-icon[data-icon="fluent-color:data-pie"] svg svg`).waitFor()
     // the Fluent icon was inserted 20 px down-right of it: click the uncovered corner
     await vc2.click({ position: { x: 6, y: 6 } })
-    await expect.poll(() => lumenEval(page, (l) => l.useApp.getState().selectedVisuals)).toEqual([lucideVisual])
+    await expect.poll(() => celestoryEval(page, (l) => l.useApp.getState().selectedVisuals)).toEqual([lucideVisual])
     const imgCard = await openFormatCard(page, /^Image$/)
-    await expect(imgCard.locator('[data-prop="lumenIconSource"] .wbi-dropdown').innerText()).resolves.toContain('Icon')
-    await expect(imgCard.locator('[data-prop="lumenIcon"]').innerText()).resolves.toContain('Trending up')
+    await expect(imgCard.locator('[data-prop="celestoryIconSource"] .wbi-dropdown').innerText()).resolves.toContain('Icon')
+    await expect(imgCard.locator('[data-prop="celestoryIcon"]').innerText()).resolves.toContain('Trending up')
     await shot(page, 'format-pane-icon')
     // change the colour after reopening: Black (the theme foreground)
     await pickThemeColor(page, imgCard, 'Color', 'Black')
@@ -248,7 +248,7 @@ describe('built-in icons', () => {
     await expect.poll(async () => (await bindings(page, lucideVisual))[0]?.icon.color).toBe('theme:4')
     b = await bindings(page, fluentVisual)
     expect(b[0].icon).toEqual({ set: 'fluent-color', name: 'data-pie' })
-    expect(await lumenEval(page, (l) => l.errors)).toEqual([])
+    expect(await celestoryEval(page, (l) => l.errors)).toEqual([])
   })
 })
 
@@ -274,14 +274,14 @@ const dataEntry = () => ({
 
 /** Setup (not under test): an image column in the sample model and cards stored like Power BI's. */
 async function dataImageCards(page: Page, cards: string[], extra: Array<{ name: string; from: string; x: number }> = [], layout?: { y: number; width: number; height: number; xs: Record<string, number> }): Promise<void> {
-  await lumenEval(page, (l) =>
+  await celestoryEval(page, (l) =>
     l.useApp.getState().mutateModel('Add image column', (m) => {
       const t = m.tables.find((x) => x.name === 'Product')!
       if (!t.columns.some((c) => c.name === 'Picture'))
         t.columns.push({ name: 'Picture', dataType: 'string', kind: 'calculated', expression: `"${"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><rect width='10' height='10' fill='%23E66C37'/></svg>"}"`, summarizeBy: 'none', dataCategory: 'ImageUrl', lineageTag: 'e2e-picture' } as any)
     })
   )
-  await lumenEval(
+  await celestoryEval(
     page,
     (l, a) =>
       l.useApp.getState().mutateReport('Cards from data', (r) => {
@@ -320,13 +320,13 @@ async function calloutImage(page: Page, card: string) {
 }
 
 const imageEntries = (page: Page, card: string) =>
-  lumenEval(page, (l, n) => l.useApp.getState().project!.report!.pages.flatMap((p) => p.visuals).find((v) => v.name === n)!.json.visual.objects.image, card)
+  celestoryEval(page, (l, n) => l.useApp.getState().project!.report!.pages.flatMap((p) => p.visuals).find((v) => v.name === n)!.json.visual.objects.image, card)
 
 describe('built-in icons on a card whose image comes from data', () => {
-  const lumen = useLumen({ route: { sample: '1' } })
+  const celestory = useCelestory({ route: { sample: '1' } })
 
   it('Icon replaces the data picture in the entry the card reads; save, reopen, still an icon; Select from data brings the binding back', async () => {
-    const { page, app, tmp } = lumen()
+    const { page, app, tmp } = celestory()
     const [card] = await visualsOfType(page, 'cardVisual')
     await dataImageCards(page, [card])
     // the data picture is drawn (the fixture works)
@@ -338,7 +338,7 @@ describe('built-in icons on a card whose image comes from data', () => {
     // ---- Format pane: Callout image ▸ Image source ▸ Icon ▸ rocket (real clicks)
     const cardEl = page.locator(`.wbi-page [data-visual="${card}"]`)
     await cardEl.locator('.wbi-card-value').first().click()
-    await expect.poll(() => lumenEval(page, (l) => l.useApp.getState().selectedVisuals)).toEqual([card])
+    await expect.poll(() => celestoryEval(page, (l) => l.useApp.getState().selectedVisuals)).toEqual([card])
     const callout = await openFormatCard(page, /^Callout image$/)
     // the switch shows the stored `{ id: 'default' }` show = true
     await expect(callout.locator('.wbi-card__header [role="switch"]').first().getAttribute('aria-checked')).resolves.toBe('true')
@@ -372,7 +372,7 @@ describe('built-in icons on a card whose image comes from data', () => {
     expect(after.objectPosition).toMatch(/ 0%$|top$/)
     // the Format pane shows the icon rows
     await expect(callout.locator('[data-prop="imageType"] .wbi-dropdown').innerText()).resolves.toContain('Icon')
-    await expect(callout.locator('[data-prop="lumenIcon"]').innerText()).resolves.toContain('Rocket')
+    await expect(callout.locator('[data-prop="celestoryIcon"]').innerText()).resolves.toContain('Rocket')
 
     // ---- Save As PBIP: the icon in the `{ id: 'default' }` entry on disk
     const target = join(tmp, 'data-card', 'Cards.pbip')
@@ -389,7 +389,7 @@ describe('built-in icons on a card whose image comes from data', () => {
       return undefined
     }
     await untilNode(() => savedVisual(), 30_000, 'saved card')
-    await expect.poll(() => lumenEval(page, (l) => l.useApp.getState().project!.dirty)).toBe(false)
+    await expect.poll(() => celestoryEval(page, (l) => l.useApp.getState().project!.dirty)).toBe(false)
     const saved = savedVisual()
     expect(saved.visual.objects.image).toHaveLength(1)
     expect(saved.visual.objects.image[0].selector).toEqual({ id: 'default' })
@@ -402,9 +402,9 @@ describe('built-in icons on a card whose image comes from data', () => {
     await page.locator(`.wbi-page [data-visual="${card}"] .wbi-card-image img[src^="data:image/svg+xml;base64,"]`).first().waitFor()
     const cardEl2 = page.locator(`.wbi-page [data-visual="${card}"]`)
     await cardEl2.locator('.wbi-card-tile').first().click()
-    await expect.poll(() => lumenEval(page, (l) => l.useApp.getState().selectedVisuals)).toEqual([card])
+    await expect.poll(() => celestoryEval(page, (l) => l.useApp.getState().selectedVisuals)).toEqual([card])
     const callout2 = await openFormatCard(page, /^Callout image$/)
-    await expect(callout2.locator('[data-prop="lumenIcon"]').innerText()).resolves.toContain('Rocket')
+    await expect(callout2.locator('[data-prop="celestoryIcon"]').innerText()).resolves.toContain('Rocket')
 
     // ---- Image source ▸ Select from data: the original binding is back, exactly
     await callout2.locator('[data-prop="imageType"] .wbi-dropdown').click()
@@ -412,16 +412,16 @@ describe('built-in icons on a card whose image comes from data', () => {
     await expect.poll(async () => (await bindings(page, card)).length).toBe(0)
     expect(await imageEntries(page, card)).toEqual([dataEntry()])
     expect(await page.locator(`.wbi-page [data-visual="${card}"] .wbi-card-image img[src^="data:image/svg+xml;base64,"]`).count()).toBe(0)
-    expect(await lumenEval(page, (l) => l.errors)).toEqual([])
+    expect(await celestoryEval(page, (l) => l.errors)).toEqual([])
   })
 
 })
 
 describe('a KPI strip of cards whose images come from data', () => {
-  const lumen = useLumen({ route: { sample: '1' } })
+  const celestory = useCelestory({ route: { sample: '1' } })
 
   it('five cards take five icons, each drawn at the top right in the data picture\'s box', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     const found = (await visualsOfType(page, 'cardVisual')).slice(0, 5)
     expect(found.length).toBeGreaterThan(0)
     const extra = Array.from({ length: 5 - found.length }, (_, i) => ({ name: `e2estripcard${i + 1}`, from: found[0], x: 0 }))
@@ -433,7 +433,7 @@ describe('a KPI strip of cards whose images come from data', () => {
     const boxes = await Promise.all(names.map(async (n) => (await calloutImage(page, n)).box))
     const icons = ['rocket', 'wallet', 'users', 'shopping-cart', 'target']
     for (const [i, n] of names.entries()) {
-      const ok = await lumenEval(page, (l, a) => l.setVisualIcon(l.useApp.getState().activePage!, a.n, { object: 'image', property: 'imageUrl', form: 'dataUri' }, { set: 'lucide', name: a.icon }), { n, icon: icons[i] })
+      const ok = await celestoryEval(page, (l, a) => l.setVisualIcon(l.useApp.getState().activePage!, a.n, { object: 'image', property: 'imageUrl', form: 'dataUri' }, { set: 'lucide', name: a.icon }), { n, icon: icons[i] })
       expect(ok).toBe(true)
     }
     for (const [i, n] of names.entries()) {
@@ -451,6 +451,6 @@ describe('a KPI strip of cards whose images come from data', () => {
       mkdirSync(SHOTS, { recursive: true })
       await page.screenshot({ path: join(SHOTS, 'kpi-strip.png'), clip: { x: first!.x - 8, y: first!.y - 8, width: last!.x + last!.width - first!.x + 16, height: first!.height + 16 } })
     }
-    expect(await lumenEval(page, (l) => l.errors)).toEqual([])
+    expect(await celestoryEval(page, (l) => l.errors)).toEqual([])
   })
 })

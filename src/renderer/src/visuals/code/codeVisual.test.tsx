@@ -36,19 +36,19 @@ describe('code visual: registration and format', () => {
   it('reports the format defaults and builds the Parameters card from the code', () => {
     const seen: Record<string, unknown> = {}
     recordFallbacks((o, p, v) => (seen[`${o}.${p}`] = v), () => getVisual(CODE_VISUAL_TYPE)!.formatDefaults!(barlist, theme))
-    expect(seen).toMatchObject({ 'lumenCodeFormat.overflow': 'hidden', 'lumenCodeFormat.rowLimit': 1000, 'lumenCodeFormat.rowTooltips': true, 'lumenCodeFormat.defaultSort': 'value' })
+    expect(seen).toMatchObject({ 'celestoryCodeFormat.overflow': 'hidden', 'celestoryCodeFormat.rowLimit': 1000, 'celestoryCodeFormat.rowTooltips': true, 'celestoryCodeFormat.defaultSort': 'value' })
     const card = parameterCard(barlist)!
-    expect(card.object).toBe('lumenParams')
+    expect(card.object).toBe('celestoryParams')
     expect(card.properties.map((p) => [p.name, p.type])).toEqual([
       ['title', 'text'],
       ['accent', 'color']
     ])
-    expect(getVisual(CODE_VISUAL_TYPE)!.formatCardsFor!(barlist).map((c) => c.object)).toEqual(['lumenCodeFormat', 'lumenParams'])
+    expect(getVisual(CODE_VISUAL_TYPE)!.formatCardsFor!(barlist).map((c) => c.object)).toEqual(['celestoryCodeFormat', 'celestoryParams'])
   })
 
   it('reads parameter values from the Format pane and the theme', () => {
     const j = cloneDeep(barlist)
-    j.visual.objects.lumenParams = [{ properties: { title: { expr: { Literal: { Value: "'Revenue'" } } }, accent: { solid: { color: { expr: { Literal: { Value: "'#E66C37'" } } } } } } }]
+    j.visual.objects.celestoryParams = [{ properties: { title: { expr: { Literal: { Value: "'Revenue'" } } }, accent: { solid: { color: { expr: { Literal: { Value: "'#E66C37'" } } } } } } }]
     expect(readCodeFormat(j, theme).params).toEqual({ title: 'Revenue', accent: '#E66C37' })
     expect(readCodeFormat(j, theme).paramTypes).toEqual({ title: 'text', accent: 'color' })
     // an automatic (empty) colour is left out so the CSS fallback applies
@@ -128,7 +128,7 @@ describe('code visual: data', () => {
   it('cuts at the row limit with a notice flag', () => {
     const j = cloneDeep(barlist)
     j.visual.query.queryState.Category.projections = [proj(S.col('Product'), 'Sales.Product')]
-    j.visual.objects.lumenCodeFormat = [{ properties: { rowLimit: { expr: { Literal: { Value: '3L' } } } } }]
+    j.visual.objects.celestoryCodeFormat = [{ properties: { rowLimit: { expr: { Literal: { Value: '3L' } } } } }]
     const d = queryCodeData(j, createMockHost({ engine, theme }), readCodeFormat(j, theme)).data
     expect(d.rows).toHaveLength(3)
     expect(d.truncated).toBe(true)
@@ -223,7 +223,7 @@ describe('code visual: sanitising and CSS checks', () => {
 describe('code visual: parameters from a theme', () => {
   it('a theme sets a parameter for every code visual (visualStyles of the type)', async () => {
     const { resolveTheme: rt } = await import('@core/report/theme')
-    const themed = rt(undefined, { name: 'T', visualStyles: { [CODE_VISUAL_TYPE]: { '*': { lumenParams: [{ title: 'From theme', accent: { solid: { color: '#123456' } } }] } } } } as any)
+    const themed = rt(undefined, { name: 'T', visualStyles: { [CODE_VISUAL_TYPE]: { '*': { celestoryParams: [{ title: 'From theme', accent: { solid: { color: '#123456' } } }] } } } } as any)
     expect(readCodeFormat(barlist, themed).params).toEqual({ title: 'From theme', accent: '#123456' })
   })
 })

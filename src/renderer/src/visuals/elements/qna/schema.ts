@@ -6,7 +6,7 @@
  *  - synonyms from the model's linguistic schema (TMDL `cultureInfo … linguisticMetadata` JSON:
  *    `Entities[*].Binding.{ConceptualEntity, ConceptualProperty}` + `Terms[{ term: { State } }]`;
  *    "Suggested"/"Deleted" terms are ignored like Power BI does until they are approved),
- *  - synonyms from a `Synonyms` annotation (comma separated; a Lumen convention),
+ *  - synonyms from a `Synonyms` annotation (comma separated; a Celestory convention),
  *  - measure names without aggregation prefixes ("Total Sales" → "sales", "# Orders" → "orders").
  */
 import type { Scalar } from '@core/model/data'

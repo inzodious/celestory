@@ -6,7 +6,7 @@ import { nodeFs } from '../nodefs'
 
 describe('PBIP data cache guard', () => {
   it('never decodes .pbi/cache.abf during tests, even with loadData left on', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'lumen-guard-'))
+    const root = await mkdtemp(join(tmpdir(), 'celestory-guard-'))
     try {
       const dir = join(root, 'Guard.SemanticModel')
       await mkdir(join(dir, 'definition', 'tables'), { recursive: true })

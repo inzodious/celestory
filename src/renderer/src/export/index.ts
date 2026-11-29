@@ -49,14 +49,14 @@ let exporting = false
 export const usePngExportPrefs = create<{ resolution: number; set(resolution: number): void }>((set) => ({
   resolution: (() => {
     try {
-      return Number(localStorage.getItem('lumen.pngResolution')) || 1
+      return Number(localStorage.getItem('celestory.pngResolution')) || 1
     } catch {
       return 1
     }
   })(),
   set: (resolution) => {
     try {
-      localStorage.setItem('lumen.pngResolution', String(resolution))
+      localStorage.setItem('celestory.pngResolution', String(resolution))
     } catch {
       /* ignore */
     }
@@ -221,7 +221,7 @@ export async function writeVisualData(req: ExportVisualDataRequest, format: 'xls
 /** Alias kept for callers that registered the placeholder name. */
 export const exportVisualDataHandler = exportVisualData
 
-/** The report's page transitions for the HTML viewer (Lumen_Motion; visual animations can't play on page images). */
+/** The report's page transitions for the HTML viewer (Celestory_Motion; visual animations can't play on page images). */
 function htmlTransitions(report: NonNullable<ReturnType<typeof useApp.getState>['project']>['report']): Pick<ExportMeta, 'transitions' | 'transitionDuration' | 'transitionTiming'> {
   if (!report) return {}
   const transitions: Record<string, string> = {}

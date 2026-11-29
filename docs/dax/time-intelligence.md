@@ -2,7 +2,7 @@
 
 > **Applies to:** Analysts
 
-Time intelligence functions shift or extend the dates in the filter context: year to date, same period last year, the previous month, a rolling three months. This article explains what Lumen needs to evaluate them correctly, which functions exist, and shows the sample's time intelligence measures with their results.
+Time intelligence functions shift or extend the dates in the filter context: year to date, same period last year, the previous month, a rolling three months. This article explains what Celestory needs to evaluate them correctly, which functions exist, and shows the sample's time intelligence measures with their results.
 
 ## Prerequisites: a date table
 
@@ -16,7 +16,7 @@ The sample's **Date** table meets all three: one row per day from 1/1/2023 to 12
 
 ### Why marking matters
 
-When a time intelligence function (or any filter) sets a filter on the date table's key, Lumen replaces every other filter on the date table, as Power BI does. That is what lets `[Sales LY]` return last year's value on a row filtered by `'Date'[Year] = 2025`: the filter on **Year** is removed when `SAMEPERIODLASTYEAR` filters **Date[Date]**. Lumen applies this rule when the filtered date column is the key of a table marked as a date table (or its only date column), or is on the one side of a relationship.
+When a time intelligence function (or any filter) sets a filter on the date table's key, Celestory replaces every other filter on the date table, as Power BI does. That is what lets `[Sales LY]` return last year's value on a row filtered by `'Date'[Year] = 2025`: the filter on **Year** is removed when `SAMEPERIODLASTYEAR` filters **Date[Date]**. Celestory applies this rule when the filtered date column is the key of a table marked as a date table (or its only date column), or is on the one side of a relationship.
 
 ## Year to date, last year and growth
 
@@ -173,7 +173,7 @@ ORDER BY 'Date'[Year Month Number]
 | 202507 | Jul 2025 | $224,972 | 1526082.99 | 224971.96 |
 | 202508 | Aug 2025 | $259,245 | 1785328.04 | 484217.01 |
 
-The fiscal year to date restarts in July. The year-end text is read in en-US order (month/day); `"30/6"` is also accepted because 30 cannot be a month. Lumen uses only the month of the year-end date, so a fiscal year always ends on the last day of that month.
+The fiscal year to date restarts in July. The year-end text is read in en-US order (month/day); `"30/6"` is also accepted because 30 cannot be a month. Celestory uses only the month of the year-end date, so a fiscal year always ends on the last day of that month.
 
 ## Period boundaries
 
@@ -201,19 +201,19 @@ CALCULATETABLE (
 
 ## Supported functions
 
-Lumen implements the classic time intelligence functions that work on a date column: `DATEADD`, `DATESBETWEEN`, `DATESINPERIOD`, `DATESMTD`, `DATESQTD`, `DATESYTD`, `ENDOFMONTH`, `ENDOFQUARTER`, `ENDOFYEAR`, `FIRSTDATE`, `FIRSTNONBLANK`, `FIRSTNONBLANKVALUE`, `LASTDATE`, `LASTNONBLANK`, `LASTNONBLANKVALUE`, `NEXTDAY`, `NEXTMONTH`, `NEXTQUARTER`, `NEXTYEAR`, `OPENINGBALANCEMONTH` / `QUARTER` / `YEAR`, `CLOSINGBALANCEMONTH` / `QUARTER` / `YEAR`, `PARALLELPERIOD`, `PREVIOUSDAY`, `PREVIOUSMONTH`, `PREVIOUSQUARTER`, `PREVIOUSYEAR`, `SAMEPERIODLASTYEAR`, `STARTOFMONTH`, `STARTOFQUARTER`, `STARTOFYEAR`, `TOTALMTD`, `TOTALQTD` and `TOTALYTD`. The [time intelligence function list](../reference/dax-functions/time-intelligence.md) is generated from the engine.
+Celestory implements the classic time intelligence functions that work on a date column: `DATEADD`, `DATESBETWEEN`, `DATESINPERIOD`, `DATESMTD`, `DATESQTD`, `DATESYTD`, `ENDOFMONTH`, `ENDOFQUARTER`, `ENDOFYEAR`, `FIRSTDATE`, `FIRSTNONBLANK`, `FIRSTNONBLANKVALUE`, `LASTDATE`, `LASTNONBLANK`, `LASTNONBLANKVALUE`, `NEXTDAY`, `NEXTMONTH`, `NEXTQUARTER`, `NEXTYEAR`, `OPENINGBALANCEMONTH` / `QUARTER` / `YEAR`, `CLOSINGBALANCEMONTH` / `QUARTER` / `YEAR`, `PARALLELPERIOD`, `PREVIOUSDAY`, `PREVIOUSMONTH`, `PREVIOUSQUARTER`, `PREVIOUSYEAR`, `SAMEPERIODLASTYEAR`, `STARTOFMONTH`, `STARTOFQUARTER`, `STARTOFYEAR`, `TOTALMTD`, `TOTALQTD` and `TOTALYTD`. The [time intelligence function list](../reference/dax-functions/time-intelligence.md) is generated from the engine.
 
 ## Considerations and limitations
 
 - **Calendar-based time intelligence is not implemented.** Power BI's newer calendars (defined on the model) and the week functions that need them (`DATESWTD`, `TOTALWTD`, `STARTOFWEEK`, `ENDOFWEEK`, `PREVIOUSWEEK`, `NEXTWEEK`, `OPENINGBALANCEWEEK`, `CLOSINGBALANCEWEEK`) fail with *The function '…' is not supported by this engine*. Build week logic with columns such as **Week of Year** and `CALCULATE` filters instead.
-- **Auto date/time.** Models saved by Power BI with auto date/time tables (`'Sales'[OrderDate].[Year]` and the hidden `LocalDateTable_…` tables) are read and evaluated. Lumen does not create those tables for new date columns.
+- **Auto date/time.** Models saved by Power BI with auto date/time tables (`'Sales'[OrderDate].[Year]` and the hidden `LocalDateTable_…` tables) are read and evaluated. Celestory does not create those tables for new date columns.
 - Dates are handled as days: a date-time value keeps its time part in results, but time intelligence functions compare by day.
 - A date table with gaps, or one that does not cover a year completely, gives the same partial results as in Power BI.
 
 ## Related content
 
 - [Date tables](../model-data/date-tables.md)
-- [Evaluation context in Lumen](evaluation-context-in-lumen.md)
+- [Evaluation context in Celestory](evaluation-context-in-celestory.md)
 - [Quick measures](quick-measures.md)
 - [DAX time intelligence function list](../reference/dax-functions/time-intelligence.md)
 - [Time intelligence on Microsoft Learn](https://learn.microsoft.com/dax/time-intelligence-functions-dax)

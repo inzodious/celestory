@@ -9,7 +9,7 @@ import { join } from 'node:path'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { unzipSync } from 'fflate'
-import { useLumen, lumenEval, stubSaveDialog, stubOpenDialog, untilNode, waitIdle } from './harness'
+import { useCelestory, celestoryEval, stubSaveDialog, stubOpenDialog, untilNode, waitIdle } from './harness'
 import type { Locator, Page } from 'playwright-core'
 
 async function openExport(page: Page, tile: RegExp, title: string): Promise<Locator> {
@@ -39,12 +39,12 @@ function pdfPages(buf: Buffer): { count: number; boxes: string[] } {
 }
 
 describe('export page selection', () => {
-  const lumen = useLumen({ route: { sample: '1' } })
+  const celestory = useCelestory({ route: { sample: '1' } })
 
   it('PDF, images and PowerPoint export exactly the chosen pages, hidden pages included', async () => {
-    const { page, app, tmp } = lumen()
+    const { page, app, tmp } = celestory()
     // one visible landing page, every other page hidden; the last page gets its own size so the PDF shows it is there
-    const setup = await lumenEval(page, (l) => {
+    const setup = await celestoryEval(page, (l) => {
       const st = l.useApp.getState()
       const order = st.project!.report!.pagesMeta.pageOrder.slice()
       st.mutateReport('Hide pages', (draft) => {

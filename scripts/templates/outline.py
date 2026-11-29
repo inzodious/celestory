@@ -4,8 +4,8 @@
     python3 scripts/templates/outline.py
 
 The gallery templates draw a few display words (e.g. Blacktop's graffiti title) as vector art, so the
-pictures need no font and look the same in Lumen and Power BI. The outlines come from Barlow (SIL Open
-Font License 1.1, bundled with Lumen via @fontsource/barlow); the OFL allows embedding outlines in artwork.
+pictures need no font and look the same in Celestory and Power BI. The outlines come from Barlow (SIL Open
+Font License 1.1, bundled with Celestory via @fontsource/barlow); the OFL allows embedding outlines in artwork.
 Paths are in a 1000-unit em, y pointing down, baseline at 0. Needs fontTools.
 """
 import json

@@ -5,10 +5,10 @@
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo, Socket } from 'node:net'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { useLumen, lumenEval, untilNode, waitIdle } from './harness'
+import { useCelestory, celestoryEval, untilNode, waitIdle } from './harness'
 
 describe('refresh', () => {
-  const lumen = useLumen({ route: { sample: '1' } })
+  const celestory = useCelestory({ route: { sample: '1' } })
   let server: Server
   let url = ''
   const sockets: Socket[] = []
@@ -27,9 +27,9 @@ describe('refresh', () => {
   })
 
   it('Cancel stops a refresh whose source never answers', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     // setup (not under test): point the Product query at the hanging endpoint
-    const rowsBefore = await lumenEval(
+    const rowsBefore = await celestoryEval(
       page,
       (l, u) => {
         l.useApp.getState().mutateModel('e2e: hanging source', (m) => {
@@ -42,7 +42,7 @@ describe('refresh', () => {
     )
     expect(rowsBefore).toBeGreaterThan(0)
 
-    await lumenEval(page, (l) => l.useShell.getState().openDialog({ id: 'refresh', tables: ['Product'] }))
+    await celestoryEval(page, (l) => l.useShell.getState().openDialog({ id: 'refresh', tables: ['Product'] }))
     const dialog = page.locator('.wbi-modal')
     await dialog.waitFor()
     await untilNode(() => requests > 0, 30_000, 'the refresh to reach the hanging server')
@@ -59,7 +59,7 @@ describe('refresh', () => {
     await untilNode(() => sockets.length > 0 && sockets.every((s) => s.destroyed || s.closed), 10_000, 'the cancelled request to be dropped')
 
     // previous data kept
-    expect(await lumenEval(page, (l) => l.useApp.getState().project!.data.tables.get('Product')!.rowCount)).toBe(rowsBefore)
+    expect(await celestoryEval(page, (l) => l.useApp.getState().project!.data.tables.get('Product')!.rowCount)).toBe(rowsBefore)
     await closeBtn.click()
     await expect.poll(() => dialog.count()).toBe(0)
     await waitIdle(page)

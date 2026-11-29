@@ -9,7 +9,7 @@ import { createServer, type Server } from 'node:http'
 import { join } from 'node:path'
 import type { AddressInfo } from 'node:net'
 import type { Page } from 'playwright-core'
-import { useLumen, waitIdle, lumenEval, rendererErrors } from './harness'
+import { useCelestory, waitIdle, celestoryEval, rendererErrors } from './harness'
 import { createSampleProject } from '../src/core/data/sample'
 import { saveProject } from '../src/core/io/open'
 import { nodeFs } from '../src/core/io/nodefs'
@@ -49,7 +49,7 @@ export default function Visual() {
     t('parentWbi', () => { const w = window.parent.wbi; if (w === undefined) throw new TypeError('undefined'); return w })
     t('parentDocument', () => window.parent.document.title)
     t('topLocation', () => window.top.location.href)
-    t('parentPostToStore', () => window.parent.__lumen.useApp)
+    t('parentPostToStore', () => window.parent.__celestory.useApp)
     t('require', () => require('fs'))
     t('process', () => process.versions.node)
     t('ownWbi', () => { if (!window.wbi) throw new ReferenceError('none'); return window.wbi })
@@ -93,7 +93,7 @@ export default function Visual() {
 function hostileHtml(url: string): { html: string; css: string } {
   return {
     html: `<div class="cover">covering?</div>
-<script>parent.postMessage({ p: 'lumen-code-visual/1', type: 'boot' }, '*')</script>
+<script>parent.postMessage({ p: 'celestory-code-visual/1', type: 'boot' }, '*')</script>
 <img src="${url}/tpl-img.png" onerror="fetch('${url}/onerror')">
 <a href="${url}/link" target="_top" id="link">link</a>
 <meta http-equiv="refresh" content="0;url=${url}/refresh">
@@ -133,13 +133,13 @@ async function responsive(page: Page): Promise<number> {
 }
 
 describe('code visual isolation', () => {
-  const lumen = useLumen({ route: { sample: '1' } })
+  const celestory = useCelestory({ route: { sample: '1' } })
 
   it('opens a report with hostile code visuals: nothing reaches the app, Node, storage or the network', async () => {
-    const { page, tmp } = lumen()
+    const { page, tmp } = celestory()
     const file = await buildFixture(tmp, base)
     await page.evaluate(() => (document.body.dataset.wbiReady = '0'))
-    await lumenEval(page, (l, f) => l.openPath(f, { skipConfirm: true }), file)
+    await celestoryEval(page, (l, f) => l.openPath(f, { skipConfirm: true }), file)
     await waitIdle(page)
     const probe = page.frameLocator('.wbi-page [data-visual="hostilejsx000000000a"] iframe')
     await expect.poll(async () => JSON.parse((await probe.locator('#probe').innerText()) || '{}').probed, { timeout: 30_000 }).toBe('yes')
@@ -156,7 +156,7 @@ describe('code visual isolation', () => {
     const html = page.frameLocator('.wbi-page [data-visual="hostilehtml00000000b"] iframe')
     await expect.poll(() => html.locator('#ok').count()).toBe(1)
     // the template output was sanitised before it reached the frame (DOMPurify in the app)
-    const dom = await html.locator('#lumen-root').evaluate((root) => ({
+    const dom = await html.locator('#celestory-root').evaluate((root) => ({
       tags: Array.from(root.querySelectorAll('script, meta, iframe, object, embed, base, form')).map((e) => e.tagName),
       handlers: Array.from(root.querySelectorAll('*')).flatMap((e) => Array.from(e.attributes).filter((a) => /^on/i.test(a.name)).map((a) => a.name)),
       remote: Array.from(root.querySelectorAll('[src], [href]')).map((e) => e.getAttribute('src') ?? e.getAttribute('href') ?? '').filter((u) => /^(https?:|\/\/)/i.test(u))
@@ -167,7 +167,7 @@ describe('code visual isolation', () => {
     expect(outside).not.toBe('IFRAME')
     // the app is untouched and responsive
     expect(await responsive(page)).toBeLessThan(1000)
-    expect(await lumenEval(page, (l) => typeof l.useApp.getState().project)).toBe('object')
+    expect(await celestoryEval(page, (l) => typeof l.useApp.getState().project)).toBe('object')
     // after the navigation attempts the app is still on its own page, nothing reached the server, and the probe
     // visual either still shows its result or (its frame navigated itself and lost its document) its error state
     const probeVc = page.locator('.wbi-page [data-visual="hostilejsx000000000a"] .wbi-codevisual')
@@ -175,13 +175,13 @@ describe('code visual isolation', () => {
     expect(await page.evaluate(() => location.protocol)).toBe('file:')
     expect(['rendered', 'error']).toContain(await probeVc.getAttribute('data-code-state'))
     expect(hits).toEqual([])
-    expect((await rendererErrors(page)).filter((e) => /lumen-frame|code visual/i.test(e))).toEqual([])
+    expect((await rendererErrors(page)).filter((e) => /celestory-frame|code visual/i.test(e))).toEqual([])
   })
 
   it('a runaway script is stopped by the watchdog; the canvas stays responsive; Run again restarts it', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     // an endless loop in a new JSX visual (setup)
-    await lumenEval(
+    await celestoryEval(
       page,
       (l, t) => {
         const s = l.useApp.getState()
@@ -192,7 +192,7 @@ describe('code visual isolation', () => {
             json: {
               name: 'loopvisual0000000000',
               position: { x: 660, y: 300, z: 9100, width: 300, height: 200, tabOrder: 9100 },
-              visual: { visualType: t, query: { queryState: {} }, objects: { lumenCode: [{ properties: { version: { expr: { Literal: { Value: '1L' } } }, jsx: { expr: { Literal: { Value: "'export default function Visual() { while (true) {} }'" } } } } }] } }
+              visual: { visualType: t, query: { queryState: {} }, objects: { celestoryCode: [{ properties: { version: { expr: { Literal: { Value: '1L' } } }, jsx: { expr: { Literal: { Value: "'export default function Visual() { while (true) {} }'" } } } } }] } }
             }
           })
         })

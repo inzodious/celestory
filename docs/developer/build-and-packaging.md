@@ -2,9 +2,9 @@
 
 > **Applies to:** Developers
 
-This article explains what the build produces, how Lumen is launched from a checkout, how the desktop integration
+This article explains what the build produces, how Celestory is launched from a checkout, how the desktop integration
 script registers it with Linux, and the state of distributable packages. Read it when you change the build, ship
-Lumen to another machine or wonder why the menu entry rebuilds the app.
+Celestory to another machine or wonder why the menu entry rebuilds the app.
 
 ## Build outputs
 
@@ -30,16 +30,16 @@ Other builds:
 | `npm start` | rebuilds `out/` and starts Electron (`electron-vite preview`) | trying a production build |
 | `e2e/run.sh` | `out/e2e/` (`electron-vite build --outDir out/e2e`) | end-to-end journeys, isolated from `out/` |
 
-## The launcher: scripts/lumen.sh
+## The launcher: scripts/celestory.sh
 
-`scripts/lumen.sh` is how Lumen runs day to day from a checkout:
+`scripts/celestory.sh` is how Celestory runs day to day from a checkout:
 
 1. Finds a Node.js 20 or later: the one on `PATH`, else the newest install under nvm (`$NVM_DIR` or `~/.nvm`),
    fnm or Volta. A launch from the desktop menu does not load your shell profile, so `PATH` may only have the
    system's older Node.
 2. Rebuilds with `electron-vite build` when `out/main/index.js` is missing or any file in `src/`, `package.json` or
    `electron.vite.config.ts` is newer. A desktop notification says "Building the latest version…"; the log goes to
-   `/tmp/lumen-build.log`.
+   `/tmp/celestory-build.log`.
 3. Starts `electron .` with `ELECTRON_RUN_AS_NODE` removed, passing its arguments (files to open) through.
 
 So a `git pull` followed by opening a `.pbix` from the file manager runs the new code after a short build.
@@ -48,10 +48,10 @@ So a `git pull` followed by opening a `.pbix` from the file manager runs the new
 
 `scripts/install-desktop.sh` registers the checkout with the desktop for the current user, without root:
 
-- a menu entry `~/.local/share/applications/lumen.desktop` whose `Exec` is `scripts/lumen.sh %F` in **this** folder;
+- a menu entry `~/.local/share/applications/celestory.desktop` whose `Exec` is `scripts/celestory.sh %F` in **this** folder;
 - icons under `~/.local/share/icons/hicolor/`;
-- MIME types for `.pbix`, `.pbit`, `.pbip` and `.wbi` (`~/.local/share/mime/packages/lumen.xml`), each set to open
-  with Lumen by default;
+- MIME types for `.pbix`, `.pbit`, `.pbip` and `.wbi` (`~/.local/share/mime/packages/celestory.xml`), each set to open
+  with Celestory by default;
 - with `--pin`, a pinned launcher in the Cinnamon panel.
 
 `--uninstall` removes what it added. Re-run it after you move or rename the repository folder. See
@@ -59,13 +59,13 @@ So a `git pull` followed by opening a `.pbix` from the file manager runs the new
 
 ## Distributable packages
 
-`package.json`'s `build` section configures electron-builder: app id `dev.lumen.app`, file associations for the four
+`package.json`'s `build` section configures electron-builder: app id `dev.celestory.app`, file associations for the four
 extensions, `.wasm` files unpacked from the archive, output folder `dist/`.
 
 | Command | Output |
 |---|---|
 | `npm run dist` | Linux AppImage and `.deb` |
-| `npm run dist:win` (on Windows) | `Lumen-Setup-<version>.exe` (per-user NSIS installer, registers the file associations) and `Lumen-<version>-portable.exe` |
+| `npm run dist:win` (on Windows) | `Celestory-Setup-<version>.exe` (per-user NSIS installer, registers the file associations) and `Celestory-<version>-portable.exe` |
 
 Only the packages the main process loads at run time (`@aws-sdk/client-s3`, `@azure/identity`,
 `@duckdb/duckdb-wasm`, `google-auth-library`, `mysql2`, `pg`, `tedious`, `sql.js`) are `dependencies`. Everything the
@@ -85,7 +85,7 @@ with DuckDB-WASM's Apache Arrow, used only by Arrow's command-line tools) and `b
 Where one of them appears in the generated file, its entry says so.
 
 CI (`.github/workflows/ci.yml`) builds the Windows installer and portable exe on every pull request, starts the
-packaged app once with a sample report as a smoke test, and uploads both executables as the `Lumen-windows-x64`
+packaged app once with a sample report as a smoke test, and uploads both executables as the `Celestory-windows-x64`
 artifact.
 
 ## Considerations and limitations
@@ -96,7 +96,7 @@ artifact.
   Xvfb. On Windows use the npm scripts.
 - The renderer's main chunk is large (several megabytes) because the engines, decoders and every visual load at
   startup; only the gallery, developer routes, export libraries and icon sets are split out.
-- `lumen.sh` rebuilds into the shared `out/` folder. A capture or sweep running from the same checkout at that
+- `celestory.sh` rebuilds into the shared `out/` folder. A capture or sweep running from the same checkout at that
   moment can see a half-written build.
 
 ## Related content

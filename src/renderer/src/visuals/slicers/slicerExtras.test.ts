@@ -317,7 +317,7 @@ describe('list slicer (new) and slicer format extras', () => {
     expect(f.ext.summary).toBe('chips')
     expect(f.ext.popupWidth).toBe(300)
   })
-  it('classic slicer defaults stay PBI (no Lumen extras), sortDefinition is read', () => {
+  it('classic slicer defaults stay PBI (no Celestory extras), sortDefinition is read', () => {
     const json = structuredClone(galleryEntries.find((e) => e.id === 'slicer-basic')!.visualJson)
     json.visual.query.sortDefinition = { sort: [{ field: columnExpr('Sales', 'Country'), direction: 'Descending' }] }
     const f = readSlicerFormat(json, resolveTheme())
@@ -359,7 +359,7 @@ describe('rendering (SSR)', () => {
 })
 
 // ---------------------------------------------------------------------------------------------
-// lumenSlicer hygiene: untouched reports never carry the Lumen-only object
+// celestorySlicer hygiene: untouched reports never carry the Celestory-only object
 // ---------------------------------------------------------------------------------------------
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs'
 import { join } from 'node:path'
@@ -367,27 +367,27 @@ import { tmpdir } from 'node:os'
 import { nodeFs } from '@core/io/nodefs'
 import { openProject, saveProject } from '@core/io/open'
 import { createMockState } from '../common/mockHost'
-import { normalizeLumenSlicer } from './slicerFormat'
+import { normalizeCelestorySlicer } from './slicerFormat'
 
-describe('lumenSlicer object', () => {
+describe('celestorySlicer object', () => {
   const lit = (v: string) => ({ expr: { Literal: { Value: v } } })
   it('normalize drops default values and the empty object, keeps real choices', () => {
-    const json: any = { visual: { visualType: 'slicer', objects: { lumenSlicer: [{ properties: { summary: lit("'pbi'"), clearButton: lit('false'), popupWidth: lit('0D'), sortMeasure: lit("''") } }] } } }
-    expect(normalizeLumenSlicer(json)).toBe(true)
-    expect(json.visual.objects.lumenSlicer).toBeUndefined()
-    const j2: any = { visual: { visualType: 'slicer', objects: { lumenSlicer: [{ properties: { summary: lit("'chips'"), showCounts: lit('false') } }] } } }
-    normalizeLumenSlicer(j2)
-    expect(j2.visual.objects.lumenSlicer).toEqual([{ properties: { summary: lit("'chips'") } }])
+    const json: any = { visual: { visualType: 'slicer', objects: { celestorySlicer: [{ properties: { summary: lit("'pbi'"), clearButton: lit('false'), popupWidth: lit('0D'), sortMeasure: lit("''") } }] } } }
+    expect(normalizeCelestorySlicer(json)).toBe(true)
+    expect(json.visual.objects.celestorySlicer).toBeUndefined()
+    const j2: any = { visual: { visualType: 'slicer', objects: { celestorySlicer: [{ properties: { summary: lit("'chips'"), showCounts: lit('false') } }] } } }
+    normalizeCelestorySlicer(j2)
+    expect(j2.visual.objects.celestorySlicer).toEqual([{ properties: { summary: lit("'chips'") } }])
     const untouched: any = { visual: { visualType: 'slicer', objects: { data: [] } } }
-    expect(normalizeLumenSlicer(untouched)).toBe(false)
+    expect(normalizeCelestorySlicer(untouched)).toBe(false)
     expect(untouched).toEqual({ visual: { visualType: 'slicer', objects: { data: [] } } })
   })
 
-  const DIR = process.env.LUMEN_SAMPLES_DIR
+  const DIR = process.env.CELESTORY_SAMPLES_DIR
   const files = DIR && existsSync(DIR) ? readdirSync(DIR).filter((f) => /\.pbix$/i.test(f)).sort() : []
   describe.skipIf(!files.length)('opening, rendering and saving sample reports', () => {
     for (const f of files) {
-      it(`${f}: no lumenSlicer objects after render + save`, async () => {
+      it(`${f}: no celestorySlicer objects after render + save`, async () => {
         const doc = await openProject(join(DIR!, f), nodeFs)
         const eng = createEngine(doc.model, doc.data)
         eng.processCalculated()
@@ -408,7 +408,7 @@ describe('lumenSlicer object', () => {
         try {
           await saveProject(doc, join(tmp, 'Out.pbip'), nodeFs, { format: 'pbip' })
           const walk = (d: string): string[] => readdirSync(d).flatMap((x) => (statSync(join(d, x)).isDirectory() ? walk(join(d, x)) : [join(d, x)]))
-          const hits = walk(tmp).filter((p) => p.endsWith('.json') && readFileSync(p, 'utf8').includes('lumenSlicer'))
+          const hits = walk(tmp).filter((p) => p.endsWith('.json') && readFileSync(p, 'utf8').includes('celestorySlicer'))
           expect(hits).toEqual([])
         } finally {
           rmSync(tmp, { recursive: true, force: true })

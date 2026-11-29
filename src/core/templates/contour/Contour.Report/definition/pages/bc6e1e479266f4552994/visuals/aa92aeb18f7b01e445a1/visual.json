@@ -207,7 +207,7 @@
   },
   "annotations": [
     {
-      "name": "Lumen_SampleData",
+      "name": "Celestory_SampleData",
       "value": "{\"query\":{\"queryState\":{\"Data\":{\"projections\":[{\"field\":{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Entity\":\"_Trail\"}},\"Property\":\"Trail km Maintained\"}},\"queryRef\":\"_Trail.Trail km Maintained\",\"nativeQueryRef\":\"Trail km Maintained\"}]}}}}"
     }
   ]

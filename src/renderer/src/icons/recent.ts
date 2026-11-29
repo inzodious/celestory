@@ -2,7 +2,7 @@
 import { parseIconRef, serializeIconRef, iconKey } from '@core/icons/ref'
 import type { IconRef } from '@core/icons/types'
 
-const KEY = 'lumen.recentIcons'
+const KEY = 'celestory.recentIcons'
 const MAX = 24
 
 export function readRecentIcons(): IconRef[] {

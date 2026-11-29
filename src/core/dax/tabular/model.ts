@@ -722,7 +722,7 @@ function reportAmbiguousPaths(m: DaxModel, issues: BuildIssue[]): void {
           if (other !== path.join(' > ') && next !== t) {
             issues.push({
               table: t.name,
-              error: `Ambiguous relationship paths from '${t.name}' to '${next.name}' (${other || 'direct'} / ${path.join(' > ')}). Power BI does not allow both to be active; Lumen filters through the first (shortest) path.`
+              error: `Ambiguous relationship paths from '${t.name}' to '${next.name}' (${other || 'direct'} / ${path.join(' > ')}). Power BI does not allow both to be active; Celestory filters through the first (shortest) path.`
             })
           }
           continue

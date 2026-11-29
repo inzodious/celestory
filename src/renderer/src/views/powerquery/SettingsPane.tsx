@@ -72,8 +72,8 @@ function stepMenu(name: string, formula: string, index: number, count: number, r
     { label: 'Move Before', disabled: index <= 1, onClick: () => moveStepAction(name, 'up') },
     { label: 'Move After', disabled: index === 0 || index >= count - 1, onClick: () => moveStepAction(name, 'down') },
     { separator: true },
-    { label: 'Extract Previous', disabled: true, title: 'Not available in Lumen' },
-    { label: 'View Native Query', disabled: true, title: 'Native queries are not shown in Lumen' },
+    { label: 'Extract Previous', disabled: true, title: 'Not available in Celestory' },
+    { label: 'View Native Query', disabled: true, title: 'Native queries are not shown in Celestory' },
     { separator: true },
     { label: 'Properties…', onClick: () => openPqDialog({ id: 'stepProperties', step: name }) }
   ]

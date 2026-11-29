@@ -1,5 +1,5 @@
 /**
- * Structures the engine derives from column data, written by Lumen so a `.pbix` it writes carries them like one saved
+ * Structures the engine derives from column data, written by Celestory so a `.pbix` it writes carries them like one saved
  * by Power BI Desktop: attribute hierarchies (`H$` system tables) and relationship indexes (`R$` system tables).
  *
  * Rules measured on every structure of the files on hand (seven Microsoft samples, 2017-2023, and a November 2025
@@ -14,7 +14,7 @@
  *  - Sort order: the values of the column's sort-by column when it has one, else the values themselves (text
  *    case-insensitively, as Power BI's default collation compares); ties by data id.
  *  - Storage: pure bit-packed segments of 32-bit values with one word more than the values need, `firstRunValue` 0.
- * Value-encoded columns carry only POS_TO_ID plus a `.hidx` hash index; Lumen hash-encodes every column, so neither is
+ * Value-encoded columns carry only POS_TO_ID plus a `.hidx` hash index; Celestory hash-encodes every column, so neither is
  * written.
  *
  * Relationship index, table `R$<from table> (<id>)$<relationship storage name>`, column INDEX: one row per data id of
