@@ -235,7 +235,7 @@ describe('text slicer', () => {
 // Real corpus round-trip
 // ---------------------------------------------------------------------------------------------
 
-const CORPUS = process.env.LUMEN_CORPUS_DIR ?? ''
+const CORPUS = process.env.CELESTORY_CORPUS_DIR ?? ''
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {

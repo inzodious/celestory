@@ -40,7 +40,7 @@ export interface Harness {
 }
 
 export function harness(opts: { openExternal?: (url: string) => Promise<void> | void; shareEnv?: ShareEnv } = {}): Harness {
-  const dir = mkdtempSync(join(tmpdir(), 'lumen-conn-'))
+  const dir = mkdtempSync(join(tmpdir(), 'celestory-conn-'))
   const store = new CredentialStore(join(dir, 'credentials.json'), testCipher)
   const service = createConnectorService({ store, openExternal: opts.openExternal ?? (() => undefined), shareEnv: opts.shareEnv })
   const connectors: WbiHost['connectors'] = {

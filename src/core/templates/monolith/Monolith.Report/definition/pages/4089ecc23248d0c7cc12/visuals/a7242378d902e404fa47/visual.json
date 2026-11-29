@@ -212,7 +212,7 @@
   },
   "annotations": [
     {
-      "name": "Lumen_SampleData",
+      "name": "Celestory_SampleData",
       "value": "{\"query\":{\"queryState\":{\"Y\":{\"projections\":[{\"field\":{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Entity\":\"_Pulse\"}},\"Property\":\"Retention\"}},\"queryRef\":\"_Pulse.Retention\",\"nativeQueryRef\":\"Retention\"}]}}}}"
     }
   ]

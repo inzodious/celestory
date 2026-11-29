@@ -3,14 +3,14 @@
 > **Applies to:** Creators · Analysts
 
 This article describes the visual context menu (right-click a visual, or **More options** in its header) and the
-keyboard shortcuts of the report canvas. The full list of Lumen's shortcuts, including the other views, is in the
+keyboard shortcuts of the report canvas. The full list of Celestory's shortcuts, including the other views, is in the
 [keyboard shortcuts reference](../reference/keyboard-shortcuts.md).
 
 ![The context menu of a bar in the Sales by country chart: Show as a table, Show data point as a table, Include, Exclude, Copy, Sort axis, Group, Export data, Spotlight and Remove.](../images/create-reports/keyboard-and-context-menus-visual-menu.png)
 
 ## The visual context menu
 
-Right-click a visual, or select **More options** (**...**) in the visual header. Lumen shows one menu for both, with
+Right-click a visual, or select **More options** (**...**) in the visual header. Celestory shows one menu for both, with
 the entries that make sense for what you clicked, in this order. Entries that would do nothing in that place are left
 out rather than shown disabled, except where noted.
 

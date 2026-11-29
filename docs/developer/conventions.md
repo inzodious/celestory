@@ -2,7 +2,7 @@
 
 > **Applies to:** Developers
 
-This article lists the rules every change to Lumen follows: language settings, the purity of `src/core`, where
+This article lists the rules every change to Celestory follows: language settings, the purity of `src/core`, where
 tests go, the "Power BI fidelity first" principle, how approximations are declared, how contracts change, and the
 rules that keep a public repository free of private data. Reviewers check these; read them before your first change.
 
@@ -44,7 +44,7 @@ example `FileSystem` for files and the M engine's host for connectors.
 
 ## Power BI fidelity first
 
-Lumen's goal is to look and behave like Power BI Desktop. When you build or change something:
+Celestory's goal is to look and behave like Power BI Desktop. When you build or change something:
 
 1. Find what Power BI does: the visual's capabilities and format properties, the theme's `visualStyles`, Power BI
    Desktop's rendering. The property names and value shapes in PBIR JSON are the contract.
@@ -56,13 +56,13 @@ Lumen's goal is to look and behave like Power BI Desktop. When you build or chan
 
 ## Approximations are declared, never silent
 
-When Lumen cannot reproduce Power BI exactly, it says so:
+When Celestory cannot reproduce Power BI exactly, it says so:
 
 - **In a code comment** at the place that approximates, starting with "Approximation" or naming what differs. For
   example, the header of `src/renderer/src/visuals/elements/QnaVisual.tsx`:
 
   ```ts
-  * Approximation: the language understanding is Lumen's small rule-based grammar (see ./qna/parse.ts),
+  * Approximation: the language understanding is Celestory's small rule-based grammar (see ./qna/parse.ts),
   * not the Power BI Q&A service — it covers aggregations, grouping, top/bottom N, sorting, value and
   * numeric filters and explicit visual types, and says so when it doesn't understand a word.
   ```
@@ -95,8 +95,8 @@ Edits run on immer drafts (see [State and store](state-and-store.md#drafts-deep-
 ## File formats round-trip
 
 - Report JSON is mutated in place and written back as it was read; untouched files save byte-identically.
-- Lumen-only data goes into clearly named extensions (for example the `lumenLayout` report object or the
-  `diagramLayout.lumen.json` sidecar), written only when non-default, so a report that does not use the feature is
+- Celestory-only data goes into clearly named extensions (for example the `celestoryLayout` report object or the
+  `diagramLayout.celestory.json` sidecar), written only when non-default, so a report that does not use the feature is
   unchanged. See [Saving and round-trip](saving-and-round-trip.md).
 
 ## Public repository: no private data
@@ -107,12 +107,12 @@ tests, fixtures, documentation, screenshots or commit history.
 - **Tests use invented fixtures.** Build small models and reports in the test, or use the built-in sample
   (`src/core/data/sample*.ts`) and the fictional datasets in `datasets/`.
 - **Never commit third-party report content.** Microsoft's public sample `.pbix` files are reached through
-  `LUMEN_SAMPLES_DIR` and stay outside the repository; your own reports through `LUMEN_CORPUS_DIR`. Tests that use
+  `CELESTORY_SAMPLES_DIR` and stay outside the repository; your own reports through `CELESTORY_CORPUS_DIR`. Tests that use
   them assert generic properties (it parses, it round-trips, it evaluates) and print no names or values from them.
 - **No names, paths, hostnames, connection strings, tenant or object ids** in code, comments, test names or docs.
   When a triage note needs to refer to a private report, use a neutral label (for example `C01`), as
   [SWEEP.md](../SWEEP.md) does.
-- **Cached data stays sealed.** `tests/setup.ts` sets the global `__LUMEN_BLOCK_CACHE_ABF__` so no test decodes a
+- **Cached data stays sealed.** `tests/setup.ts` sets the global `__CELESTORY_BLOCK_CACHE_ABF__` so no test decodes a
   PBIP `.pbi/cache.abf` file; run the app with `WBI_BLOCK_CACHE=1` on projects whose data must not be read.
 - **Screenshots** in docs show only the built-in sample or invented data.
 

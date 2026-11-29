@@ -69,7 +69,7 @@ export function ImageVisual({ visual, width, height, ctx }: VisualProps) {
   const action = useAction(visual.json, ctx)
   const [failed, setFailed] = useState<string | undefined>()
   const broken = !src.url || failed === src.url
-  // A Lumen icon (core/icons/bake.ts): drawn as inline vector SVG from the icon library, the same picture
+  // A Celestory icon (core/icons/bake.ts): drawn as inline vector SVG from the icon library, the same picture
   // as the baked resource Power BI shows (kept in step on every icon / theme edit). Only when the stored
   // image still matches the icon; otherwise the image is shown as any other image.
   const report = useApp((s) => s.project?.report)

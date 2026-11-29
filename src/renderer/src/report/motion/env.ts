@@ -2,12 +2,12 @@
  * Whether motion may play at all in this window, whatever the report says.
  *
  * Off when:
- *  - the main process runs a headless mode (capture, sweep, e2e): it passes `--lumen-still`, the preload exposes
- *    `__LUMEN_STILL__`, so screenshots and `wbiReady` waits never catch a visual mid-animation;
+ *  - the main process runs a headless mode (capture, sweep, e2e): it passes `--celestory-still`, the preload exposes
+ *    `__CELESTORY_STILL__`, so screenshots and `wbiReady` waits never catch a visual mid-animation;
  *  - the page URL carries `motion=off` (query or hash route), which publish page previews and embeds can use;
  *  - the OS asks for reduced motion (`prefers-reduced-motion: reduce`);
  *  - the browser has no Web Animations API.
- * End-to-end journeys that test motion turn it back on with `setMotionOverride('on')` (window.__lumen).
+ * End-to-end journeys that test motion turn it back on with `setMotionOverride('on')` (window.__celestory).
  */
 
 import { useEffect, useState } from 'react'

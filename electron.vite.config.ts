@@ -40,13 +40,13 @@ function codeFramePlugin(): Plugin {
   const fontDir = resolve(import.meta.dirname, 'src/renderer/src/assets/fonts/selawik')
   const files = async (): Promise<Record<string, string | Uint8Array>> => ({
     'codeframe/frame.html': readFileSync(resolve(dir, 'frame.html'), 'utf8'),
-    'codeframe/frame.js': await bundle('frame.ts', 'lumenCodeFrame'),
-    'codeframe/react.js': await bundle('react.ts', 'lumenCodeReact'),
+    'codeframe/frame.js': await bundle('frame.ts', 'celestoryCodeFrame'),
+    'codeframe/react.js': await bundle('react.ts', 'celestoryCodeReact'),
     ...Object.fromEntries(readdirSync(fontDir).filter((f) => f.endsWith('.woff2')).map((f) => [`codeframe/fonts/${f}`, new Uint8Array(readFileSync(resolve(fontDir, f)))]))
   })
   let command: 'build' | 'serve' = 'build'
   return {
-    name: 'lumen-codeframe',
+    name: 'celestory-codeframe',
     configResolved(c) {
       command = c.command
     },
@@ -64,7 +64,7 @@ function codeFramePlugin(): Plugin {
   }
 }
 
-const rendererLicenses = thirdPartyLicenses({ title: 'Lumen desktop app: third-party licenses' })
+const rendererLicenses = thirdPartyLicenses({ title: 'Celestory desktop app: third-party licenses' })
 
 export default defineConfig({
   main: {

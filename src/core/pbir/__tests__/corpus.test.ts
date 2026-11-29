@@ -1,5 +1,5 @@
 /**
- * PBIR round-trip over a local corpus of PBIP reports (LUMEN_CORPUS_DIR; skipped when unset).
+ * PBIR round-trip over a local corpus of PBIP reports (CELESTORY_CORPUS_DIR; skipped when unset).
  * Only generic properties are asserted.
  */
 import { describe, expect, it } from 'vitest'
@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os'
 import { nodeFs } from '../../io/nodefs'
 import { readPbirFolder, writePbirFolder } from '../pbir'
 
-const CORPUS = process.env.LUMEN_CORPUS_DIR
+const CORPUS = process.env.CELESTORY_CORPUS_DIR
 
 function findDirs(root: string, suffix: string): string[] {
   const out: string[] = []

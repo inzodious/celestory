@@ -1,7 +1,7 @@
 /** About dialog: logo, product name, versions, credits. */
 import { Button, Modal } from '../app/ui'
 import { APP_NAME, APP_TAGLINE } from '../app/brand'
-import { LumenLogo } from '../app/Logo'
+import { CelestoryLogo } from '../app/Logo'
 
 function versionOf(re: RegExp): string | undefined {
   return re.exec(navigator.userAgent)?.[1]
@@ -24,7 +24,7 @@ export function AboutDialog({ onClose }: { onClose(): void }) {
       }
     >
       <div className="wbi-about">
-        <LumenLogo size={72} />
+        <CelestoryLogo size={72} />
         <div style={{ minWidth: 0 }}>
           <h3 className="wbi-about__name">{APP_NAME}</h3>
           <div className="wbi-muted" style={{ marginBottom: 6 }}>

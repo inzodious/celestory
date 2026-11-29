@@ -2,7 +2,7 @@
 
 > **Applies to:** Analysts
 
-A date table has one row per day and is related to the date columns of your fact tables. Marking it as the model's date table tells DAX which column holds the dates, which matters for time-intelligence functions and for filters on that column. This article shows how to mark a table and what changes in Lumen's DAX engine.
+A date table has one row per day and is related to the date columns of your fact tables. Marking it as the model's date table tells DAX which column holds the dates, which matters for time-intelligence functions and for filters on that column. This article shows how to mark a table and what changes in Celestory's DAX engine.
 
 ## Prerequisites
 
@@ -23,11 +23,11 @@ The dialog checks the loaded values and explains a failure: the column must be o
 
 To unmark a table, open the dialog, turn **Mark as a date table** off and select **Save**. The **Properties** pane of a marked table shows *Marked as date table (column)*.
 
-Lumen saves the marking the way Power BI writes it in TMDL: the table's data category is `Time` and the date column is its key column.
+Celestory saves the marking the way Power BI writes it in TMDL: the table's data category is `Time` and the date column is its key column.
 
 ## What marking changes
 
-When a filter on the date key column is applied in `CALCULATE` (or `CALCULATETABLE`), Lumen removes every other filter on the date table first, as Power BI does. Without this, a filter on a single date combined with a filter on its year would return nothing for every other year.
+When a filter on the date key column is applied in `CALCULATE` (or `CALCULATETABLE`), Celestory removes every other filter on the date table first, as Power BI does. Without this, a filter on a single date combined with a filter on its year would return nothing for every other year.
 
 The query below groups by year and also computes the sales of one fixed day. Because `'Date'[Date]` is the key of the marked date table, the date filter replaces the `Year` filter of each row, so every row shows the same value:
 
@@ -50,7 +50,7 @@ ORDER BY 'Date'[Year]
 
 The last column has no format string because it is defined in the query, so DAX query view shows the raw number.
 
-Lumen applies the same rule to a date/time column on the one side of a relationship even when its table is not marked, which matches Power BI's behaviour for date columns used in relationships.
+Celestory applies the same rule to a date/time column on the one side of a relationship even when its table is not marked, which matches Power BI's behaviour for date columns used in relationships.
 
 Time-intelligence functions such as `TOTALYTD` and `SAMEPERIODLASTYEAR` take the date column as an argument. The sample's `Sales YTD` measure, `TOTALYTD ( [Total Sales], 'Date'[Date] )`, gives:
 
@@ -76,21 +76,21 @@ ORDER BY 'Date'[Month Number]
 | 3 | March | $201,244 | $482,606 |
 | 4 | April | $253,824 | $736,430 |
 
-See [Time intelligence](../dax/time-intelligence.md) for the functions Lumen supports.
+See [Time intelligence](../dax/time-intelligence.md) for the functions Celestory supports.
 
 ## Differences from Power BI Desktop
 
-- The dialog says that marking removes the built-in date tables (auto date/time) associated with the table. Lumen does not remove them; delete such tables yourself if the model has them. (Lumen never creates them.)
+- The dialog says that marking removes the built-in date tables (auto date/time) associated with the table. Celestory does not remove them; delete such tables yourself if the model has them. (Celestory never creates them.)
 
 ## Considerations and limitations
 
 - The validation runs on the data currently loaded. With generated sample data, a column can pass or fail differently than with the real data.
-- A date table needs a date/time column; Lumen has no separate Date type (see [Column and table properties](column-and-table-properties.md#differences-from-power-bi-desktop)).
+- A date table needs a date/time column; Celestory has no separate Date type (see [Column and table properties](column-and-table-properties.md#differences-from-power-bi-desktop)).
 
 ## Related content
 
 - [Time intelligence](../dax/time-intelligence.md)
-- [Evaluation context in Lumen](../dax/evaluation-context-in-lumen.md)
+- [Evaluation context in Celestory](../dax/evaluation-context-in-celestory.md)
 - [Create and edit relationships](create-and-edit-relationships.md)
 - [Column and table properties](column-and-table-properties.md)
 - [Microsoft Learn: Set and use date tables in Power BI Desktop](https://learn.microsoft.com/power-bi/transform-model/desktop-date-tables)

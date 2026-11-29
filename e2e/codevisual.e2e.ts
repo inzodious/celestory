@@ -9,16 +9,16 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import type { FrameLocator, Page } from 'playwright-core'
-import { useLumen, waitIdle, settle, lumenEval, dataPaneRow, deselectAll, clickShape, untilVisualText, visualText, stubSaveDialog, untilNode } from './harness'
+import { useCelestory, waitIdle, settle, celestoryEval, dataPaneRow, deselectAll, clickShape, untilVisualText, visualText, stubSaveDialog, untilNode } from './harness'
 
-const TYPE = 'lumenCodeVisualC0DE5A1E7B3F4E2A9D6C8B1F0E4A7D3C'
+const TYPE = 'celestoryCodeVisualC0DE5A1E7B3F4E2A9D6C8B1F0E4A7D3C'
 
 const col = (t: string, c: string, extra: Record<string, unknown> = {}) => ({ field: { Column: { Expression: { SourceRef: { Entity: t } }, Property: c } }, queryRef: `${t}.${c}`, nativeQueryRef: c, ...extra })
 const mea = (m: string) => ({ field: { Measure: { Expression: { SourceRef: { Entity: '_Measures' } }, Property: m } }, queryRef: `_Measures.${m}`, nativeQueryRef: m })
 
 /** Native visuals the code visual talks to (setup, not under test). */
 async function addNativeVisuals(page: Page): Promise<void> {
-  await lumenEval(
+  await celestoryEval(
     page,
     (l, v: any) => {
       const s = l.useApp.getState()
@@ -41,7 +41,7 @@ function frameOf(page: Page, visual: string): FrameLocator {
 }
 
 async function codeVisualName(page: Page): Promise<string> {
-  return lumenEval(page, (l, t) => {
+  return celestoryEval(page, (l, t) => {
     const s = l.useApp.getState()
     return s.project!.report!.pages.find((p) => p.name === s.activePage)!.visuals.find((v) => v.json.visual?.visualType === t)?.name ?? ''
   }, TYPE)
@@ -101,19 +101,19 @@ async function widestBar(page: Page, visual: string): Promise<number> {
   }, visual)
 }
 
-const crossFilter = (page: Page) => lumenEval(page, (l) => {
+const crossFilter = (page: Page) => celestoryEval(page, (l) => {
   const s = l.useApp.getState()
   const cf = l.useInteraction.getState().crossFilter[s.activePage!]
   return cf ? { source: cf.source, n: cf.identities.length, values: cf.identities.map((i) => i.fields.map((f) => f.value).join('/')) } : null
 })
 
 describe('code visual', () => {
-  const lumen = useLumen({ route: { sample: '1' } })
+  const celestory = useCelestory({ route: { sample: '1' } })
   let cv = ''
   let total = ''
 
   it('inserts from the gallery with a template and binds fields from the Data pane', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     await page.evaluate(() => (document.body.dataset.wbiReady = '0'))
     await page.locator('.wbi-tab-add').click()
     await waitIdle(page)
@@ -130,7 +130,7 @@ describe('code visual', () => {
     await expect.poll(() => codeVisualName(page)).not.toBe('')
     cv = await codeVisualName(page)
     // place it right of the native visuals (setup)
-    await lumenEval(page, (l, n) => {
+    await celestoryEval(page, (l, n) => {
       const s = l.useApp.getState()
       s.mutateReport('place', (r: any) => {
         const v = r.pages.find((p: any) => p.name === s.activePage).visuals.find((x: any) => x.name === n)
@@ -150,13 +150,13 @@ describe('code visual', () => {
     expect(await frame.locator('.bl__by').innerText()).toBe('by Category')
     // the report's Segoe UI stand-in is the font inside the frame
     expect(await frameStyle(frame, '.bl__label', 'font-family')).toMatch(/Segoe UI/)
-    expect(await frame.locator('#lumen-root').evaluate(async () => (await document.fonts.ready, document.fonts.check('12px "Segoe UI"') && document.fonts.check('600 12px "Segoe UI"')))).toBe(true)
+    expect(await frame.locator('#celestory-root').evaluate(async () => (await document.fonts.ready, document.fonts.check('12px "Segoe UI"') && document.fonts.check('600 12px "Segoe UI"')))).toBe(true)
     // rows carry the CSS variables of their values
     expect(Number(await frameStyle(frame, '.bl__row', '--pct-of-max'))).toBe(1)
   })
 
   it('edits CSS in the editor: the preview follows as you type, Apply changes the canvas, undo / redo', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     const frame = frameOf(page, cv)
     const blue = await frameStyle(frame, '.bl__fill', 'background-color')
     // open the editor from the visual's context menu
@@ -182,7 +182,7 @@ describe('code visual', () => {
     await dlg.locator('.wbi-modal__footer').getByRole('button', { name: 'Close' }).click()
     await expect.poll(() => dlg.count()).toBe(0)
     // undo / redo: one step for the applied change
-    expect(await lumenEval(page, (l) => l.useApp.getState().undoStack.at(-1)?.label)).toBe('Edit code')
+    expect(await celestoryEval(page, (l) => l.useApp.getState().undoStack.at(-1)?.label)).toBe('Edit code')
     await page.locator('.wbi-titlebar').getByRole('button', { name: /^Undo/ }).click()
     await expect.poll(() => frameStyle(frame, '.bl__fill', 'background-color')).toBe(blue)
     await page.locator('.wbi-titlebar').getByRole('button', { name: /^Redo/ }).click()
@@ -190,7 +190,7 @@ describe('code visual', () => {
   })
 
   it('restyles from the Format pane: the Parameters card the code declares', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     const frame = frameOf(page, cv)
     await page.locator(`.wbi-page [data-visual="${cv}"]`).click({ position: { x: 20, y: 20 } })
     // the Build pane offers the editor and the templates for a selected code visual
@@ -205,18 +205,18 @@ describe('code visual', () => {
     await box.press('Enter')
     await expect.poll(() => frame.locator('.bl__title').innerText()).toBe('Revenue')
     // the --param-title variable reaches the CSS too
-    expect(await frame.locator('#lumen-root').evaluate((el) => getComputedStyle(el).getPropertyValue('--param-title'))).toBe('"Revenue"')
+    expect(await frame.locator('#celestory-root').evaluate((el) => getComputedStyle(el).getPropertyValue('--param-title'))).toBe('"Revenue"')
     await page.locator('.wbi-titlebar').getByRole('button', { name: /^Undo/ }).click()
     await expect.poll(() => frame.locator('.bl__title').innerText()).toBe('Total Sales')
   })
 
   it('switches layout with a container query when the visual is resized', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     const frame = frameOf(page, cv)
     expect(await frameStyle(frame, '.bl__track', 'grid-row-start')).toBe('auto')
     await page.locator(`.wbi-page [data-visual="${cv}"]`).click({ position: { x: 20, y: 20 } })
     const vc = (await page.locator(`.wbi-page [data-visual="${cv}"]`).boundingBox())!
-    const pageW = await lumenEval(page, (l, n) => {
+    const pageW = await celestoryEval(page, (l, n) => {
       const s = l.useApp.getState()
       return s.project!.report!.pages.find((p) => p.name === s.activePage)!.visuals.find((v) => v.name === n)!.json.position.width as number
     }, cv)
@@ -229,13 +229,13 @@ describe('code visual', () => {
     await page.mouse.up()
     await expect.poll(() => frameStyle(frame, '.bl__track', 'grid-row-start')).toBe('2')
     // --width follows the container
-    expect(parseFloat(await frame.locator('#lumen-root').evaluate((el) => getComputedStyle(el).getPropertyValue('--width')))).toBeLessThan(280)
+    expect(parseFloat(await frame.locator('#celestory-root').evaluate((el) => getComputedStyle(el).getPropertyValue('--width')))).toBeLessThan(280)
     await page.locator('.wbi-titlebar').getByRole('button', { name: /^Undo/ }).click()
     await expect.poll(() => frameStyle(frame, '.bl__track', 'grid-row-start')).toBe('auto')
   })
 
   it('a clicked row cross-filters the card and the table and highlights the bar chart; Ctrl+click adds; empty space clears', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     const frame = frameOf(page, cv)
     await deselectAll(page)
     const barBefore = await page.locator('.wbi-page [data-visual="nativebar"]').innerHTML()
@@ -260,12 +260,12 @@ describe('code visual', () => {
   })
 
   it('a bar in the native chart and a table row cross-highlight the code visual; a slicer filters it', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     const frame = frameOf(page, cv)
     const firstValue = await frame.locator('.bl__value').first().innerText()
     await clickShape(page, 'nativebar', 'svg rect', await widestBar(page, 'nativebar'))
     await expect.poll(async () => (await crossFilter(page))?.source).toBe('nativebar')
-    await expect.poll(() => frame.locator('#lumen-root').getAttribute('data-has-highlight')).toBe('true')
+    await expect.poll(() => frame.locator('#celestory-root').getAttribute('data-has-highlight')).toBe('true')
     await expect.poll(() => frame.locator('.bl__row[data-highlighted]').count()).toBe(4)
     // highlight values reach the CSS (the solid part of each bar)
     const hl = Number(await frameStyle(frame, '.bl__row', '--highlight-pct-of-max'))
@@ -276,7 +276,7 @@ describe('code visual', () => {
     const bb = (await page.locator('.wbi-page [data-visual="nativebar"] .wbi-vc-content svg').first().boundingBox())!
     await page.mouse.click(bb.x + bb.width - 4, bb.y + bb.height - 4)
     await expect.poll(() => crossFilter(page)).toBeNull()
-    await expect.poll(() => frame.locator('#lumen-root').getAttribute('data-has-highlight')).toBe('false')
+    await expect.poll(() => frame.locator('#celestory-root').getAttribute('data-has-highlight')).toBe('false')
     // slicer: the code visual re-queries with the slicer's filter
     const slicer = page.locator('.wbi-page [data-visual="nativeslicer"]')
     await slicer.getByRole('option').first().click()
@@ -296,17 +296,17 @@ describe('code visual', () => {
   })
 
   it('drills down with data-drill and the header icons, shows the breadcrumb, drills up, expands, and cross-filters from a drilled level', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     const frame = frameOf(page, cv)
     // data-drill on the Bikes row
     await clickInFrame(page, cv, '.bl__row:has-text("Bikes") [data-drill]')
     await expect.poll(() => frame.locator('.bl__by').innerText()).toBe('by Subcategory')
     await expect.poll(() => frame.locator('.bl__path').innerText()).toBe('Bikes')
-    expect(await frame.locator('#lumen-root').getAttribute('data-level')).toBe('1')
+    expect(await frame.locator('#celestory-root').getAttribute('data-level')).toBe('1')
     const subcats = await frame.locator('.bl__label').allInnerTexts()
     expect(subcats.length).toBeGreaterThan(0)
     // the drill state is saved with the visual (undoable)
-    expect(await lumenEval(page, (l) => l.useApp.getState().undoStack.at(-1)?.label)).toBe('Drill down')
+    expect(await celestoryEval(page, (l) => l.useApp.getState().undoStack.at(-1)?.label)).toBe('Drill down')
     // select a row at the drilled level: the native card cross-filters to it
     await clickInFrame(page, cv, '.bl__row')
     await expect.poll(async () => (await crossFilter(page))?.values).toEqual([subcats[0]])
@@ -357,40 +357,40 @@ describe('code visual', () => {
   })
 
   it('saves as PBIP with the code beside visual.json and reopens with the drill state', async () => {
-    const { page, app, tmp } = lumen()
+    const { page, app, tmp } = celestory()
     const frame = frameOf(page, cv)
     await clickInFrame(page, cv, '.bl__row:has-text("Bikes") [data-drill]')
     await expect.poll(() => frame.locator('.bl__path').innerText()).toBe('Bikes')
-    const pageName = await lumenEval(page, (l) => l.useApp.getState().activePage!)
+    const pageName = await celestoryEval(page, (l) => l.useApp.getState().activePage!)
     const target = join(tmp, 'CodeVisual.pbip')
     await stubSaveDialog(app, target)
-    await lumenEval(page, (l) => l.saveAs('pbip'))
+    await celestoryEval(page, (l) => l.saveAs('pbip'))
     const vdir = join(tmp, 'CodeVisual.Report', 'definition', 'pages', pageName, 'visuals', cv)
     await untilNode(() => existsSync(join(vdir, 'code.html')), 30_000, 'code files')
     expect(readdirSync(vdir).sort()).toEqual(['code.css', 'code.html', 'visual.json'])
     expect(readFileSync(join(vdir, 'code.css'), 'utf8')).toContain('rgb(214, 69, 84)')
     const vj = JSON.parse(readFileSync(join(vdir, 'visual.json'), 'utf8'))
     expect(vj.visual.visualType).toBe(TYPE)
-    expect(vj.visual.objects.lumenCode[0].properties.drill).toBeDefined()
+    expect(vj.visual.objects.celestoryCode[0].properties.drill).toBeDefined()
     expect(statSync(join(vdir, 'code.html')).size).toBeGreaterThan(100)
     // reopen: still editable, drill state restored
     await page.evaluate(() => (document.body.dataset.wbiReady = '0'))
-    await lumenEval(page, (l, p) => l.openPath(p, { skipConfirm: true }), target)
+    await celestoryEval(page, (l, p) => l.openPath(p, { skipConfirm: true }), target)
     await waitIdle(page)
-    await lumenEval(page, (l, p) => l.useApp.getState().setActivePage(p), pageName)
+    await celestoryEval(page, (l, p) => l.useApp.getState().setActivePage(p), pageName)
     await waitIdle(page)
     await rendered(page, cv)
     await expect.poll(() => frameOf(page, cv).locator('.bl__path').innerText()).toBe('Bikes')
     expect(await frameOf(page, cv).locator('.bl__by').innerText()).toBe('by Subcategory')
     // a PBIP holds no data: the visual shows its empty state with the applied CSS loaded from code.css
-    expect(await frameOf(page, cv).locator('#lumen-author').evaluate((el) => el.textContent)).toContain('rgb(214, 69, 84)')
+    expect(await frameOf(page, cv).locator('#celestory-author').evaluate((el) => el.textContent)).toContain('rgb(214, 69, 84)')
   })
 
   it('exports to PDF with the code visual drawn', async () => {
-    const { page, tmp } = lumen()
-    const pageName = await lumenEval(page, (l) => l.useApp.getState().activePage!)
+    const { page, tmp } = celestory()
+    const pageName = await celestoryEval(page, (l) => l.useApp.getState().activePage!)
     const pdf = join(tmp, 'code.pdf')
-    await lumenEval(page, (l, a) => l.exportReport('pdf', { path: a.pdf, pages: [a.pageName] }), { pdf, pageName })
+    await celestoryEval(page, (l, a) => l.exportReport('pdf', { path: a.pdf, pages: [a.pageName] }), { pdf, pageName })
     await untilNode(() => existsSync(pdf) && statSync(pdf).size > 1000, 60_000, 'PDF')
     await waitIdle(page)
     const txt = spawnSync('pdftotext', [pdf, '-'], { encoding: 'utf8' })

@@ -2,7 +2,7 @@
 
 > **Applies to:** Creators · Analysts · Developers
 
-A `.wbi` file is Lumen's own single-file format: a Power BI project plus the data that was loaded when you saved
+A `.wbi` file is Celestory's own single-file format: a Power BI project plus the data that was loaded when you saved
 it. This article explains what it contains, when to use it and what it is not.
 
 ## When to use a .wbi bundle
@@ -12,16 +12,16 @@ it. This article explains what it contains, when to use it and what it is not.
 | Reopen a report with its data without a refresh | The data travels inside the file |
 | Keep a report that you opened from a `.pbix`, with its data | Writing `.pbix` is experimental; PBIP would lose the data |
 | Keep generated sample data | PBIP never stores data |
-| Hand a colleague one file that opens in Lumen | A single zip file instead of a folder tree |
+| Hand a colleague one file that opens in Celestory | A single zip file instead of a folder tree |
 
 Use PBIP instead when the report should go into Git or back to Power BI Desktop. Power BI Desktop does not open
 `.wbi` files.
 
 ## Save and open a bundle
 
-- Save: **File > Save as > Lumen bundle (.wbi)**, or Ctrl+Shift+S and choose the `.wbi` file type.
+- Save: **File > Save as > Celestory bundle (.wbi)**, or Ctrl+Shift+S and choose the `.wbi` file type.
 - Open: **File > Open > Browse this device**, Ctrl+O, double-click in the file manager (after
-  [desktop integration](../get-started/install-on-linux.md#add-lumen-to-the-desktop)), or the **Recent** list.
+  [desktop integration](../get-started/install-on-linux.md#add-celestory-to-the-desktop)), or the **Recent** list.
 
 Once a report was opened from or saved to a `.wbi`, **Save** (Ctrl+S) writes the bundle again.
 
@@ -44,21 +44,21 @@ for mixed columns. Blanks are kept in a bitmap. The load status of each table is
 sample data are still marked as sample data when you reopen the bundle.
 
 The `project/` folder inside the bundle is a complete PBIP project. You can unzip a bundle and open
-`project/<Name>.pbip` in Lumen (it then has no data), or in Power BI Desktop with the same caveats as any PBIP saved
-by Lumen (see [Round-trip with Power BI Desktop](round-trip-with-power-bi-desktop.md)).
+`project/<Name>.pbip` in Celestory (it then has no data), or in Power BI Desktop with the same caveats as any PBIP saved
+by Celestory (see [Round-trip with Power BI Desktop](round-trip-with-power-bi-desktop.md)).
 
 ## Versioning
 
-`manifest.json` carries a format version (currently 1). Lumen refuses a bundle with a higher version than it knows,
-with "This bundle was written by a newer Lumen (format n)", and a zip that is not a bundle with "Not a Lumen bundle".
+`manifest.json` carries a format version (currently 1). Celestory refuses a bundle with a higher version than it knows,
+with "This bundle was written by a newer Celestory (format n)", and a zip that is not a bundle with "Not a Celestory bundle".
 
 ## Considerations and limitations
 
 - A bundle stores data as loaded in memory, without VertiPaq compression. A large model gives a large file; the zip
   deflate compression helps with repeated values but does not match a `.pbix`.
 - A bundle is a snapshot. It does not refresh by itself; use **Home > Refresh** to reload from the sources.
-- Credentials are never stored in a bundle (Lumen keeps them in its encrypted credential store).
-- Only Lumen reads `.wbi`.
+- Credentials are never stored in a bundle (Celestory keeps them in its encrypted credential store).
+- Only Celestory reads `.wbi`.
 - The bundle holds whatever data was loaded. If that data is confidential, so is the bundle: treat it like the
   original `.pbix`.
 

@@ -53,7 +53,7 @@ A property you have not set is never an empty box. The pane shows the value the 
 
 1. the value set on the visual;
 2. the theme's value for this visual type, then the theme's value for all visuals (`visualStyles` in the theme file);
-3. the value the visual falls back to when nothing is set, as Lumen draws it;
+3. the value the visual falls back to when nothing is set, as Celestory draws it;
 4. **Auto** when the visual decides while drawing, for example a series color that comes from the theme colors in
    order, or a label color picked for contrast.
 
@@ -80,7 +80,7 @@ control; select the chip to edit the rule or **x** to remove it. See [Conditiona
 
 ## Gradient fills
 
-Lumen can fill a color with a gradient where Power BI only has a solid color. Open the color picker and select
+Celestory can fill a color with a gradient where Power BI only has a solid color. Open the color picker and select
 **Gradient** (next to **Solid**) to edit:
 
 - the stops on the bar under the preview: select a stop to change its color (theme colors, tints and shades, or a hex
@@ -102,7 +102,7 @@ Power BI has no gradient fill, so the property itself keeps a solid color, the g
 invisible step when another color in the visual is the same), which is what Power BI Desktop draws when it opens the
 report. The gradient is stored beside it in an annotation (see
 [Working with PBIP projects](../files-and-compatibility/working-with-pbip-projects.md)). If the color is later changed
-in Power BI, Lumen draws the new solid color and ignores the old gradient. Gradient fills are not conditional
+in Power BI, Celestory draws the new solid color and ignores the old gradient. Gradient fills are not conditional
 formatting: for colors that follow the data, use **fx** (below).
 
 Conditional formatting works on every color setting. Colors that vary per data point (chart data colors and data
@@ -132,7 +132,7 @@ formatting: changes apply to the phone layout only* and offers **Reset to deskto
 - Some labels in the pane are not final: the button **Action** type list shows *Qn A* and *Web Url*; the new card's
   **Card shadow** preset list shows internal values such as *bottomRight*; the donut chart has two cards named
   **Slices**, and the pie and donut **Data labels** cards have two properties named **Background**.
-- **Gradient fills** are Lumen-only (see above). The **Format painter** copies them with the rest of the formatting.
+- **Gradient fills** are Celestory-only (see above). The **Format painter** copies them with the rest of the formatting.
 - Line and area charts show **Error bars** and **Find anomalies** on the Visual tab as well as on the Analytics tab.
 
 ## Related content
@@ -141,4 +141,4 @@ formatting: changes apply to the phone layout only* and offers **Reset to deskto
 - [Conditional formatting](conditional-formatting.md)
 - [Themes](themes.md)
 - [Format properties reference](../reference/format-properties.md)
-- [Visuals in Lumen](../visuals/README.md)
+- [Visuals in Celestory](../visuals/README.md)

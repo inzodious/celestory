@@ -10,7 +10,7 @@ step. This article shows how to add them and set their actions.
 
 ## Prerequisites
 
-- A report open in Lumen, in edit mode. The steps use the built-in sample.
+- A report open in Celestory, in edit mode. The steps use the built-in sample.
 
 ## Add a button
 
@@ -23,7 +23,7 @@ step. This article shows how to add them and set their actions.
 | **Right arrow** | Right arrow | **Page Navigation** (no destination yet) |
 | **Information** | Information | none |
 | **Help** | Question mark | none |
-| **Q&A** | Q&A | **Q&A** (has no effect in Lumen) |
+| **Q&A** | Q&A | **Q&A** (has no effect in Celestory) |
 | **Bookmark** | Bookmark | **Bookmark** (no bookmark yet) |
 | **Blank** | none | none |
 | **Page navigator** | | A page navigator (see below) |
@@ -43,10 +43,10 @@ Move and resize the button like any visual; see [Add and arrange visuals](add-an
 | **Bookmark** | Applies a bookmark. | **Bookmark**: the bookmark's name as shown in the Bookmarks pane |
 | **Drillthrough** | Drills through to a page with the data point selected on this page. | **Drill through destination**: the page name |
 | **Page Navigation** | Opens a page. | **Destination page**: the page name as shown on its tab |
-| **Qn A** | Power BI's Q&A explorer. Does nothing in Lumen. | |
+| **Qn A** | Power BI's Q&A explorer. Does nothing in Celestory. | |
 | **Web Url** | Opens the address in your web browser (`http`, `https` and `mailto` only). | **Web URL** |
 | **Clear All Slicers** | Clears every slicer on the page. | |
-| **Apply All Slicers** | Does nothing in Lumen: slicers apply immediately. | |
+| **Apply All Slicers** | Does nothing in Celestory: slicers apply immediately. | |
 
 5. Optionally type a **Tooltip**, shown when the reader hovers over the button.
 
@@ -63,7 +63,7 @@ Country*.
 
 1. Select **Insert > Buttons > Right arrow**.
 2. In **Format visual > General > Action**, enter `Customers & Regions` in **Destination page** and press Enter.
-3. Hold Ctrl and select the button. Lumen opens the **Customers & Regions** page.
+3. Hold Ctrl and select the button. Celestory opens the **Customers & Regions** page.
 
 ## Run an action
 
@@ -79,7 +79,7 @@ alignment, padding), **Icon** (icon type, placement relative to the text, line c
 **Fill**, **Border**, **Shadow** and **Glow**. See the [format properties reference](../reference/format-properties.md)
 for every property.
 
-Power BI buttons have states (default, on hover, on press, selected, disabled). Lumen draws each state from the saved
+Power BI buttons have states (default, on hover, on press, selected, disabled). Celestory draws each state from the saved
 formatting, so a report built in Power BI Desktop keeps its hover and pressed looks. The Format pane edits only the
 **default** state: there is no **Apply settings to State** selector.
 

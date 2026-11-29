@@ -2,7 +2,7 @@
 
 > **Applies to:** Developers
 
-Lumen's first rule is Power BI fidelity: a report should look and compute the way it does in Power BI Desktop.
+Celestory's first rule is Power BI fidelity: a report should look and compute the way it does in Power BI Desktop.
 This article describes how a rendering difference is investigated and fixed: read the definition first, find the
 documented default, apply the evidence rule, record the decision in [VISUAL_DEFAULTS.md](../VISUAL_DEFAULTS.md),
 and make the Format pane show what the visual draws. Read it before you change how a visual looks.
@@ -16,9 +16,9 @@ report a difference ─► 1. read the definition ─► 2. resolve it like Powe
 
 ### 1. Read the definition first
 
-Most differences are not "Lumen's default is wrong" but "Lumen ignores something the report sets". Open the
+Most differences are not "Celestory's default is wrong" but "Celestory ignores something the report sets". Open the
 visual's `visual.json` (PBIP: `<name>.Report/definition/pages/<page>/visuals/<visual>/visual.json`; PBIX: the
-report layout as Lumen converts it to PBIR, visible in a `.wbi` or PBIP saved from Lumen) and read:
+report layout as Celestory converts it to PBIR, visible in a `.wbi` or PBIP saved from Celestory) and read:
 
 - `visual.objects` (the visual's formatting) and `visual.visualContainerObjects` (title, background, border,
   padding, header);
@@ -28,7 +28,7 @@ report layout as Lumen converts it to PBIR, visible in a `.wbi` or PBIP saved fr
 - the report's custom theme in `StaticResources/RegisteredResources/` and the base theme named in
   `report.json` `themeCollection.baseTheme`.
 
-If the report sets the property, the fix is in how Lumen reads it, not in a default.
+If the report sets the property, the fix is in how Celestory reads it, not in a default.
 
 ### 2. Resolve it the way Power BI does
 
@@ -40,7 +40,7 @@ Property resolution goes through `src/core/report/props.ts` (`getProp`, `getColo
 4. the fallback the caller passes.
 
 The theme in steps 2 and 3 is the merged result of the report's custom theme over its base theme
-(`src/core/report/theme.ts`; the base theme Lumen ships is `src/core/report/themes/CY24SU10.json`). A renderer that
+(`src/core/report/theme.ts`; the base theme Celestory ships is `src/core/report/themes/CY24SU10.json`). A renderer that
 reads a property any other way (for example `optStr(...) ?? x`) skips the theme and is a bug in itself.
 
 ### 3. Find the documented default
@@ -116,7 +116,7 @@ See [Format pane internals](format-pane-internals.md).
 
 ### 7. Record and test
 
-1. Update the row in [VISUAL_DEFAULTS.md](../VISUAL_DEFAULTS.md): Lumen value, Power BI default, source. Keep the
+1. Update the row in [VISUAL_DEFAULTS.md](../VISUAL_DEFAULTS.md): Celestory value, Power BI default, source. Keep the
    history visible when a value changes ("**#605E5C** (was #252423)").
 2. Add a unit test next to the renderer for the rule (for example the single-series stacked case), and a journey
    when the behaviour is interactive (see [End-to-end tests](end-to-end-tests.md)).
@@ -129,10 +129,10 @@ When a value differs, not a look:
 
 1. Reproduce it as a DAX query in the DAX query view, or with `engine.runDaxQuery` in a test.
 2. Check the filter context the visual receives (the sweep's `report.json` keeps it for `nodata`, `blank` and
-   `error` visuals) and the query Lumen sent (**Performance analyzer > Copy query**; see
+   `error` visuals) and the query Celestory sent (**Performance analyzer > Copy query**; see
    [Performance](performance.md)).
 3. With Microsoft's sample files, the oracle tests compare engine results with values recomputed from raw data
-   and with figures Microsoft publishes (see [Testing](testing.md#microsoft-sample-files-lumen_samples_dir)).
+   and with figures Microsoft publishes (see [Testing](testing.md#microsoft-sample-files-celestory_samples_dir)).
 
 Never ship a change that silently produces a wrong number. If a function or feature is approximated, the result
 must say so, in code and where the user sees it. The slicer's **Sample stand-in** marker
@@ -141,9 +141,9 @@ the real value.
 
 ## Considerations and limitations
 
-- Lumen implements the CY24SU10 base theme's defaults. Reports that embed another base theme use that theme's
-  values where it sets them, and Lumen's fallbacks elsewhere; newer base themes change many defaults.
-- Lumen bundles no DIN face, and its Segoe UI faces are metric-compatible stand-ins, so text widths and glyph
+- Celestory implements the CY24SU10 base theme's defaults. Reports that embed another base theme use that theme's
+  values where it sets them, and Celestory's fallbacks elsewhere; newer base themes change many defaults.
+- Celestory bundles no DIN face, and its Segoe UI faces are metric-compatible stand-ins, so text widths and glyph
   positions differ slightly from Power BI's (see [Container chrome and text](container-chrome-and-text.md)).
 - Not every default has public evidence. VISUAL_DEFAULTS.md marks those rows "unverified" and lists open questions
   at the end; treat them as the current best guess.

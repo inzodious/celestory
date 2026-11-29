@@ -65,7 +65,7 @@ describe('picture copy from the component', () => {
     for (const id of ids) expect(id.startsWith(PICTURE_ID_PREFIX)).toBe(true)
     expect(svg).toContain('viewBox="0 0 20 20"')
     expect(svg).toContain('font-size="256"')
-    expect(svg).toMatch(/<linearGradient id="lumen-ic_fluent_data_pie_20_color__a"/)
+    expect(svg).toMatch(/<linearGradient id="celestory-ic_fluent_data_pie_20_color__a"/)
   })
 
   it('every Fluent Color icon stands alone, and every shape has its own fill (no currentColor: same look on dark backgrounds)', () => {

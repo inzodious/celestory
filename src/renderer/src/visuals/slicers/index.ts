@@ -32,10 +32,10 @@ const OUTLINE_OPTIONS = [
   { value: 7, label: 'Frame' }
 ]
 
-/** Lumen-only options (object `lumenSlicer`): defaults reproduce Power BI. */
-const LUMEN_SLICER_CARD: FormatCardDef = {
-  object: 'lumenSlicer',
-  displayName: 'Lumen options',
+/** Celestory-only options (object `celestorySlicer`): defaults reproduce Power BI. */
+const CELESTORY_SLICER_CARD: FormatCardDef = {
+  object: 'celestorySlicer',
+  displayName: 'Celestory options',
   properties: [
     {
       name: 'summary',
@@ -285,7 +285,7 @@ const SLICER_CARDS: FormatCardDef[] = [
       { name: 'transparency', displayName: 'Transparency', type: 'percent', min: 0, max: 100, default: 0 }
     ]
   },
-  LUMEN_SLICER_CARD
+  CELESTORY_SLICER_CARD
 ]
 
 const ICON_SLICER =
@@ -375,7 +375,7 @@ const listSlicer: VisualDefinition = {
         { name: 'maxHeight', displayName: 'Max height (px, 0 = auto)', type: 'integer', min: 0, max: 1200, default: 0 }
       ]
     },
-    LUMEN_SLICER_CARD
+    CELESTORY_SLICER_CARD
   ],
   inGallery: false
 }
@@ -633,8 +633,8 @@ const buttonSlicer: VisualDefinition = {
       ]
     },
     {
-      ...LUMEN_SLICER_CARD,
-      properties: LUMEN_SLICER_CARD.properties.filter((p) => ['sort', 'sortMeasure', 'selectedFirst'].includes(p.name))
+      ...CELESTORY_SLICER_CARD,
+      properties: CELESTORY_SLICER_CARD.properties.filter((p) => ['sort', 'sortMeasure', 'selectedFirst'].includes(p.name))
     }
   ],
   component: ButtonSlicerVisual,

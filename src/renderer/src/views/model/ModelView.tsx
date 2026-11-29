@@ -2,7 +2,7 @@
  * Model view: diagram of table cards + relationship lines, layout tabs, zoom/fit, mini-map and a
  * Properties pane. Card positions come from / are written back to `diagramLayout.json` (PBI format).
  *
- * Lumen additions (stored per layout in `diagramLayout.lumen.json`, see @core/io/diagramSidecar):
+ * Celestory additions (stored per layout in `diagramLayout.celestory.json`, see @core/io/diagramSidecar):
  *  - editable relationship lines: curved / orthogonal / straight (layout default + per-line override), pinch
  *    points (drag a line to bend it), draggable line ends;
  *  - table groups: labelled, tinted containers behind the cards (move together, rename, recolour, resize, collapse).
@@ -16,20 +16,20 @@ import { AddRegular, ArrowMaximizeRegular, ChevronLeftRegular, ChevronRightRegul
 import type { SemanticModel } from '@core/model/types'
 import {
   GROUP_COLORS,
-  LUMEN_LAYOUT_FILE,
+  CELESTORY_LAYOUT_FILE,
   isRouteEmpty,
-  lumenDiagram,
-  parseLumenLayout,
-  pruneLumenDiagram,
-  removeLumenDiagram,
-  resolveLumenDiagram,
-  serializeLumenLayout,
-  updateLumenDiagram,
+  celestoryDiagram,
+  parseCelestoryLayout,
+  pruneCelestoryDiagram,
+  removeCelestoryDiagram,
+  resolveCelestoryDiagram,
+  serializeCelestoryLayout,
+  updateCelestoryDiagram,
   type AnchorSide,
   type GroupBounds,
   type GroupColor,
   type LineStyle,
-  type LumenDiagram,
+  type CelestoryDiagram,
   type RouteDef
 } from '@core/io/diagramSidecar'
 import { useApp } from '../../state/store'
@@ -113,16 +113,16 @@ function isTyping(e: KeyboardEvent): boolean {
 function ModelDiagram({ model }: { model: SemanticModel }) {
   const sel = useApp((s) => s.selectedField)
   const layoutText = model.sidecarFiles?.[LAYOUT_FILE]
-  const lumenText = model.sidecarFiles?.[LUMEN_LAYOUT_FILE]
+  const celestoryText = model.sidecarFiles?.[CELESTORY_LAYOUT_FILE]
   const layout = useMemo(() => parseLayout(layoutText), [layoutText])
-  const lumen = useMemo(() => parseLumenLayout(lumenText), [lumenText])
+  const celestory = useMemo(() => parseCelestoryLayout(celestoryText), [celestoryText])
   const diagrams = layout?.diagrams.length ? layout.diagrams.map((d) => d.name) : ['All tables']
   const [diagram, setDiagram] = useState(() => (layout?.selectedDiagram && diagrams.includes(layout.selectedDiagram) ? layout.selectedDiagram : diagrams[0]))
   const activeDiagram = diagrams.includes(diagram) ? diagram : diagrams[0]
   const isAll = activeDiagram === diagrams[0]
   const baseNodes = useMemo(() => resolveNodes(model, layout, activeDiagram), [model, layout, activeDiagram])
   /** this layout's routing + groups as they apply to the model right now (stale references resolved) */
-  const stored = useMemo(() => resolveLumenDiagram(lumenDiagram(lumen, activeDiagram), model), [lumen, activeDiagram, model])
+  const stored = useMemo(() => resolveCelestoryDiagram(celestoryDiagram(celestory, activeDiagram), model), [celestory, activeDiagram, model])
   const prefs = useDiagramPrefs()
   /** style of layouts that store none: the user's preferred default, else the built-in one */
   const fallbackStyle: LineStyle = prefs.lineStyle ?? DEFAULT_LINE_STYLE
@@ -373,12 +373,12 @@ function ModelDiagram({ model }: { model: SemanticModel }) {
 
   // ---------------------------------------------------------------- persistence (undoable)
   /**
-   * One undoable edit of this layout: card positions/sizes (→ diagramLayout.json) and/or Lumen data
-   * (→ diagramLayout.lumen.json; the file disappears again when nothing custom is left). `pin` also stores the
+   * One undoable edit of this layout: card positions/sizes (→ diagramLayout.json) and/or Celestory data
+   * (→ diagramLayout.celestory.json; the file disappears again when nothing custom is left). `pin` also stores the
    * positions of an auto-laid-out diagram, so pinch points and group extents keep their place relative to the cards.
    */
   const commit = useCallback(
-    (label: string, edit: { cards?: Record<string, CardOverride>; lumen?: (d: LumenDiagram) => void; pin?: boolean }) => {
+    (label: string, edit: { cards?: Record<string, CardOverride>; celestory?: (d: CelestoryDiagram) => void; pin?: boolean }) => {
       useApp.getState().mutateModelSidecars(label, (files) => {
         const current = useApp.getState().project!.model
         const lay = parseLayout(files[LAYOUT_FILE])
@@ -394,19 +394,19 @@ function ModelDiagram({ model }: { model: SemanticModel }) {
           const all = hasNodes ? changed : storedNodes.map((n) => changed.find((u) => u.nodeIndex === n.nodeIndex) ?? n)
           if (all.length) files[LAYOUT_FILE] = serializeLayout(updateLayoutNodes(lay, activeDiagram, all))
         }
-        if (edit.lumen) {
-          const next = updateLumenDiagram(parseLumenLayout(files[LUMEN_LAYOUT_FILE]), activeDiagram, (d) => {
-            pruneLumenDiagram(d, current)
-            edit.lumen!(d)
+        if (edit.celestory) {
+          const next = updateCelestoryDiagram(parseCelestoryLayout(files[CELESTORY_LAYOUT_FILE]), activeDiagram, (d) => {
+            pruneCelestoryDiagram(d, current)
+            edit.celestory!(d)
           })
-          // entries of layout tabs that no longer exist (removed outside Lumen) go too
+          // entries of layout tabs that no longer exist (removed outside Celestory) go too
           const tabs = parseLayout(files[LAYOUT_FILE])?.diagrams.map((d) => d.name)
           const valid = new Set(tabs?.length ? tabs : ['All tables'])
           valid.add(activeDiagram)
           next.diagrams = next.diagrams.filter((d) => valid.has(d.name))
-          const text = serializeLumenLayout(next)
-          if (text === null) delete files[LUMEN_LAYOUT_FILE]
-          else files[LUMEN_LAYOUT_FILE] = text
+          const text = serializeCelestoryLayout(next)
+          if (text === null) delete files[CELESTORY_LAYOUT_FILE]
+          else files[CELESTORY_LAYOUT_FILE] = text
         }
       })
       setOverrides({})
@@ -414,14 +414,14 @@ function ModelDiagram({ model }: { model: SemanticModel }) {
     },
     [storedNodes, activeDiagram]
   )
-  const editRoute = (label: string, rel: string, route: RouteDef | undefined) => commit(label, { lumen: (d) => setRoute(d, rel, route), pin: true })
+  const editRoute = (label: string, rel: string, route: RouteDef | undefined) => commit(label, { celestory: (d) => setRoute(d, rel, route), pin: true })
 
   // ---------------------------------------------------------------- group / line commands
   const groupTables = (tables: string[]) => {
     if (!tables.length) return
     let id: string | null = null
     commit('Group tables', {
-      lumen: (d) => {
+      celestory: (d) => {
         id = createGroup(d, tables, lineageTags)
       },
       pin: true
@@ -433,7 +433,7 @@ function ModelDiagram({ model }: { model: SemanticModel }) {
   const ungroupSelected = () => {
     if (!ungroupTargets.length) return
     const ids = ungroupTargets
-    commit('Ungroup tables', { lumen: (d) => ungroup(d, ids) })
+    commit('Ungroup tables', { celestory: (d) => ungroup(d, ids) })
     setGroupSel(null)
   }
   const removeWp = (rel: string, index: number) => {
@@ -443,7 +443,7 @@ function ModelDiagram({ model }: { model: SemanticModel }) {
     setWpSel(null)
   }
   const changeViewStyle = (style: LineStyle) => {
-    if (style !== viewStyle) commit('Change line style', { lumen: (d) => setLineStyle(d, style, fallbackStyle) })
+    if (style !== viewStyle) commit('Change line style', { celestory: (d) => setLineStyle(d, style, fallbackStyle) })
   }
 
   // ---------------------------------------------------------------- mouse handling
@@ -629,12 +629,12 @@ function ModelDiagram({ model }: { model: SemanticModel }) {
         for (const t of d.tables) cards[t] = { x: d.start[t].x + d.dx, y: d.start[t].y + d.dy }
         const follow = followMove(stored, new Set(d.tables), d.dx, d.dy, model.relationships)
         const changes = groupChanges(d)
-        const touchesLumen = changes.size > 0 || Object.keys(follow.routes).length > 0 || Object.keys(follow.bounds).length > 0
+        const touchesCelestory = changes.size > 0 || Object.keys(follow.routes).length > 0 || Object.keys(follow.bounds).length > 0
         commit(d.group ? 'Move group' : d.tables.length > 1 ? 'Move tables' : 'Move table', {
           cards,
-          ...(touchesLumen
+          ...(touchesCelestory
             ? {
-                lumen: (ld: LumenDiagram) => {
+                celestory: (ld: CelestoryDiagram) => {
                   applyFollow(ld, follow)
                   setMembership(ld, changes, lineageTags)
                 }
@@ -657,7 +657,7 @@ function ModelDiagram({ model }: { model: SemanticModel }) {
         if (d.moved) editRoute('Move line end', d.rel, d.next)
       } else if (d.kind === 'gresize') {
         const next = d.next
-        if (next) commit('Resize group', { lumen: (ld) => patchGroup(ld, d.id, { bounds: manualBounds(next, d.fit) ?? null }), pin: true })
+        if (next) commit('Resize group', { celestory: (ld) => patchGroup(ld, d.id, { bounds: manualBounds(next, d.fit) ?? null }), pin: true })
       }
     }
     window.addEventListener('mousemove', move)
@@ -811,7 +811,7 @@ function ModelDiagram({ model }: { model: SemanticModel }) {
       anim.current = null
       commit(only?.length ? 'Arrange selection' : 'Auto arrange', {
         cards: target,
-        lumen: (d) => {
+        celestory: (d) => {
           for (const r of model.relationships) if (moved.has(r.fromTable) || moved.has(r.toTable)) setRoute(d, r.name, routeAfterArrange(d.routes?.[r.name]))
           for (const g of d.groups ?? []) if (g.tables.some((m) => moved.has(m.name))) delete g.bounds
         },
@@ -876,7 +876,7 @@ function ModelDiagram({ model }: { model: SemanticModel }) {
       { label: 'Manage relationships', onClick: openManageRelationships },
       { separator: true },
       { label: targets.length > 1 ? `Group ${targets.length} tables` : 'Group', shortcut: 'Ctrl+G', onClick: () => groupTables(targets) },
-      ...(g ? [{ label: `Remove from group "${g.name}"`, onClick: () => commit('Remove from group', { lumen: (d) => setMembership(d, new Map(targets.map((x) => [x, null])), lineageTags) }) } as MenuItem] : []),
+      ...(g ? [{ label: `Remove from group "${g.name}"`, onClick: () => commit('Remove from group', { celestory: (d) => setMembership(d, new Map(targets.map((x) => [x, null])), lineageTags) }) } as MenuItem] : []),
       { separator: true },
       ...(!isAll ? [{ label: 'Remove from diagram', onClick: () => removeFromDiagram(table) } as MenuItem] : []),
       { label: 'Delete from model', onClick: () => void deleteField({ kind: 'table', table }) }
@@ -931,7 +931,7 @@ function ModelDiagram({ model }: { model: SemanticModel }) {
             const next: RouteDef = { ...(route ?? {}) }
             if (s) next.style = s
             else delete next.style
-            commit('Change line style', { lumen: (d) => setRoute(d, r.name, next) })
+            commit('Change line style', { celestory: (d) => setRoute(d, r.name, next) })
           },
           true
         )
@@ -965,7 +965,7 @@ function ModelDiagram({ model }: { model: SemanticModel }) {
       { label: 'Reset line', onClick: () => editRoute('Reset line', ev.rel.name, undefined) }
     ])
   }
-  const toggleGroup = (g: GroupView) => commit(g.collapsed ? 'Expand group' : 'Collapse group', { lumen: (d) => patchGroup(d, g.id, { collapsed: !g.collapsed }), pin: true })
+  const toggleGroup = (g: GroupView) => commit(g.collapsed ? 'Expand group' : 'Collapse group', { celestory: (d) => patchGroup(d, g.id, { collapsed: !g.collapsed }), pin: true })
   const groupMenu = (e: React.MouseEvent, g: GroupView) => {
     e.preventDefault()
     e.stopPropagation()
@@ -975,10 +975,10 @@ function ModelDiagram({ model }: { model: SemanticModel }) {
       { label: 'Rename', onClick: () => setRenaming(g.id) },
       {
         label: 'Color',
-        submenu: GROUP_COLORS.map((c): MenuItem => ({ label: GROUP_COLOR_LABELS[c], icon: <span className="wbi-mv-swatch" style={{ background: GROUP_PALETTE[c].fill, borderColor: GROUP_PALETTE[c].border }} />, selected: g.color === c, onClick: () => commit('Change group color', { lumen: (d) => patchGroup(d, g.id, { color: c }) }) }))
+        submenu: GROUP_COLORS.map((c): MenuItem => ({ label: GROUP_COLOR_LABELS[c], icon: <span className="wbi-mv-swatch" style={{ background: GROUP_PALETTE[c].fill, borderColor: GROUP_PALETTE[c].border }} />, selected: g.color === c, onClick: () => commit('Change group color', { celestory: (d) => patchGroup(d, g.id, { color: c }) }) }))
       },
       { label: g.collapsed ? 'Expand' : 'Collapse', onClick: () => toggleGroup(g) },
-      { label: 'Fit to tables', disabled: !def?.bounds, title: 'Shrink the container back to its tables', onClick: () => commit('Fit group', { lumen: (d) => patchGroup(d, g.id, { bounds: null }) }) },
+      { label: 'Fit to tables', disabled: !def?.bounds, title: 'Shrink the container back to its tables', onClick: () => commit('Fit group', { celestory: (d) => patchGroup(d, g.id, { bounds: null }) }) },
       {
         label: 'Select tables',
         disabled: g.collapsed,
@@ -988,7 +988,7 @@ function ModelDiagram({ model }: { model: SemanticModel }) {
         }
       },
       { separator: true },
-      { label: 'Ungroup', shortcut: 'Ctrl+Shift+G', title: 'Remove the container; its tables stay', onClick: () => commit('Ungroup tables', { lumen: (d) => ungroup(d, [g.id]) }) }
+      { label: 'Ungroup', shortcut: 'Ctrl+Shift+G', title: 'Remove the container; its tables stay', onClick: () => commit('Ungroup tables', { celestory: (d) => ungroup(d, [g.id]) }) }
     ])
   }
   const canvasMenu = (e: React.MouseEvent) => {
@@ -1015,7 +1015,7 @@ function ModelDiagram({ model }: { model: SemanticModel }) {
         title: 'Remove every pinch point, manual end and per-line style in this layout',
         onClick: () =>
           commit('Reset all lines', {
-            lumen: (d) => {
+            celestory: (d) => {
               delete d.routes
             }
           })
@@ -1044,11 +1044,11 @@ function ModelDiagram({ model }: { model: SemanticModel }) {
       d.nodes = d.nodes.filter((n) => n.nodeIndex !== table)
       files[LAYOUT_FILE] = serializeLayout(l)
       // the table also leaves its group in this layout
-      const lum = parseLumenLayout(files[LUMEN_LAYOUT_FILE])
-      if (lum && groupOf(lumenDiagram(lum, activeDiagram), table)) {
-        const text = serializeLumenLayout(updateLumenDiagram(lum, activeDiagram, (ld) => setMembership(ld, new Map([[table, null]]), lineageTags)))
-        if (text === null) delete files[LUMEN_LAYOUT_FILE]
-        else files[LUMEN_LAYOUT_FILE] = text
+      const lum = parseCelestoryLayout(files[CELESTORY_LAYOUT_FILE])
+      if (lum && groupOf(celestoryDiagram(lum, activeDiagram), table)) {
+        const text = serializeCelestoryLayout(updateCelestoryDiagram(lum, activeDiagram, (ld) => setMembership(ld, new Map([[table, null]]), lineageTags)))
+        if (text === null) delete files[CELESTORY_LAYOUT_FILE]
+        else files[CELESTORY_LAYOUT_FILE] = text
       }
     })
   }
@@ -1080,9 +1080,9 @@ function ModelDiagram({ model }: { model: SemanticModel }) {
       l.diagrams.forEach((x, i) => (x.ordinal = i))
       files[LAYOUT_FILE] = serializeLayout(l)
       // its routing and groups go with it
-      const text = serializeLumenLayout(removeLumenDiagram(parseLumenLayout(files[LUMEN_LAYOUT_FILE]), name))
-      if (text === null) delete files[LUMEN_LAYOUT_FILE]
-      else files[LUMEN_LAYOUT_FILE] = text
+      const text = serializeCelestoryLayout(removeCelestoryDiagram(parseCelestoryLayout(files[CELESTORY_LAYOUT_FILE]), name))
+      if (text === null) delete files[CELESTORY_LAYOUT_FILE]
+      else files[CELESTORY_LAYOUT_FILE] = text
     })
     setDiagram(diagrams[0])
   }
@@ -1200,7 +1200,7 @@ function ModelDiagram({ model }: { model: SemanticModel }) {
                     onStartRename={() => setRenaming(g.id)}
                     onRename={(name) => {
                       setRenaming(null)
-                      if (name !== null && name.trim() && name.trim() !== g.name) commit('Rename group', { lumen: (d) => patchGroup(d, g.id, { name }) })
+                      if (name !== null && name.trim() && name.trim() !== g.name) commit('Rename group', { celestory: (d) => patchGroup(d, g.id, { name }) })
                     }}
                     onResizeDown={(e, handle) => {
                       if (e.button !== 0) return

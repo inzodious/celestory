@@ -1,6 +1,6 @@
 /**
  * Public Power BI sample files (e.g. github.com/microsoft/powerbi-desktop-samples) placed in a local
- * directory given by LUMEN_SAMPLES_DIR (skipped when unset). Every .pbix/.pbit there must open,
+ * directory given by CELESTORY_SAMPLES_DIR (skipped when unset). Every .pbix/.pbit there must open,
  * save as PBIP and as .wbi, and reopen with the same content.
  */
 import { describe, expect, it } from 'vitest'
@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os'
 import { nodeFs } from '../nodefs'
 import { openProject, saveProject } from '../open'
 
-const DIR = process.env.LUMEN_SAMPLES_DIR
+const DIR = process.env.CELESTORY_SAMPLES_DIR
 const files = DIR && existsSync(DIR) ? readdirSync(DIR).filter((f) => /\.(pbix|pbit)$/i.test(f)).sort() : []
 
 describe.skipIf(!files.length)('Power BI sample files', () => {

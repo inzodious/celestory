@@ -4,7 +4,7 @@
  * theme visualStyles, with Power BI's defaults. Pure — no React.
  */
 import { decodeValue, getProp, gradientOf, isDataBound, makePropContext, rawProp, type PropContext } from '@core/report/props'
-import { gradientCss, LUMEN_FILL_ANNOTATION, readFills } from '@core/report/gradientFill'
+import { gradientCss, CELESTORY_FILL_ANNOTATION, readFills } from '@core/report/gradientFill'
 import { withTransparency, type ResolvedTheme } from '@core/report/theme'
 import type { CSSProperties } from 'react'
 import { fontWeightOf as sharedFontWeightOf, resolveFont } from '../visuals/common/text'
@@ -93,7 +93,7 @@ export interface ChromeSpec {
   /** vertical gaps of the title area (px), see `titleAreaGaps` */
   spacing: SpacingSpec
   background?: string
-  /** `gradient`: the CSS gradient of a Lumen gradient fill on the border color (`color` stays the Power BI fallback) */
+  /** `gradient`: the CSS gradient of a Celestory gradient fill on the border color (`color` stays the Power BI fallback) */
   border?: { color: string; width: number; radius: number; gradient?: string }
   radius: number
   shadow?: ShadowSpec
@@ -135,7 +135,7 @@ export interface ChromeSpec {
 /** Visual types whose container title is on by default (charts / maps). Also read by the Format pane (effective.ts). */
 export const TITLE_ON_BY_DEFAULT = /Chart$|^map$|^filledMap$|^azureMap$|^shapeMap$|^scatterChart$|^treemap$|^funnel$|^gauge$|^waterfallChart$|^kpi$|^decompositionTreeVisual$|^keyDriversVisual$|^qnaVisual$|^scriptVisual$|^pythonVisual$/
 
-/** A container color as CSS: its Lumen gradient fill when one applies (core/report/gradientFill.ts), else the solid color. */
+/** A container color as CSS: its Celestory gradient fill when one applies (core/report/gradientFill.ts), else the solid color. */
 function paint(ctx: PropContext, object: string, prop: string, solid: string, transparency: number): string {
   const g = gradientOf(ctx, { object, prop, container: true })
   return g ? gradientCss(g, transparency) : withTransparency(solid, transparency)
@@ -175,7 +175,7 @@ function textSpec(ctx: PropContext, object: string, theme: ResolvedTheme, defaul
 /**
  * Power BI's default container padding for data visuals: none at the top, 5 px on the other sides. Measured on a
  * Power BI Desktop render of a default-theme Microsoft sample (four chart / map visuals without any padding setting):
- * the title's line box starts at the container's top edge and its text 5 px from the left edge (Lumen's titles then
+ * the title's line box starts at the container's top edge and its text 5 px from the left edge (Celestory's titles then
  * land within 1 px of Power BI's). Microsoft doesn't publish the values; format-pane screenshots of the Padding card
  * (top 0 px, bottom 5 px on otherwise customised visuals) agree.
  */
@@ -378,7 +378,7 @@ function tooltipStyle(ctx: PropContext): Partial<ChromeSpec['tooltip']> {
 export function resolveGroupChrome(groupJson: any, theme: ResolvedTheme): { background?: string; border?: ChromeSpec['border']; shadow?: ShadowSpec; radius: number } {
   // the group's objects are read as container objects, so its gradient fills are too (whichever bag they were saved for)
   const fills = readFills(groupJson).map((f) => ({ ...f, container: true }))
-  const annotations = fills.length ? [{ name: LUMEN_FILL_ANNOTATION, value: JSON.stringify(fills) }] : undefined
+  const annotations = fills.length ? [{ name: CELESTORY_FILL_ANNOTATION, value: JSON.stringify(fills) }] : undefined
   const c = resolveChrome({ visual: { visualType: 'group', visualContainerObjects: groupJson?.visualGroup?.objects ?? {} }, annotations }, theme, { titleOnByDefault: false })
   return { background: c.background, border: c.border, shadow: c.shadow, radius: c.radius }
 }

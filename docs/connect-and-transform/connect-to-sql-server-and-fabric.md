@@ -2,10 +2,10 @@
 
 > **Applies to:** Analysts
 
-Import tables and views from SQL Server, Azure SQL Database, Azure Synapse Analytics, and Microsoft Fabric SQL analytics endpoints and warehouses. All of them use Power Query's `Sql.Database` function, so queries written in Power BI Desktop for these sources refresh in Lumen.
+Import tables and views from SQL Server, Azure SQL Database, Azure Synapse Analytics, and Microsoft Fabric SQL analytics endpoints and warehouses. All of them use Power Query's `Sql.Database` function, so queries written in Power BI Desktop for these sources refresh in Celestory.
 
 > [!NOTE]
-> **Not exercised against a live server for this documentation.** No SQL Server or Fabric endpoint was available, and Lumen has no automated test against one. This article is written from the code (`src/renderer/src/dialogs/getdata/GetDataDialog.tsx`, `src/main/ipc/connectors.ts`, `src/core/data/sqlconn.ts`, `src/core/m/lib/sources.ts`) and its unit tests.
+> **Not exercised against a live server for this documentation.** No SQL Server or Fabric endpoint was available, and Celestory has no automated test against one. This article is written from the code (`src/renderer/src/dialogs/getdata/GetDataDialog.tsx`, `src/main/ipc/connectors.ts`, `src/core/data/sqlconn.ts`, `src/core/m/lib/sources.ts`) and its unit tests.
 
 ## Prerequisites
 
@@ -54,7 +54,7 @@ With a SQL statement, the query is `Sql.Database("server", "database", [Query="�
 
 ## Signing in with a device code
 
-When a sign-in needs a device code, Lumen shows a dialog with the code and the verification address, with buttons to copy the code and open the address. Sign in in the browser; the dialog closes by itself when the sign-in completes or fails. Tokens are cached for the session per sign-in method and tenant; **Data source settings** has a button to sign out of Microsoft accounts.
+When a sign-in needs a device code, Celestory shows a dialog with the code and the verification address, with buttons to copy the code and open the address. Sign in in the browser; the dialog closes by itself when the sign-in completes or fails. Tokens are cached for the session per sign-in method and tenant; **Data source settings** has a button to sign out of Microsoft accounts.
 
 To use a specific tenant, set **Tenant ID (optional)** in **File > Options and settings > Options > Security** (for every SQL source) or in the source's **Edit Permissions** dialog.
 
@@ -67,20 +67,20 @@ During a refresh, each SQL source authenticates with, in order: the credentials 
 
 ## Folding
 
-Steps applied directly to a table read fold into the `SELECT` sent to the server: choosing or removing columns, simple row filters, sorting, **Remove Top Rows** (as `OFFSET … ROWS`), **Keep Top Rows** (as `TOP (n)`), and a merge of two tables of the same server and database followed by an expand (one `JOIN`). Filters on values T-SQL cannot express (for example time-of-day literals) run in Lumen. See [Query folding](query-folding.md).
+Steps applied directly to a table read fold into the `SELECT` sent to the server: choosing or removing columns, simple row filters, sorting, **Remove Top Rows** (as `OFFSET … ROWS`), **Keep Top Rows** (as `TOP (n)`), and a merge of two tables of the same server and database followed by an expand (one `JOIN`). Filters on values T-SQL cannot express (for example time-of-day literals) run in Celestory. See [Query folding](query-folding.md).
 
 ## Considerations and limitations
 
 - **DirectQuery** loads no rows: the table keeps its query, and visuals over it show no data until you switch the table to Import and refresh. The dialog says so when you choose it.
 - A query that returns more than 5,000,000 rows stops with *The query returned more than 5,000,000 rows (the row limit). Filter the source or raise the limit.* The limit is not configurable in the app today.
 - Idle connections are closed after two minutes; connections are reused per server, database and credential while they are busy.
-- Cancelling a refresh cancels the running query on the server (Lumen sends SQL Server's attention signal) and abandons a pending sign-in.
+- Cancelling a refresh cancels the running query on the server (Celestory sends SQL Server's attention signal) and abandons a pending sign-in.
 - `Value.NativeQuery` runs native SQL on a `Sql.Database` source; parameters are substituted as SQL literals.
 - `Sql.Databases(server)` lists the databases of a server (it queries `sys.databases` in `master`).
 
 ## Differences from Power BI Desktop
 
-- No Windows authentication, and no **Microsoft account** sign-in through the Power BI sign-in window: Lumen uses the Azure identity library (Azure CLI, device code, browser) instead.
+- No Windows authentication, and no **Microsoft account** sign-in through the Power BI sign-in window: Celestory uses the Azure identity library (Azure CLI, device code, browser) instead.
 - No **Command timeout**, **Include relationship columns**, **Navigate using full hierarchy** or **Enable SQL Server Failover support** options.
 - **View Native Query** is not available, so you cannot see the folded SQL in the editor.
 - DirectQuery is not implemented; Power BI Desktop sends live queries to the source.

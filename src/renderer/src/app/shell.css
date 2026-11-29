@@ -171,7 +171,7 @@
 .wbi-gallery__summary { font-size: 12px; line-height: 16px; color: var(--wbi-fg-2); }
 .wbi-gallery__badge { margin-top: 2px; padding: 1px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
 .wbi-gallery__badge.is-pbi { background: #e7f3ec; color: #0e6b3a; }
-.wbi-gallery__badge.is-lumen { background: #efe9ff; color: #5b3cc4; }
+.wbi-gallery__badge.is-celestory { background: #efe9ff; color: #5b3cc4; }
 .wbi-start__subtitle { margin: 22px 0 4px; font-size: 15px; font-weight: 600; }
 .wbi-start__actions { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
 .wbi-start__action { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--wbi-border); border-radius: var(--wbi-radius-lg); background: var(--wbi-bg); text-align: left; }

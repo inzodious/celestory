@@ -207,11 +207,11 @@
   },
   "annotations": [
     {
-      "name": "Lumen_Style",
+      "name": "Celestory_Style",
       "value": "{\"rotate\":-1.5}"
     },
     {
-      "name": "Lumen_SampleData",
+      "name": "Celestory_SampleData",
       "value": "{\"query\":{\"queryState\":{\"Data\":{\"projections\":[{\"field\":{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Entity\":\"_Stats\"}},\"Property\":\"Boards Note\"}},\"queryRef\":\"_Stats.Boards Note\",\"nativeQueryRef\":\"Boards Note\"}]}}}}"
     }
   ]

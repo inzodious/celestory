@@ -1,14 +1,14 @@
 /** Formula bar: New measure → type a definition → commit → use it in a card; DAX IntelliSense (CALC + Tab). */
 import { describe, expect, it } from 'vitest'
-import { useLumen, settle, lumenEval, dataPaneRow, untilVisualText, deselectAll, until } from './harness'
+import { useCelestory, settle, celestoryEval, dataPaneRow, untilVisualText, deselectAll, until } from './harness'
 
 describe('formula bar', () => {
-  const lumen = useLumen({ route: { sample: '1' } })
+  const celestory = useCelestory({ route: { sample: '1' } })
 
-  const editor = () => lumen().page.locator('[data-testid="formula-bar"] .cm-content')
+  const editor = () => celestory().page.locator('[data-testid="formula-bar"] .cm-content')
 
   it('creates a measure from the ribbon and shows its value in a new card', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     // home table: the measure table (select it in the Data pane first, like a PBI user would)
     await (await dataPaneRow(page, ['_Measures'])).click()
     await page.locator('.wbi-ribbon').getByRole('button', { name: /^New measure$/ }).first().click()
@@ -21,13 +21,13 @@ describe('formula bar', () => {
     if (await page.locator('.cm-tooltip-autocomplete').count()) await page.keyboard.press('Escape')
     await page.keyboard.press('Enter')
     await expect
-      .poll(() => lumenEval(page, (l) => l.useApp.getState().project!.model.tables.flatMap((t) => t.measures).find((m) => m.name === 'Test Measure')?.expression ?? null))
+      .poll(() => celestoryEval(page, (l) => l.useApp.getState().project!.model.tables.flatMap((t) => t.measures).find((m) => m.name === 'Test Measure')?.expression ?? null))
       .toMatch(/SUM\s*\(\s*Sales\[SalesAmount\]\s*\)\s*\*\s*2/)
     // insert a card and tick the new measure
     await deselectAll(page)
     await page.getByRole('tab', { name: 'Build visual' }).click()
     await page.getByRole('listbox', { name: 'Visual types' }).getByRole('option', { name: /^Card/ }).first().click()
-    const name = await until(page, () => window.__lumen!.useApp.getState().selectedVisuals[0])
+    const name = await until(page, () => window.__celestory!.useApp.getState().selectedVisuals[0])
     expect(await page.locator(`.wbi-page [data-visual="${name}"]`).getAttribute('data-type')).toMatch(/card/i)
     await (await dataPaneRow(page, ['_Measures', 'Test Measure'])).locator('.wbi-dtree__check input, .wbi-dtree__check [role="checkbox"]').first().click()
     // Total Sales is $6M on the overview card → the doubled measure shows $13M (12.97M) in the same display units
@@ -37,7 +37,7 @@ describe('formula bar', () => {
   })
 
   it('IntelliSense completes CALC + Tab to CALCULATE(', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     await (await dataPaneRow(page, ['_Measures'])).click()
     await page.locator('.wbi-ribbon').getByRole('button', { name: /^New measure$/ }).first().click()
     await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('[data-testid="formula-bar"]'))).toBe(true)
@@ -51,6 +51,6 @@ describe('formula bar', () => {
     await page.keyboard.type('[Total Sales], Product[Category] = "Bikes"')
     if (await page.locator('.cm-tooltip-autocomplete').count()) await page.keyboard.press('Escape')
     await page.keyboard.press('Enter')
-    await expect.poll(() => lumenEval(page, (l) => l.useApp.getState().project!.model.tables.flatMap((t) => t.measures).some((m) => m.name === 'IS Test' && /CALCULATE/.test(m.expression)))).toBe(true)
+    await expect.poll(() => celestoryEval(page, (l) => l.useApp.getState().project!.model.tables.flatMap((t) => t.measures).some((m) => m.name === 'IS Test' && /CALCULATE/.test(m.expression)))).toBe(true)
   })
 })

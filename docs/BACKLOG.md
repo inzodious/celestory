@@ -1,4 +1,4 @@
-# Lumen backlog
+# Celestory backlog
 
 Items the user has raised for after the initial build. "Discuss" = agree the design with the user before building.
 
@@ -20,7 +20,7 @@ Items the user has raised for after the initial build. "Discuss" = agree the des
 
 ## Done: transitions and animations
 Built in `core/report/motion.ts`, `renderer/src/report/motion/*` and `visuals/common/motionMarks.ts`; settings in
-`Lumen_Motion` annotations (report, page, visual), Format pane ▸ Animations (page) and General ▸ Animation (visual);
+`Celestory_Motion` annotations (report, page, visual), Format pane ▸ Animations (page) and General ▸ Animation (visual);
 see ARCHITECTURE ▸ "Animations and page transitions" and docs/create-reports/animations-and-page-transitions.md.
 Journey: `e2e/motion.e2e.ts`.
 - Visual animations on load and on data change: columns/bars grow, lines and areas reveal, slices sweep, markers and
@@ -28,7 +28,7 @@ Journey: `e2e/motion.e2e.ts`.
   from their old geometry. Tables, matrices, maps and custom visuals fade in; slicers and elements stay still.
 - Page transitions (fade, slide by direction of travel, rise, zoom) in reading view and published dashboards.
 - Report switch, durations and stagger; per-visual entrance and delay; Preview.
-- Off under reduced motion, in exports / prints / captures / sweeps / e2e (`--lumen-still`), with `motion=off`.
+- Off under reduced motion, in exports / prints / captures / sweeps / e2e (`--celestory-still`), with `motion=off`.
 - Publish keeps them (or not), the HTML export plays page transitions, Power BI keeps and ignores them.
 
 Follow-ups worth considering:
@@ -39,7 +39,7 @@ Follow-ups worth considering:
 
 ## Done: Model view (diagram) improvements
 Built in `src/renderer/src/views/model/` (geometry in `routing.ts`, `snapping.ts`, `groups.ts`, `diagramOps.ts`), stored per
-layout in `diagramLayout.lumen.json` (see ARCHITECTURE ▸ "Model diagram sidecar"); journeys in `e2e/model.e2e.ts`.
+layout in `diagramLayout.celestory.json` (see ARCHITECTURE ▸ "Model diagram sidecar"); journeys in `e2e/model.e2e.ts`.
 - **Editable relationship lines** — curved (spline), orthogonal and straight styles (layout default in the diagram toolbar,
   per-line override in the line's menu, "make … my default" as a per-user preference); drag a line to bend it (pinch
   point), drag / double-click / Delete pinch points, drag a line's ends around their cards, "Reset line", snapping to the

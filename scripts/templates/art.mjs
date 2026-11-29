@@ -1,6 +1,6 @@
 /**
  * Vector art helpers for the gallery templates. Every picture is a plain SVG string (no fonts, no
- * scripts, no external references) so it renders the same in Lumen and in Power BI Desktop.
+ * scripts, no external references) so it renders the same in Celestory and in Power BI Desktop.
  */
 import { rng } from './lib.mjs'
 

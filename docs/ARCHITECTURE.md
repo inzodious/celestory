@@ -1,6 +1,6 @@
-# Lumen — Architecture
+# Celestory — Architecture
 
-Lumen is a Linux desktop app (Electron + React + TypeScript) that opens real Power BI
+Celestory is a Linux desktop app (Electron + React + TypeScript) that opens real Power BI
 artifacts — `.pbix`, `.pbit`, PBIP projects (`*.Report` PBIR + `*.SemanticModel` TMDL) — and lets
 you view, edit, model, query and export them with a Power BI Desktop look and feel.
 
@@ -122,38 +122,38 @@ Most real models import from Fabric SQL endpoints. Order of preference when open
 
 | Area | Where | Notes |
 |---|---|---|
-| End-to-end UI suite | `e2e/*`, `app/e2eHooks.ts`, `LUMEN_E2E` in `src/main/index.ts` | see "End-to-end UI journeys" below |
+| End-to-end UI suite | `e2e/*`, `app/e2eHooks.ts`, `CELESTORY_E2E` in `src/main/index.ts` | see "End-to-end UI journeys" below |
 | Hover visual headers | `report/VisualContainer.tsx` (`PlacedHeader`), `.wbi-vh-layer` in `report/PageCanvas.tsx` | rendered in a canvas overlay above the visual's top edge (PBI placement), never covering the visual's own controls |
-| Per-report layout guides | `report/layoutGuides.ts` | margin/gutter in report.json `objects.lumenLayout`, written only when non-default (untouched reports save byte-identically) |
+| Per-report layout guides | `report/layoutGuides.ts` | margin/gutter in report.json `objects.celestoryLayout`, written only when non-default (untouched reports save byte-identically) |
 | Mobile-only formatting | `report/mobile/format.ts`, Format pane in mobile layout | edits `mobile.json` objects (object-level override seeded from desktop); "Reset to desktop formatting" |
 | Page visuals for summaries | `report/host.ts` (`usePageVisualFilters`, `pageVisualInfos`) | `ReportInfo.pageVisuals` with each visual's effective filters, only for page-summary visuals (narrative) |
 | Bookmark highlights | `report/bookmarks.ts` | `DecomposedSelectors` (compressed HighlightState.selection) decoded/encoded per the bookmark schema; raw value kept on save |
 | Table / matrix column sizing | `visuals/tables/{widths,columnWidths}.ts`, `visuals/tables/LayoutCard.tsx` | Layout ▸ Column width: `columnHeaders.columnAdjustment` (fit to content / grow to fit / fixed width), `defaultColumnWidth`, custom widths = `columnWidth` entries (`metadata` selector; matrix column headers / totals: `data` scope selectors); header-edge drag, double-click fit, Set / Reset column width |
 | Expand / collapse state | `visuals/common/expansion.ts` | PBIR `expansionStates` (per-level `isCollapsed` + `isToggled` nodes, `active` projections kept in step) for matrix Rows / Columns and hierarchy slicers; +/- icons and the context menu's Expand ▸ / Collapse ▸ (Selection · Entire level · All) |
 | Visual context menu | `report/Overlays.tsx` (`buildVisualMenu`) | one menu for PBI's right-click and "More options" entries; a visual adds its own entries for what was clicked through `ContextMenuRequest.entries` (`target`, `value`, `selectionText`) |
-| Built-in icons | `core/icons/*`, `renderer/src/icons/*` | React components of Lucide (`react-icons/lu`) and Fluent Color (`@fluentui/react-icons` `*Color`), lazily loaded per set; a picture of each icon (the component's SVG output) stored in PBIR as an image + `Lumen_Icon` visual annotation; see [ICONS.md](ICONS.md) |
-| Report templates + gallery | `core/templates/*` (PBIP projects + generated `catalog.ts`), `app/templates.ts`, `app/TemplateGallery.tsx`, `scripts/templates/*` | each template is a PBIP project with no data tables: the model holds `_measures_kpi` and `_measures_format`, every visual is empty and draws its designed sample (below); generated from `scripts/templates/designs/*.mjs` by `build.mjs`, thumbnails by `previews.sh`; `compatibility: 'powerbi' \| 'lumen'` is tested (`templates.test.ts`: Power BI compatible ones use no `Lumen_Style` and no bundled-only fonts) |
-| Container effects (`Lumen_Style`) | `core/report/lumenStyle.ts`, applied in `report/VisualContainer.tsx` | Lumen-only frosted glass / gradient / glow / rotation from the visual annotation `Lumen_Style` (sanitised: hex colors, clamped numbers); rotation turns the box only, the selection frame stays upright; Power BI ignores the annotation |
-| Color options (solid / gradient / fx) | `core/report/gradientFill.ts`, `props.ts` (`gradientOf`, `PropContext.fills`), `app/ui/{ColorPicker,GradientEditor}.tsx`, `visuals/common/svgPaint.tsx`, `report/gradientPaint.ts`, `report/boundColors.ts` | Every color row's picker has Solid, Gradient and fx Conditional. Gradient: the property keeps a solid fallback unique within the visual and theme (PBIR/PBIX open in Power BI with no export rewrite); the gradient lives in the owner's `Lumen_Fill` annotation and applies only while the property holds the fallback. Renderers may draw it directly (`gradientCss`, `SvgGradientDef`/`svgPaintRef`); otherwise the visual container's paint pass (`GradientPainter`) swaps the fallback color for the gradient in the rendered SVG fills/strokes, HTML backgrounds and text. fx: per-point colors are the visuals' own; every other bound color is evaluated once per visual (`resolveBoundColors`) before rendering |
-| Sample data on empty visuals | `core/sample/*` (`spec.ts` annotations, `dataset.ts` sample dataset, `generic.ts`, `measureTables.ts`), `report/sampleData.ts`, `report/sampleActions.ts` | report.json `Lumen_SampleData` = on/off; a visual with no projections draws a sample: the query in its own `Lumen_SampleData` annotation against `sampleData.lumen.json` (a `SemanticModel` sidecar, built into a separate engine, never the report's model), else a generic query from its type and title. The sample draws with `sampleContext` (own engine, no filters, no selection, no writes), so it never reaches the model, the field wells or Power BI. View ▸ Sample data, context menu Clear / Show sample data. New reports get both measure tables and sample data on |
-| Model diagram: editable lines + table groups | `views/model/*` (`routing.ts`, `snapping.ts`, `groups.ts`, `diagramOps.ts`, `EdgeLayer.tsx`, `GroupBox.tsx`), `core/io/diagramSidecar.ts` | Lumen-only diagram data in `diagramLayout.lumen.json`; edits go through `mutateModelSidecars` (undoable, no engine rebuild); see "Model diagram sidecar" below |
-| Code visual | `core/codevisual/*` (model, template evaluator, CSS variables, protocol, storage), `renderer/src/visuals/code/*`, `renderer/codeframe/*` (frame runtime, built by `codeFramePlugin`), `main/codeFrame.ts` (`lumen-frame:` scheme + CSP + navigation guard) | author HTML / CSS / JSX in a sandboxed iframe (opaque origin, no network; JSX frames on their own host = own process; watchdog); validated `postMessage` protocol; selection / highlight / drill through the native host context; drill state persisted in `lumenCode.drill` by `report/runtime.ts setDrill`; code saved as `code.html` / `code.css` / `code.jsx` beside `visual.json`; see [developer/code-visual-internals.md](developer/code-visual-internals.md) |
+| Built-in icons | `core/icons/*`, `renderer/src/icons/*` | React components of Lucide (`react-icons/lu`) and Fluent Color (`@fluentui/react-icons` `*Color`), lazily loaded per set; a picture of each icon (the component's SVG output) stored in PBIR as an image + `Celestory_Icon` visual annotation; see [ICONS.md](ICONS.md) |
+| Report templates + gallery | `core/templates/*` (PBIP projects + generated `catalog.ts`), `app/templates.ts`, `app/TemplateGallery.tsx`, `scripts/templates/*` | each template is a PBIP project with no data tables: the model holds `_measures_kpi` and `_measures_format`, every visual is empty and draws its designed sample (below); generated from `scripts/templates/designs/*.mjs` by `build.mjs`, thumbnails by `previews.sh`; `compatibility: 'powerbi' \| 'celestory'` is tested (`templates.test.ts`: Power BI compatible ones use no `Celestory_Style` and no bundled-only fonts) |
+| Container effects (`Celestory_Style`) | `core/report/celestoryStyle.ts`, applied in `report/VisualContainer.tsx` | Celestory-only frosted glass / gradient / glow / rotation from the visual annotation `Celestory_Style` (sanitised: hex colors, clamped numbers); rotation turns the box only, the selection frame stays upright; Power BI ignores the annotation |
+| Color options (solid / gradient / fx) | `core/report/gradientFill.ts`, `props.ts` (`gradientOf`, `PropContext.fills`), `app/ui/{ColorPicker,GradientEditor}.tsx`, `visuals/common/svgPaint.tsx`, `report/gradientPaint.ts`, `report/boundColors.ts` | Every color row's picker has Solid, Gradient and fx Conditional. Gradient: the property keeps a solid fallback unique within the visual and theme (PBIR/PBIX open in Power BI with no export rewrite); the gradient lives in the owner's `Celestory_Fill` annotation and applies only while the property holds the fallback. Renderers may draw it directly (`gradientCss`, `SvgGradientDef`/`svgPaintRef`); otherwise the visual container's paint pass (`GradientPainter`) swaps the fallback color for the gradient in the rendered SVG fills/strokes, HTML backgrounds and text. fx: per-point colors are the visuals' own; every other bound color is evaluated once per visual (`resolveBoundColors`) before rendering |
+| Sample data on empty visuals | `core/sample/*` (`spec.ts` annotations, `dataset.ts` sample dataset, `generic.ts`, `measureTables.ts`), `report/sampleData.ts`, `report/sampleActions.ts` | report.json `Celestory_SampleData` = on/off; a visual with no projections draws a sample: the query in its own `Celestory_SampleData` annotation against `sampleData.celestory.json` (a `SemanticModel` sidecar, built into a separate engine, never the report's model), else a generic query from its type and title. The sample draws with `sampleContext` (own engine, no filters, no selection, no writes), so it never reaches the model, the field wells or Power BI. View ▸ Sample data, context menu Clear / Show sample data. New reports get both measure tables and sample data on |
+| Model diagram: editable lines + table groups | `views/model/*` (`routing.ts`, `snapping.ts`, `groups.ts`, `diagramOps.ts`, `EdgeLayer.tsx`, `GroupBox.tsx`), `core/io/diagramSidecar.ts` | Celestory-only diagram data in `diagramLayout.celestory.json`; edits go through `mutateModelSidecars` (undoable, no engine rebuild); see "Model diagram sidecar" below |
+| Code visual | `core/codevisual/*` (model, template evaluator, CSS variables, protocol, storage), `renderer/src/visuals/code/*`, `renderer/codeframe/*` (frame runtime, built by `codeFramePlugin`), `main/codeFrame.ts` (`celestory-frame:` scheme + CSP + navigation guard) | author HTML / CSS / JSX in a sandboxed iframe (opaque origin, no network; JSX frames on their own host = own process; watchdog); validated `postMessage` protocol; selection / highlight / drill through the native host context; drill state persisted in `celestoryCode.drill` by `report/runtime.ts setDrill`; code saved as `code.html` / `code.css` / `code.jsx` beside `visual.json`; see [developer/code-visual-internals.md](developer/code-visual-internals.md) |
 | Live dashboards | `examples/dashboards/*` (PBIP projects), `scripts/dashboards/*` (`build.mjs`, `model.mjs`, `designs/*.mjs`) | the Orbital, Contour, Aurora and Regolith templates built out on mock star schemas: rows embedded as Power BI "Enter data" queries, a Power Query calendar, measures in `_measures_kpi` / `_measures_format`, visuals bound for real (`setLiveQueries` in `scripts/templates/lib.mjs`); the report half is shared with the template build (`scripts/templates/pbir.mjs`); `examples/dashboards/dashboards.test.ts` refreshes each and probes every visual |
-| Animations and page transitions (`Lumen_Motion`) | `core/report/motion.ts` (settings on report / page / visual annotations, families, reading order, publish summary / strip), `report/motion/*` (`animator.ts` MutationObserver + Web Animations per visual, `pageTransition.ts`, `countText.ts`, `env.ts`), `visuals/common/motionMarks.ts`, `panes/visualizations/MotionCards.tsx`, `panes/animation/AnimationPane.tsx` (sequence order / start / duration / curve per visual, page transition timing, hover effects), `report/motion/sequence.ts` + `hover.ts`, `shared/still.ts` | renderers tag data marks with `data-wbi-mark` (grow-up/down/left/right/center, reveal, sweep, pop, label, count); a visual's animator acts only while armed: `enter` on mount, `update` after filters / highlights / query / engine change (geometry morphs from `attributeOldValue`), never on formatting edits or resizes. Only Web Animations (count-up rewrites text and ends on the visual's own), so nothing is left in the DOM. Off in headless runs (`--lumen-still`), with `motion=off` in the URL, under reduced motion, in print / export / tooltip canvases (`CanvasEnv.motion` absent); page transitions play in reading view only; push / depth / wipe / circle / morph, drill-through zoom and Back move a still clone of the old page captured by a `useApp` subscription before React commits (`installPageSnapshots`), laid in the page's stage (`.wbi-canvas-center`) as `.wbi-transition-ghost` and removed when it ends, the stage clipped to the page box while it plays (nothing moves outside the canvas); entrance delays come from `entranceSchedule` (order, with / after previous, stagger, delay); hover effects are CSS variables on `.wbi-vc` / `.wbi-group[data-hover]`, off while editing; bookmark morph captures the page in `applyBookmark` (`beforeBookmark`) and settles in a PageCanvas layout effect. Publish keeps them (option `motion`, manifest `motion`); the HTML export plays page transitions; Power BI keeps and ignores the annotation |
-| Publishing dashboards | `core/publish/*` (bundle, column usage), `renderer/src/viewer/*` + `src/renderer/viewer/index.html` (built by `viewer.vite.config.ts` into `out/viewer`), `renderer/src/publish/*` (dialog, `publishReport`), `main/ipc/publish/*` (site assembly, folder / zip, saved destinations `destinations.ts`, hosted targets `targets/*`: GitHub Pages via the Git Data API, Netlify zip deploys, Cloudflare Pages Direct Upload with BLAKE3 asset keys `blake3.ts`, S3 via `@aws-sdk/client-s3`, Lumen Server `targets/lumenServer.ts`), `server/*` (Lumen Server: self-hosted Node server with no dependencies, token upload API, listing, per-dashboard passwords, Docker image) | a published site = the viewer + `report.wbi` (trimmed copy: unused columns blank, M queries replaced) + `lumen-publish.json`; the viewer runs the reading view in a plain browser with a `window.wbi` stand-in (`viewer/browserHost.ts`); `npm run build` builds both; see docs/create-reports/publish-a-dashboard.md |
+| Animations and page transitions (`Celestory_Motion`) | `core/report/motion.ts` (settings on report / page / visual annotations, families, reading order, publish summary / strip), `report/motion/*` (`animator.ts` MutationObserver + Web Animations per visual, `pageTransition.ts`, `countText.ts`, `env.ts`), `visuals/common/motionMarks.ts`, `panes/visualizations/MotionCards.tsx`, `panes/animation/AnimationPane.tsx` (sequence order / start / duration / curve per visual, page transition timing, hover effects), `report/motion/sequence.ts` + `hover.ts`, `shared/still.ts` | renderers tag data marks with `data-wbi-mark` (grow-up/down/left/right/center, reveal, sweep, pop, label, count); a visual's animator acts only while armed: `enter` on mount, `update` after filters / highlights / query / engine change (geometry morphs from `attributeOldValue`), never on formatting edits or resizes. Only Web Animations (count-up rewrites text and ends on the visual's own), so nothing is left in the DOM. Off in headless runs (`--celestory-still`), with `motion=off` in the URL, under reduced motion, in print / export / tooltip canvases (`CanvasEnv.motion` absent); page transitions play in reading view only; push / depth / wipe / circle / morph, drill-through zoom and Back move a still clone of the old page captured by a `useApp` subscription before React commits (`installPageSnapshots`), laid in the page's stage (`.wbi-canvas-center`) as `.wbi-transition-ghost` and removed when it ends, the stage clipped to the page box while it plays (nothing moves outside the canvas); entrance delays come from `entranceSchedule` (order, with / after previous, stagger, delay); hover effects are CSS variables on `.wbi-vc` / `.wbi-group[data-hover]`, off while editing; bookmark morph captures the page in `applyBookmark` (`beforeBookmark`) and settles in a PageCanvas layout effect. Publish keeps them (option `motion`, manifest `motion`); the HTML export plays page transitions; Power BI keeps and ignores the annotation |
+| Publishing dashboards | `core/publish/*` (bundle, column usage), `renderer/src/viewer/*` + `src/renderer/viewer/index.html` (built by `viewer.vite.config.ts` into `out/viewer`), `renderer/src/publish/*` (dialog, `publishReport`), `main/ipc/publish/*` (site assembly, folder / zip, saved destinations `destinations.ts`, hosted targets `targets/*`: GitHub Pages via the Git Data API, Netlify zip deploys, Cloudflare Pages Direct Upload with BLAKE3 asset keys `blake3.ts`, S3 via `@aws-sdk/client-s3`, Celestory Server `targets/celestoryServer.ts`), `server/*` (Celestory Server: self-hosted Node server with no dependencies, token upload API, listing, per-dashboard passwords, Docker image) | a published site = the viewer + `report.wbi` (trimmed copy: unused columns blank, M queries replaced) + `celestory-publish.json`; the viewer runs the reading view in a plain browser with a `window.wbi` stand-in (`viewer/browserHost.ts`); `npm run build` builds both; see docs/create-reports/publish-a-dashboard.md |
 
-## Model diagram sidecar (`diagramLayout.lumen.json`)
+## Model diagram sidecar (`diagramLayout.celestory.json`)
 
-Power BI's `diagramLayout.json` (card positions/sizes per layout tab) is read and written as-is. Everything Lumen adds to
-the Model view lives in a **separate file beside it** in the `*.SemanticModel` folder — `diagramLayout.lumen.json` — which
+Power BI's `diagramLayout.json` (card positions/sizes per layout tab) is read and written as-is. Everything Celestory adds to
+the Model view lives in a **separate file beside it** in the `*.SemanticModel` folder — `diagramLayout.celestory.json` — which
 travels in `SemanticModel.sidecarFiles` like every other unmodelled file, so it is saved in PBIP folders and inside `.wbi`
 bundles and restored on open. Power BI Desktop does not read it. It is written only once a diagram was customised and is
-**removed again when nothing custom is left** (`serializeLumenLayout` returns null; `saveProject` deletes a stale file), so
+**removed again when nothing custom is left** (`serializeCelestoryLayout` returns null; `saveProject` deletes a stale file), so
 an untouched model round-trips byte-identically and a project without the file behaves as before.
 
 ```jsonc
 {
-  "$lumen": "diagramLayout",
+  "$celestory": "diagramLayout",
   "version": 1,
   "diagrams": [                                   // one entry per layout tab, matched to diagramLayout.json by name
     {
@@ -178,11 +178,11 @@ an untouched model round-trips byte-identically and a project without the file b
 }
 ```
 
-* **Code**: `src/core/io/diagramSidecar.ts` (pure TS) — parse / `migrateLumenLayout` (version 0 = pre-release shape with
+* **Code**: `src/core/io/diagramSidecar.ts` (pure TS) — parse / `migrateCelestoryLayout` (version 0 = pre-release shape with
   diagrams keyed by name; a higher version is read best-effort and its number kept) / serialize, unknown properties
   preserved at every level.
-* **Stale references**: read-time `resolveLumenDiagram` ignores routes of missing relationships and matches group members
-  by table name, then lineage tag (a rename made outside Lumen is followed); `pruneLumenDiagram` drops them on the next
+* **Stale references**: read-time `resolveCelestoryDiagram` ignores routes of missing relationships and matches group members
+  by table name, then lineage tag (a rename made outside Celestory is followed); `pruneCelestoryDiagram` drops them on the next
   write. In-app edits are followed immediately: `mutateModel` runs `withReconciledSidecars(prev, next)`, which renames
   group members / re-keys routes and removes entries of deleted tables and relationships **in the same undo step**.
 * **Undo**: Model view edits (card moves, routing, groups, layout tabs) use `useApp.mutateModelSidecars(label, files => …)`:
@@ -224,10 +224,10 @@ an untouched model round-trips byte-identically and a project without the file b
 | Env var | Enables |
 |---|---|
 | *(none)* | unit + integration tests (≈3,000 in ≈210 files), all offline |
-| `LUMEN_SAMPLES_DIR=<dir of .pbix>` | real-data regression on Microsoft's public sample PBIX files (published-value oracle, every visual's query, perf budget) |
-| `LUMEN_PERF_STRICT=1` | strict 300 ms per-visual budget (run the samples file alone) |
-| `LUMEN_CORPUS_DIR=<dir of PBIP reports>` | parse/round-trip/evaluate a private corpus of real PBIP projects (assertions are generic; no corpus content in the repo) |
-| `LUMEN_IT=1` | live connector tests against Docker containers (Postgres, MySQL, MinIO, Firestore emulator; the MinIO and Firestore suites run only when their images are already pulled) |
+| `CELESTORY_SAMPLES_DIR=<dir of .pbix>` | real-data regression on Microsoft's public sample PBIX files (published-value oracle, every visual's query, perf budget) |
+| `CELESTORY_PERF_STRICT=1` | strict 300 ms per-visual budget (run the samples file alone) |
+| `CELESTORY_CORPUS_DIR=<dir of PBIP reports>` | parse/round-trip/evaluate a private corpus of real PBIP projects (assertions are generic; no corpus content in the repo) |
+| `CELESTORY_IT=1` | live connector tests against Docker containers (Postgres, MySQL, MinIO, Firestore emulator; the MinIO and Firestore suites run only when their images are already pulled) |
 | `WBI_PERF=1` | the 1-million-row summarize performance test |
 
 The complete list (verbose and dump switches included) is in [reference/command-line-and-environment.md](reference/command-line-and-environment.md); `node scripts/docs/check-env-vars.mjs` checks it against the code. `npm run typecheck` does not cover `e2e/` (it has its own `e2e/tsconfig.json`).
@@ -236,23 +236,23 @@ The complete list (verbose and dump switches included) is in [reference/command-
 
 `e2e/run.sh [--no-build] [vitest filter]` builds the app into `out/e2e/` (so a concurrent `npm run build` can't swap the
 renderer assets under a running test) and runs `e2e/*.e2e.ts` with vitest (`e2e/vitest.config.ts`, 3 files in parallel,
-`LUMEN_E2E_WORKERS`) under `xvfb-run`. Each file launches one Electron instance through Playwright's `_electron` driver
-(`e2e/harness.ts` → `useLumen()`), with:
+`CELESTORY_E2E_WORKERS`) under `xvfb-run`. Each file launches one Electron instance through Playwright's `_electron` driver
+(`e2e/harness.ts` → `useCelestory()`), with:
 
-* `LUMEN_E2E=1` (src/main): throwaway profile (`LUMEN_USER_DATA`), window shown inactive, painting while unfocused, close never prompts;
-* route option `e2e=1` (app/e2eHooks.ts): `window.__lumen` exposes the stores (`useApp`, `useShell`, `useInteraction`), `openPath`,
+* `CELESTORY_E2E=1` (src/main): throwaway profile (`CELESTORY_USER_DATA`), window shown inactive, painting while unfocused, close never prompts;
+* route option `e2e=1` (app/e2eHooks.ts): `window.__celestory` exposes the stores (`useApp`, `useShell`, `useInteraction`), `openPath`,
   `saveAs`, `exportReport` and the renderer's console errors — for observation and for setup steps that are not under test;
 * native Open/Save dialogs stubbed in the main process (`stubSaveDialog`, `stubOpenDialog`).
 
 Journeys drive the real UI (clicks, typing, HTML5 drag-and-drop, pointer drags) and wait on `body[data-wbi-ready|busy]`,
-DOM conditions or store state — no fixed sleeps. On failure a screenshot + renderer error log land in `$LUMEN_E2E_OUT`.
+DOM conditions or store state — no fixed sleeps. On failure a screenshot + renderer error log land in `$CELESTORY_E2E_OUT`.
 
 | Env var | Effect |
 |---|---|
-| `LUMEN_SAMPLES_DIR` | enables journeys on Microsoft's public sample PBIX files (Store Sales cross-filtering) |
-| `LUMEN_E2E_OUT` | where failure artifacts and per-run scratch files (saves, exports, generated lakehouse) go |
-| `LUMEN_E2E_WORKERS` | parallel app instances (default 3; `1` runs files serially) |
-| `LUMEN_E2E_APP` | built main entry to launch (default `out/e2e/main/index.js`) |
-| `LUMEN_E2E_USE_DISPLAY` | use the current `DISPLAY` instead of a private Xvfb (watch the journeys run) |
-| `LUMEN_E2E_SHOTS` | folder for screenshots of key states (`icons.e2e.ts`, `model.e2e.ts`) |
+| `CELESTORY_SAMPLES_DIR` | enables journeys on Microsoft's public sample PBIX files (Store Sales cross-filtering) |
+| `CELESTORY_E2E_OUT` | where failure artifacts and per-run scratch files (saves, exports, generated lakehouse) go |
+| `CELESTORY_E2E_WORKERS` | parallel app instances (default 3; `1` runs files serially) |
+| `CELESTORY_E2E_APP` | built main entry to launch (default `out/e2e/main/index.js`) |
+| `CELESTORY_E2E_USE_DISPLAY` | use the current `DISPLAY` instead of a private Xvfb (watch the journeys run) |
+| `CELESTORY_E2E_SHOTS` | folder for screenshots of key states (`icons.e2e.ts`, `model.e2e.ts`) |
 | `CI` | when set, the `default` vitest reporter instead of `verbose` |

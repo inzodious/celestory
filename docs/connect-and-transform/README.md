@@ -2,17 +2,17 @@
 
 > **Applies to:** Analysts · Creators · Developers
 
-Lumen gets data the way Power BI Desktop does: a **Get Data** dialog with connectors, a Navigator that previews what you pick, Power Query M queries that you shape in the Power Query editor, and a refresh that runs those queries again. Queries run in Lumen's own M engine on Linux. This section explains each connector, the editor, folding, refresh, credentials, and the generated sample data Lumen offers when a report opens without data.
+Celestory gets data the way Power BI Desktop does: a **Get Data** dialog with connectors, a Navigator that previews what you pick, Power Query M queries that you shape in the Power Query editor, and a refresh that runs those queries again. Queries run in Celestory's own M engine on Linux. This section explains each connector, the editor, folding, refresh, credentials, and the generated sample data Celestory offers when a report opens without data.
 
 ## Overview and concepts
 
 | Article | Type | What it covers |
 |---|---|---|
 | [Get data overview](get-data-overview.md) | Overview | The Get Data dialog, its categories, the Navigator, and what happens after you load |
-| [Query folding](query-folding.md) | Concept | Which Power Query steps Lumen sends to each source, and when folding stops |
+| [Query folding](query-folding.md) | Concept | Which Power Query steps Celestory sends to each source, and when folding stops |
 | [Credentials and privacy](credentials-and-privacy.md) | Concept | Where credentials are stored, sign-in flows, privacy levels, what is never saved in a report |
-| [Data types and locale](data-types-and-locale.md) | Concept | Power Query types, how they map to model types, and which cultures Lumen supports |
-| [Sample data](sample-data.md) | Concept | Why a project can open without data, and how Lumen generates sample data that never copies names or ids |
+| [Data types and locale](data-types-and-locale.md) | Concept | Power Query types, how they map to model types, and which cultures Celestory supports |
+| [Sample data](sample-data.md) | Concept | Why a project can open without data, and how Celestory generates sample data that never copies names or ids |
 
 ## Connect to a source
 
@@ -40,11 +40,11 @@ Lumen gets data the way Power BI Desktop does: a **Get Data** dialog with connec
 ## Reference
 
 - [Connector support](../reference/connector-support.md): every connector, its M function, authentication, folding and cancel behaviour (generated).
-- [M function support](../reference/m-function-support.md): every function in Microsoft's M list and whether Lumen implements it (generated).
+- [M function support](../reference/m-function-support.md): every function in Microsoft's M list and whether Celestory implements it (generated).
 
 ## Not supported
 
-These Power BI Desktop features have no equivalent in Lumen today:
+These Power BI Desktop features have no equivalent in Celestory today:
 
 - Connectors that need Windows or a Microsoft service: Power BI semantic models, Dataflows, SharePoint Online lists and files, Analysis Services, ODBC, OLE DB, Azure Blob and Data Lake storage with sign-in, Fabric workspace browsing (`Lakehouse.Contents`). They appear in the dialog as **Not available** or fail with an error that suggests an alternative.
 - HTML tables from web pages (`Web.Page`).
@@ -55,6 +55,6 @@ These Power BI Desktop features have no equivalent in Lumen today:
 ## Related content
 
 - [Model data](../model-data/README.md)
-- [DAX in Lumen](../dax/README.md)
+- [DAX in Celestory](../dax/README.md)
 - [Get started](../get-started/README.md)
 - [Troubleshooting](../troubleshooting/README.md)

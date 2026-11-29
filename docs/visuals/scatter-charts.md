@@ -43,7 +43,7 @@ The **Analytics** tab ("Add further analyses to your visual") offers X-axis and 
 
 ## Differences from Power BI Desktop
 
-- Bubble sizes follow the constants of Power BI's open-source scatter chart, but how **Bubbles > Size** (-100 to 100) scales the radius is not documented: Lumen scales the radius linearly, so bubble sizes can differ slightly.
+- Bubble sizes follow the constants of Power BI's open-source scatter chart, but how **Bubbles > Size** (-100 to 100) scales the radius is not documented: Celestory scales the radius linearly, so bubble sizes can differ slightly.
 - Symmetry shading uses the theme's good and bad sentiment colors by default because Power BI's default shading colors are not documented.
 
 ## Related content

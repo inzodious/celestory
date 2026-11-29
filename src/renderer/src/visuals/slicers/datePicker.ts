@@ -23,7 +23,7 @@
  *
  * The filter written to `general.filter` is what every engine applies:
  *   - relative + Today anchor + no offset → PBI's rolling relative-date shape (DateSpan/DateAdd of `Now`),
- *     so it keeps rolling without Lumen re-evaluating it;
+ *     so it keeps rolling without Celestory re-evaluating it;
  *   - relative + First/Last date anchor or an offset → the same shape with the resolved anchor date as a
  *     literal in place of `Now` (like `dateRange.anchorDate`); the slicer re-resolves it when the data changes;
  *   - manual → `>= start AND < end + 1 day` (PBI's Between date shape).

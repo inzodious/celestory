@@ -2,15 +2,15 @@
 import { describe, expect, it } from 'vitest'
 import { join } from 'node:path'
 import { existsSync } from 'node:fs'
-import { SAMPLES_DIR, useLumen, visualStatuses, expectAllRendered, goToPage, visualByTitle, visualText, clickShape, untilVisualText, settle, pageTexts, pageMarkup } from './harness'
+import { SAMPLES_DIR, useCelestory, visualStatuses, expectAllRendered, goToPage, visualByTitle, visualText, clickShape, untilVisualText, settle, pageTexts, pageMarkup } from './harness'
 
 const STORE_SALES = SAMPLES_DIR ? join(SAMPLES_DIR, 'Store Sales.pbix') : ''
 
 describe.skipIf(!STORE_SALES || !existsSync(STORE_SALES))('Store Sales sample (cross-filter)', () => {
-  const lumen = useLumen({ open: STORE_SALES })
+  const celestory = useCelestory({ open: STORE_SALES })
 
   it('opens with every visual rendered and the published card value', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     await goToPage(page, 'Store Sales Overview')
     expectAllRendered(await visualStatuses(page))
     const card = await visualByTitle(page, 'This Year Sales')
@@ -18,7 +18,7 @@ describe.skipIf(!STORE_SALES || !existsSync(STORE_SALES))('Store Sales sample (c
   })
 
   it('clicking a pie slice cross-filters the other visuals; clicking the background clears it', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     const pie = await visualByTitle(page, 'This Year Sales by Chain')
     const card = await visualByTitle(page, 'This Year Sales')
     const before = await pageTexts(page)

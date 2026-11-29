@@ -40,7 +40,7 @@ For each bound, a field in the bound's well wins over the **Gauge axis** format 
 
 - **Min** defaults to 0 (or twice the value when the value is negative, so it stays on the arc).
 - **Max** defaults to twice the value when the value is positive.
-- When the target is larger than the default maximum, Lumen extends the maximum to the target so the target line stays visible.
+- When the target is larger than the default maximum, Celestory extends the maximum to the target so the target line stays visible.
 
 ## Format options
 
@@ -57,7 +57,7 @@ The [format properties reference](../reference/format-properties/gauge-and-kpi.m
 
 ## Differences from Power BI Desktop
 
-- Extending the gauge's maximum to a target above the default maximum is Lumen's choice; Power BI's behaviour in that case is not documented.
+- Extending the gauge's maximum to a target above the default maximum is Celestory's choice; Power BI's behaviour in that case is not documented.
 
 ## Related content
 

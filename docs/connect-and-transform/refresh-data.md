@@ -26,7 +26,7 @@ The dialog lists the tables being refreshed, one row each, with a progress bar w
 |---|---|
 | *Waiting…* | Not started yet. Tables are refreshed one after the other, in order. |
 | *Evaluating…* (spinner) | The query is running. |
-| *N rows loaded* (check mark) | Done. Lumen may add *(N errors loaded as blank)* or an incremental refresh note. |
+| *N rows loaded* (check mark) | Done. Celestory may add *(N errors loaded as blank)* or an incremental refresh note. |
 | An error message (red icon) | The table failed; see below. |
 | *Cancelled* | The refresh was cancelled before this table finished. |
 | *Not refreshed* | A problem stopped the whole refresh before this table started. |
@@ -35,7 +35,7 @@ The dialog lists the tables being refreshed, one row each, with a progress bar w
 
 When every table loads, the dialog closes by itself, as Power BI Desktop's does. It stays open when a table failed or when you cancelled, with a summary: *Refresh complete*, *Refresh finished with N errors* or *Refresh failed*.
 
-After a refresh, Lumen rebuilds the model's data: calculated columns and calculated tables are recomputed and every visual queries the new data.
+After a refresh, Celestory rebuilds the model's data: calculated columns and calculated tables are recomputed and every visual queries the new data.
 
 ## Errors
 
@@ -62,16 +62,16 @@ What happens to the request that was running depends on the source:
 
 | Source | Effect of Cancel on the running request |
 |---|---|
-| SQL Server, Azure SQL, Synapse, Fabric | Stopped: Lumen sends SQL Server's cancel signal, and abandons a sign-in that is waiting. |
+| SQL Server, Azure SQL, Synapse, Fabric | Stopped: Celestory sends SQL Server's cancel signal, and abandons a sign-in that is waiting. |
 | Web, OData, GraphQL, REST (HTTP requests) | Stopped: the connection is closed. |
-| PostgreSQL, MySQL, SQLite, DuckDB, Firestore, S3 | **Not stopped.** Lumen stops waiting and discards the result, but the query or download runs to completion in the background. |
+| PostgreSQL, MySQL, SQLite, DuckDB, Firestore, S3 | **Not stopped.** Celestory stops waiting and discards the result, but the query or download runs to completion in the background. |
 | Files, folders, lakehouse folders, network shares | **Not stopped.** A file read that started completes in the background; its result is discarded. |
 
-A transformation that is already being computed in the M engine finishes its current pass before Lumen notices the cancel; the next data request does not start.
+A transformation that is already being computed in the M engine finishes its current pass before Celestory notices the cancel; the next data request does not start.
 
 ## Incremental refresh
 
-When a table has an incremental refresh policy and its query filters on the `RangeStart` and `RangeEnd` parameters, Lumen applies the policy as the Power BI service does: the first refresh loads the rolling window, later refreshes reload only the incremental window and keep the older rows. The row says, for example, *incremental: 2025-11-01 – 2025-11-30 refreshed (N rows), M archived rows kept*.
+When a table has an incremental refresh policy and its query filters on the `RangeStart` and `RangeEnd` parameters, Celestory applies the policy as the Power BI service does: the first refresh loads the rolling window, later refreshes reload only the incremental window and keep the older rows. The row says, for example, *incremental: 2025-11-01 – 2025-11-30 refreshed (N rows), M archived rows kept*.
 
 ## Sample tables
 
@@ -79,16 +79,16 @@ Tables of the built-in sample and tables that hold [generated sample data](sampl
 
 ## Considerations and limitations
 
-- **Exercised for this documentation.** A refresh with one failing table was run on the built-in sample for the screenshot above. Lumen's end-to-end test of **Cancel** against a server that never answers (the dialog stops at once, the previous data is kept, the HTTP connection is closed) passed on the build documented here.
+- **Exercised for this documentation.** A refresh with one failing table was run on the built-in sample for the screenshot above. Celestory's end-to-end test of **Cancel** against a server that never answers (the dialog stops at once, the previous data is kept, the HTTP connection is closed) passed on the build documented here.
 - Tables refresh one at a time; Power BI Desktop refreshes several in parallel.
 - For sample tables whose rows were kept, the dialog says *N rows loaded* although no rows were read.
 - Database row limit: a query that returns more than 5,000,000 rows fails (see the connector articles).
 
 ## Differences from Power BI Desktop
 
-- When you cancel, Lumen keeps the new data of the tables that finished; do not expect the whole refresh to be undone.
-- Power BI Desktop's dialog shows rows and bytes as they load; Lumen shows a state per table and a result line.
-- Power BI Desktop ignores incremental refresh policies and loads the parameters' values. Lumen applies the policy.
+- When you cancel, Celestory keeps the new data of the tables that finished; do not expect the whole refresh to be undone.
+- Power BI Desktop's dialog shows rows and bytes as they load; Celestory shows a state per table and a result line.
+- Power BI Desktop ignores incremental refresh policies and loads the parameters' values. Celestory applies the policy.
 
 ## Related content
 

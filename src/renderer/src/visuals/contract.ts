@@ -190,7 +190,7 @@ export type FormatPropType =
   | 'alignment'
   | 'displayUnits'
   | 'image'
-  /** Lumen icon source for an image slot (`FormatPropDef.icon`); a pseudo property, never written to PBIR itself */
+  /** Celestory icon source for an image slot (`FormatPropDef.icon`); a pseudo property, never written to PBIR itself */
   | 'iconSource'
 
 export interface FormatPropDef {

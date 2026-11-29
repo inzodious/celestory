@@ -21,7 +21,7 @@ export function DestinationEditor({ existing, onClose }: { existing?: PublishDes
     if (!url) return setError('Enter the server address first.')
     setBusy(true)
     setError(null)
-    const r = await window.wbi.publish!.connectLumenServer!(url)
+    const r = await window.wbi.publish!.connectCelestoryServer!(url)
     setBusy(false)
     if (!r.ok || !r.key) return setError(r.message ?? 'The sign-in did not finish.')
     setSecrets((s) => ({ ...s, token: r.key! }))
@@ -68,7 +68,7 @@ export function DestinationEditor({ existing, onClose }: { existing?: PublishDes
         <div className="wbi-dlg-help">{info.help}</div>
         <TextField label="Name" value={name} placeholder={`My ${info.label}`} onChange={setName} />
         {info.fields.map((f) =>
-          f.secret && kind === 'lumen-server' && signedIn !== null ? (
+          f.secret && kind === 'celestory-server' && signedIn !== null ? (
             <div key={`${kind}:${f.key}`} className="wbi-pub__ok">
               Signed in with Google as {signedIn}. Save to keep this computer connected.
             </div>
@@ -86,7 +86,7 @@ export function DestinationEditor({ existing, onClose }: { existing?: PublishDes
             <TextField key={`${kind}:${f.key}`} label={f.label} value={values[f.key] ?? ''} placeholder={f.placeholder} hint={f.hint} onChange={(v) => setValues((s) => ({ ...s, [f.key]: v }))} />
           )
         )}
-        {kind === 'lumen-server' && window.wbi.publish?.connectLumenServer && signedIn === null ? (
+        {kind === 'celestory-server' && window.wbi.publish?.connectCelestoryServer && signedIn === null ? (
           <div>
             <Button onClick={() => void signInWithGoogle()} disabled={busy || !values.url?.trim()}>
               {busy ? 'Waiting for the browser…' : 'Sign in with Google'}

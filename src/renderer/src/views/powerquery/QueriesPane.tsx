@@ -30,7 +30,7 @@ function queryMenu(q: DraftQuery, groups: string[], rename: () => void): MenuIte
     { label: 'Delete', shortcut: 'Del', onClick: () => void deleteQueryAction(q.id) },
     { label: 'Rename', shortcut: 'F2', onClick: rename },
     { label: 'Enable load', checked: canLoad && q.loadEnabled, disabled: !canLoad, onClick: () => toggleLoad(q.id) },
-    { label: 'Include in report refresh', checked: canLoad && q.loadEnabled, disabled: true, title: 'Follows Enable load in Lumen' },
+    { label: 'Include in report refresh', checked: canLoad && q.loadEnabled, disabled: true, title: 'Follows Enable load in Celestory' },
     { separator: true },
     { label: 'Duplicate', onClick: () => duplicateQueryAction(q.id) },
     { label: 'Reference', onClick: () => referenceQueryAction(q.id) },

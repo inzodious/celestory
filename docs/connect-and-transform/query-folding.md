@@ -2,13 +2,13 @@
 
 > **Applies to:** Analysts · Developers
 
-*Query folding* means turning Power Query steps into the source's own query, so the source filters and trims the data before it is sent. This article explains which steps Lumen folds, for which connectors, and when folding stops.
+*Query folding* means turning Power Query steps into the source's own query, so the source filters and trims the data before it is sent. This article explains which steps Celestory folds, for which connectors, and when folding stops.
 
-## How folding works in Lumen
+## How folding works in Celestory
 
-When a query navigates to a database table, for example `Source{[Schema="dbo",Item="Orders"]}[Data]`, Lumen does not read the rows yet. It first asks the source for the columns only (`TOP (0)` or `LIMIT 0`). Each following step that can be folded is merged into a pending request. The rows are read when a step cannot be folded, or when the query ends.
+When a query navigates to a database table, for example `Source{[Schema="dbo",Item="Orders"]}[Data]`, Celestory does not read the rows yet. It first asks the source for the columns only (`TOP (0)` or `LIMIT 0`). Each following step that can be folded is merged into a pending request. The rows are read when a step cannot be folded, or when the query ends.
 
-Folding stops at the first step that cannot be folded. From there on, every step runs in Lumen on the rows that were read. A non-foldable step never changes results; it only means more data is transferred.
+Folding stops at the first step that cannot be folded. From there on, every step runs in Celestory on the rows that were read. A non-foldable step never changes results; it only means more data is transferred.
 
 ## Steps that fold
 
@@ -41,13 +41,13 @@ Constants may be computed (`Date.AddDays(#date(2024, 1, 1), 30)`) or come from a
 | MySQL | All steps above | Full outer merges |
 | SQLite | All steps above | Right and full outer merges |
 | Google Firestore | Field filters (`=`, `<`, `<=`, `>`, `>=`, `in`, `or`, `<> null`), **Keep Top Rows**, sort on fields the filter requires, of one value type | `<>` against a value, `= null`, `not (…)`, skip, other sorts |
-| Files, folders, S3, lakehouse folders, Web, OData, GraphQL, REST, Enter data | Nothing | Everything runs in Lumen |
+| Files, folders, S3, lakehouse folders, Web, OData, GraphQL, REST, Enter data | Nothing | Everything runs in Celestory |
 
-A native SQL statement (the **SQL statement** box, `[Query = "…"]`, or `Value.NativeQuery`) is sent as you wrote it; steps after it run in Lumen.
+A native SQL statement (the **SQL statement** box, `[Query = "…"]`, or `Value.NativeQuery`) is sent as you wrote it; steps after it run in Celestory.
 
 ## Example: what PostgreSQL receives
 
-This query (from Lumen's tests, `src/core/m/__tests__/connectors.test.ts`):
+This query (from Celestory's tests, `src/core/m/__tests__/connectors.test.ts`):
 
 ```powerquery
 let
@@ -79,7 +79,7 @@ in
     Table.SelectColumns(f, {"id"})
 ```
 
-Here the source receives `SELECT * FROM "public"."orders"` and Lumen does the rest.
+Here the source receives `SELECT * FROM "public"."orders"` and Celestory does the rest.
 
 The same skip-and-top shape renders per dialect as:
 
@@ -91,7 +91,7 @@ The same skip-and-top shape renders per dialect as:
 
 ## Privacy levels and folding
 
-A filter whose value comes from another step or query (a parameter, a list read from another source) is "computed". When the query combines sources whose [privacy levels](credentials-and-privacy.md) must not mix (one source **Private**, or **Organizational** with **Public**), Lumen does not send computed values to a source: those filters run in Lumen, and the refresh reports a privacy warning. Filters with literal constants still fold.
+A filter whose value comes from another step or query (a parameter, a list read from another source) is "computed". When the query combines sources whose [privacy levels](credentials-and-privacy.md) must not mix (one source **Private**, or **Organizational** with **Public**), Celestory does not send computed values to a source: those filters run in Celestory, and the refresh reports a privacy warning. Filters with literal constants still fold.
 
 ## Order of steps matters
 
@@ -99,14 +99,14 @@ Put foldable steps first: navigate, remove columns, filter, sort, keep top rows.
 
 ## Considerations and limitations
 
-- **Verified with Lumen's tests, not against live servers, for this documentation.** The SQL statements shown are the expected outputs of the connector unit tests, which passed on the build documented here (`npx vitest run src/core/m/__tests__/connectors.test.ts`).
-- Lumen cannot show you the native query: **View Native Query** is disabled in the Power Query editor.
+- **Verified with Celestory's tests, not against live servers, for this documentation.** The SQL statements shown are the expected outputs of the connector unit tests, which passed on the build documented here (`npx vitest run src/core/m/__tests__/connectors.test.ts`).
+- Celestory cannot show you the native query: **View Native Query** is disabled in the Power Query editor.
 - Folding is applied during refresh and preview alike.
-- Merges fold only when the merged column is expanded in the very next step. A merge that is not expanded right away runs in Lumen.
+- Merges fold only when the merged column is expanded in the very next step. A merge that is not expanded right away runs in Celestory.
 
 ## Differences from Power BI Desktop
 
-- Power BI Desktop folds many more steps (type changes, added columns, grouping, and so on) for SQL sources. Lumen folds the steps listed above and runs everything else locally, so a query can read more rows in Lumen than in Power BI Desktop. The results are the same.
+- Power BI Desktop folds many more steps (type changes, added columns, grouping, and so on) for SQL sources. Celestory folds the steps listed above and runs everything else locally, so a query can read more rows in Celestory than in Power BI Desktop. The results are the same.
 - Power BI Desktop's folding indicators on applied steps are not shown.
 
 ## Related content

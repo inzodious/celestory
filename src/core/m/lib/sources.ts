@@ -730,7 +730,7 @@ export function deltaFilesOf(files: MTable): DeltaFile[] {
 
 function unsupportedSource(name: string, guidance: string): (args: MValue[]) => MValue {
   return () => {
-    throw new MError("DataSource.Error", `${name} isn't available in Lumen: ${guidance}`);
+    throw new MError("DataSource.Error", `${name} isn't available in Celestory: ${guidance}`);
   };
 }
 
@@ -816,7 +816,7 @@ export function installSources(lib: Library): void {
     const useHeaders = h instanceof MRecord ? flag(h, "UseHeaders") === true : h === true;
     const b = input.bytes;
     if (b[0] === 0xd0 && b[1] === 0xcf && b[2] === 0x11 && b[3] === 0xe0) {
-      throw new MError("DataFormat.Error", "Legacy .xls workbooks aren't supported in Lumen. Save the file as .xlsx in Excel (or LibreOffice) and point the query at the new file.", input.path ?? null);
+      throw new MError("DataFormat.Error", "Legacy .xls workbooks aren't supported in Celestory. Save the file as .xlsx in Excel (or LibreOffice) and point the query at the new file.", input.path ?? null);
     }
     const data = ctx.host.request({ kind: "decode", format: "xlsx", key: bytesKey(b), bytes: b, path: input.path }) as WorkbookData;
     return workbookTable(data, useHeaders);

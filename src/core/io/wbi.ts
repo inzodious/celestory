@@ -1,5 +1,5 @@
 /**
- * `.wbi` — Lumen project bundle: a zip with the PBIP layout plus cached data, so a project
+ * `.wbi` — Celestory project bundle: a zip with the PBIP layout plus cached data, so a project
  * reopens offline with its data.
  *
  *   manifest.json                        { format: 'wbi', version: 1, name, savedAt, source }
@@ -246,7 +246,7 @@ export function decodeDataStore(files: FileMap): DataStore {
 /** Build the `.wbi` zip. `projectFiles` are PBIP files relative to the project directory. */
 export function writeWbi(name: string, projectFiles: OutFileMap, data: DataStore, source?: unknown): Uint8Array {
   const entries: Zippable = {}
-  const manifest: WbiManifest = { format: 'wbi', version: WBI_FORMAT_VERSION, name, savedAt: new Date().toISOString(), generator: 'Lumen', source }
+  const manifest: WbiManifest = { format: 'wbi', version: WBI_FORMAT_VERSION, name, savedAt: new Date().toISOString(), generator: 'Celestory', source }
   entries['manifest.json'] = strToU8(JSON.stringify(manifest, null, 2))
   for (const [p, c] of Object.entries(projectFiles)) entries[`project/${p}`] = typeof c === 'string' ? strToU8(c) : c
   for (const [p, c] of Object.entries(encodeDataStore(data))) entries[p] = typeof c === 'string' ? strToU8(c) : c
@@ -263,10 +263,10 @@ export interface WbiContents {
 export function readWbi(bytes: Uint8Array): WbiContents {
   const files = unzipSync(bytes)
   const m = files['manifest.json']
-  if (!m) throw new Error('Not a Lumen bundle (manifest.json missing)')
+  if (!m) throw new Error('Not a Celestory bundle (manifest.json missing)')
   const manifest = JSON.parse(strFromU8(m)) as WbiManifest
-  if (manifest.format !== 'wbi') throw new Error('Not a Lumen bundle')
-  if (manifest.version > WBI_FORMAT_VERSION) throw new Error(`This bundle was written by a newer Lumen (format ${manifest.version})`)
+  if (manifest.format !== 'wbi') throw new Error('Not a Celestory bundle')
+  if (manifest.version > WBI_FORMAT_VERSION) throw new Error(`This bundle was written by a newer Celestory (format ${manifest.version})`)
   const project: FileMap = {}
   const dataFiles: FileMap = {}
   for (const [p, b] of Object.entries(files)) {

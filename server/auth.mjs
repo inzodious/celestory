@@ -1,14 +1,14 @@
 /**
- * Google sign-in for Lumen Server.
+ * Google sign-in for Celestory Server.
  *
  *   GET  /auth/login?next=/…     to Google's sign-in page
  *   GET  /auth/callback          back from Google: approved accounts get a session cookie
  *   GET  /auth/logout            clears the session (same-site navigation only)
- *   GET  /connect?callback=…     Lumen's "Sign in with Google": after sign-in and a confirmation, the browser goes back
- *   POST /connect                to Lumen on this computer (a loopback address) with a key for publishing
+ *   GET  /connect?callback=…     Celestory's "Sign in with Google": after sign-in and a confirmation, the browser goes back
+ *   POST /connect                to Celestory on this computer (a loopback address) with a key for publishing
  *   GET  /account                the signed-in account and the computers connected with it (remove one to revoke it)
  *
- * Only accounts in the approved list (LUMEN_SERVER_ALLOWED_EMAILS: addresses, or `@domain` for a whole domain) get a
+ * Only accounts in the approved list (CELESTORY_SERVER_ALLOWED_EMAILS: addresses, or `@domain` for a whole domain) get a
  * session or a key. Taking an account off the list also stops its keys. Keys are stored as SHA-256 hashes in
  * <data>/keys.json. The ID token comes straight from Google's token endpoint over TLS, so its claims are read without a
  * signature check (OpenID Connect Core 3.1.3.7).
@@ -36,7 +36,7 @@ export function isAllowed(allowed, email) {
   return allowed.some((a) => (a.startsWith('@') ? e.endsWith(a) : a === e))
 }
 
-/** A loopback http address (Lumen's one-time listener), the only place /connect sends a key. */
+/** A loopback http address (Celestory's one-time listener), the only place /connect sends a key. */
 export function isLoopbackCallback(raw) {
   try {
     const u = new URL(raw)
@@ -76,7 +76,9 @@ export function createAuth(opts) {
   /** The signed-in, still-approved account of a browser request, or null. */
   function currentUser(req) {
     if (!enabled) return null
-    const v = parseCookies(req.headers.cookie).lumen_session
+    const cookies = parseCookies(req.headers.cookie)
+    // lumen_session: signed in before the rename from Lumen
+    const v = cookies.celestory_session ?? cookies.lumen_session
     if (!v) return null
     const [body, sig] = v.split('.')
     if (!body || !safeEqual(sig ?? '', mac(`session|${body}`))) return null
@@ -104,7 +106,7 @@ export function createAuth(opts) {
   }
 
   const LAPTOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10H4V5Zm-2 12h20v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1Z"/></svg>'
-  const csrf = (req) => mac(`csrf|${parseCookies(req.headers.cookie).lumen_session ?? ''}`)
+  const csrf = (req) => mac(`csrf|${(() => { const c = parseCookies(req.headers.cookie); return c.celestory_session ?? c.lumen_session ?? '' })()}`)
   const html = (h, res, status, title, body, extra = {}, o = {}) => h.send(res, status, h.render ? h.render(title, body, o) : page(title, body), { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', ...extra })
   const safeNext = (n) => (typeof n === 'string' && n.startsWith('/') && !n.startsWith('//') ? n : '/')
 
@@ -113,9 +115,9 @@ export function createAuth(opts) {
   }
 
   async function callback(req, res, url, h) {
-    const cookie = parseCookies(req.headers.cookie).lumen_oauth ?? ''
+    const cookie = parseCookies(req.headers.cookie).celestory_oauth ?? ''
     const [state, nextB64] = cookie.split('.')
-    const clear = `lumen_oauth=; Path=/auth/; Max-Age=0; HttpOnly; SameSite=Lax${secure(req)}`
+    const clear = `celestory_oauth=; Path=/auth/; Max-Age=0; HttpOnly; SameSite=Lax${secure(req)}`
     if (url.searchParams.get('error')) return html(h, res, 400, 'Sign-in cancelled', `<h1>Sign-in cancelled</h1><p>Google did not sign you in (${esc(url.searchParams.get('error'))}).</p><div class="actions"><a class="btn" href="/auth/login">Try again</a><a class="btn ghost" href="/">All dashboards</a></div>`, { 'set-cookie': clear }, { icon: 'info' })
     if (!state || !safeEqual(url.searchParams.get('state') ?? '', state))
       return html(h, res, 400, 'Sign-in expired', '<h1>Sign-in expired</h1><p>The sign-in took too long or came from another browser.</p><div class="actions"><a class="btn" href="/auth/login">Sign in again</a><a class="btn ghost" href="/">All dashboards</a></div>', { 'set-cookie': clear }, { icon: 'info' })
@@ -137,22 +139,22 @@ export function createAuth(opts) {
       return html(h, res, 403, 'Sign-in failed', '<h1>Sign-in failed</h1><p>Google did not return a verified email address.</p><div class="actions"><a class="btn ghost" href="/">All dashboards</a></div>', { 'set-cookie': clear }, { icon: 'info' })
     if (!isAllowed(allowed, claims.email))
       return html(h, res, 403, 'Not approved', `<h1>Not approved</h1><p><b>${esc(claims.email)}</b> is not approved for this server. Ask its owner to add it.</p><div class="actions"><a class="btn" href="/auth/login">Use another account</a><a class="btn ghost" href="/">All dashboards</a></div>`, { 'set-cookie': clear }, { icon: 'lock' })
-    const session = `lumen_session=${sessionValue({ email: String(claims.email).toLowerCase(), name: claims.name })}; Path=/; Max-Age=${SESSION_DAYS * 86400}; HttpOnly; SameSite=Lax${secure(req)}`
+    const session = `celestory_session=${sessionValue({ email: String(claims.email).toLowerCase(), name: claims.name })}; Path=/; Max-Age=${SESSION_DAYS * 86400}; HttpOnly; SameSite=Lax${secure(req)}`
     res.setHeader('set-cookie', [session, clear])
     return h.send(res, 303, '', { location: safeNext(nextB64 ? unb64u(nextB64) : '/'), 'cache-control': 'no-store' })
   }
 
   function connectPage(req, res, url, h, user) {
     const cb = url.searchParams.get('callback') ?? ''
-    if (!isLoopbackCallback(cb)) return html(h, res, 400, 'Cannot connect', '<h1>Cannot connect</h1><p>Start the sign-in from Lumen: File › Publish › Add destination › Lumen Server.</p>', {}, { icon: 'laptop' })
+    if (!isLoopbackCallback(cb)) return html(h, res, 400, 'Cannot connect', '<h1>Cannot connect</h1><p>Start the sign-in from Celestory: File › Publish › Add destination › Celestory Server.</p>', {}, { icon: 'laptop' })
     const name = String(url.searchParams.get('name') ?? 'this computer').slice(0, 80)
     const field = (k, v) => `<input type="hidden" name="${k}" value="${esc(v)}">`
     return html(
       h,
       res,
       200,
-      'Connect Lumen',
-      `<h1>Connect Lumen</h1><p>Let Lumen on <b>${esc(name)}</b> publish dashboards to this server as <b>${esc(user.email)}</b>?</p><form method="post" action="/connect">${field('callback', cb)}${field('state', url.searchParams.get('state') ?? '')}${field('name', name)}${field('csrf', csrf(req))}<div class="actions"><button class="btn" type="submit">Connect this computer</button><a class="btn ghost" href="/">Cancel</a></div></form><p class="hint" style="margin-top:18px">You can disconnect it any time under Admin › Computers.</p>`,
+      'Connect Celestory',
+      `<h1>Connect Celestory</h1><p>Let Celestory on <b>${esc(name)}</b> publish dashboards to this server as <b>${esc(user.email)}</b>?</p><form method="post" action="/connect">${field('callback', cb)}${field('state', url.searchParams.get('state') ?? '')}${field('name', name)}${field('csrf', csrf(req))}<div class="actions"><button class="btn" type="submit">Connect this computer</button><a class="btn ghost" href="/">Cancel</a></div></form><p class="hint" style="margin-top:18px">You can disconnect it any time under Admin › Computers.</p>`,
       { 'x-frame-options': 'DENY' },
       { icon: 'laptop' }
     )
@@ -161,7 +163,7 @@ export function createAuth(opts) {
   async function connect(req, res, h, user) {
     const form = new URLSearchParams((await h.readBody(req, 8192)).toString('utf8'))
     const cb = form.get('callback') ?? ''
-    if (!safeEqual(form.get('csrf') ?? '', csrf(req)) || !isLoopbackCallback(cb)) return html(h, res, 400, 'Cannot connect', '<h1>Cannot connect</h1><p>Start the sign-in again from Lumen.</p>', {}, { icon: 'laptop' })
+    if (!safeEqual(form.get('csrf') ?? '', csrf(req)) || !isLoopbackCallback(cb)) return html(h, res, 400, 'Cannot connect', '<h1>Cannot connect</h1><p>Start the sign-in again from Celestory.</p>', {}, { icon: 'laptop' })
     const key = `lsk_${randomBytes(24).toString('base64url')}`
     keys.push({ id: randomBytes(6).toString('hex'), hash: sha256(key), email: user.email, name: String(form.get('name') ?? '').slice(0, 80), createdAt: new Date(now()).toISOString() })
     await saveKeys()
@@ -177,12 +179,12 @@ export function createAuth(opts) {
     const rows = mine
       .map(
         (k) =>
-          `<div class="krow"><span class="kic">${LAPTOP}</span><div class="kt"><b>${esc(k.name || 'Lumen')}</b><small>Connected ${esc(k.createdAt.slice(0, 10))}${k.lastUsedAt ? ` · last used <span data-rel="${esc(k.lastUsedAt)}">${esc(k.lastUsedAt.slice(0, 10))}</span>` : ' · not used yet'}</small></div><form method="post" action="/account/revoke"><input type="hidden" name="id" value="${esc(k.id)}"><input type="hidden" name="csrf" value="${esc(csrf(req))}"><button class="btn ghost sm" type="submit">Disconnect</button></form></div>`
+          `<div class="krow"><span class="kic">${LAPTOP}</span><div class="kt"><b>${esc(k.name || 'Celestory')}</b><small>Connected ${esc(k.createdAt.slice(0, 10))}${k.lastUsedAt ? ` · last used <span data-rel="${esc(k.lastUsedAt)}">${esc(k.lastUsedAt.slice(0, 10))}</span>` : ' · not used yet'}</small></div><form method="post" action="/account/revoke"><input type="hidden" name="id" value="${esc(k.id)}"><input type="hidden" name="csrf" value="${esc(csrf(req))}"><button class="btn ghost sm" type="submit">Disconnect</button></form></div>`
       )
       .join('')
-    const body = `<div class="head"><div><h1>Connected computers</h1><p>Each Lumen that signed in with Google as <b>${esc(user.email)}</b> gets its own key to publish here. Disconnecting one stops it at once.</p></div><a class="btn ghost" href="/auth/logout">Sign out</a></div>
+    const body = `<div class="head"><div><h1>Connected computers</h1><p>Each Celestory that signed in with Google as <b>${esc(user.email)}</b> gets its own key to publish here. Disconnecting one stops it at once.</p></div><a class="btn ghost" href="/auth/logout">Sign out</a></div>
 <style>.krow{display:flex;align-items:center;gap:14px;padding:14px 18px;border-top:1px solid var(--line2)}.krow:first-child{border-top:0}.kic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--soft);color:var(--accent)}.kt{flex:1;min-width:0}.kt b,.kt small{display:block}.kt small{color:var(--fg3)}.krow form{margin:0}</style>
-${rows ? `<div class="panel">${rows}</div>` : `<div class="empty"><div class="ill">${LAPTOP}</div><h2>No computers yet</h2><p>In Lumen: File › Publish › Add destination › Lumen Server, then Sign in with Google.</p></div>`}`
+${rows ? `<div class="panel">${rows}</div>` : `<div class="empty"><div class="ill">${LAPTOP}</div><h2>No computers yet</h2><p>In Celestory: File › Publish › Add destination › Celestory Server, then Sign in with Google.</p></div>`}`
     return html(h, res, 200, 'Connected computers', body, {}, { admin: 'account', crumbs: [['Admin', '/admin'], ['Connected computers']], keys: mine.length })
   }
 
@@ -205,7 +207,7 @@ ${rows ? `<div class="panel">${rows}</div>` : `<div class="empty"><div class="il
       const state = randomBytes(16).toString('base64url')
       const next = safeNext(url.searchParams.get('next') ?? '/')
       const q = new URLSearchParams({ client_id: opts.clientId, redirect_uri: redirectUri, response_type: 'code', scope: 'openid email profile', state, prompt: 'select_account' })
-      h.send(res, 302, '', { location: `${GOOGLE_AUTH}?${q}`, 'set-cookie': `lumen_oauth=${state}.${b64u(next)}; Path=/auth/; Max-Age=600; HttpOnly; SameSite=Lax${secure(req)}`, 'cache-control': 'no-store' })
+      h.send(res, 302, '', { location: `${GOOGLE_AUTH}?${q}`, 'set-cookie': `celestory_oauth=${state}.${b64u(next)}; Path=/auth/; Max-Age=600; HttpOnly; SameSite=Lax${secure(req)}`, 'cache-control': 'no-store' })
       return true
     }
     if (path === '/auth/callback') {
@@ -219,7 +221,7 @@ ${rows ? `<div class="panel">${rows}</div>` : `<div class="empty"><div class="il
         h.send(res, 303, '', { location: '/', 'cache-control': 'no-store' })
         return true
       }
-      h.send(res, 303, '', { location: '/', 'set-cookie': `lumen_session=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax${secure(req)}` })
+      h.send(res, 303, '', { location: '/', 'set-cookie': [`celestory_session=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax${secure(req)}`, `lumen_session=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax${secure(req)}`] })
       return true
     }
     const user = currentUser(req)

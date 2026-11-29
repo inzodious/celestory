@@ -74,7 +74,7 @@ export async function buildXlsx(data: TabularData, opts: { sheetName?: string; t
   const mod: any = await import('exceljs')
   const ExcelJS = mod.default ?? mod
   const wb = new ExcelJS.Workbook()
-  wb.creator = 'Lumen'
+  wb.creator = 'Celestory'
   wb.created = new Date()
   const sheetName = (opts.sheetName ?? 'Export').replace(/[\\/?*[\]:]/g, ' ').slice(0, 31) || 'Export'
   const ws = wb.addWorksheet(sheetName, { views: [{ state: 'frozen', ySplit: 1 }] })

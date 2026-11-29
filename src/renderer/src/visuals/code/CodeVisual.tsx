@@ -71,7 +71,7 @@ export function rowAttrs(row: CodeRow, data: CodeData): Record<string, string> {
 }
 
 /**
- * The saved drill state (lumenCode.drill) drives the runtime drill state whenever they differ after a document change:
+ * The saved drill state (celestoryCode.drill) drives the runtime drill state whenever they differ after a document change:
  * the first render, undo / redo, a reopened file. Drill changes made on the page are saved by report/runtime.ts setDrill.
  */
 function useSavedDrill(visualJson: any, ctx: VisualHostContext): void {

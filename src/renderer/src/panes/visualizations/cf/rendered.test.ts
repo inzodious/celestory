@@ -2,7 +2,7 @@ import { cfRendered, type CFTarget } from './target'
 
 const t = (object: string, prop: string, container = false): CFTarget => ({ pageName: 'p', visualName: 'v', container, object, prop } as CFTarget)
 
-describe('cfRendered (which fx properties Lumen previews)', () => {
+describe('cfRendered (which fx properties Celestory previews)', () => {
   it('charts evaluate data colors and data label colors', () => {
     expect(cfRendered('clusteredColumnChart', t('dataPoint', 'fill'))).toBe(true)
     expect(cfRendered('lineChart', t('labels', 'color'))).toBe(true)

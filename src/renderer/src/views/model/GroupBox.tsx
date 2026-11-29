@@ -1,7 +1,7 @@
 /**
  * A table group ("container") in the model diagram: a softly tinted rounded box behind its member cards with a
- * label, or — collapsed — a compact chip that relationship lines attach to. Lumen-only (Power BI has no groups);
- * stored in `diagramLayout.lumen.json`.
+ * label, or — collapsed — a compact chip that relationship lines attach to. Celestory-only (Power BI has no groups);
+ * stored in `diagramLayout.celestory.json`.
  */
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDownRegular, ChevronRightRegular, MoreHorizontalRegular } from '@fluentui/react-icons'

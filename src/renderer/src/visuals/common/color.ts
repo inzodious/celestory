@@ -91,7 +91,7 @@ export function staticFill(pc: PropContext, opts: { metadata?: string; fields?: 
 }
 
 /**
- * The Lumen gradient fill (core/report/gradientFill.ts) of a series or data point drawn with `color`: a stored
+ * The Celestory gradient fill (core/report/gradientFill.ts) of a series or data point drawn with `color`: a stored
  * `dataPoint.fill` / `defaultColor` gradient whose selector applies here and whose solid fallback is the color the
  * point resolved to (so a color changed elsewhere since drops the gradient).
  */

@@ -8,7 +8,7 @@ function ignoreCase(comparer: MValue, fname: string): boolean {
   if (comparer === null) return false;
   if (comparer instanceof MFunction && comparer.name === "Comparer.OrdinalIgnoreCase") return true;
   if (comparer instanceof MFunction && comparer.name === "Comparer.Ordinal") return false;
-  throw new MError("Expression.Error", `${fname}: only Comparer.Ordinal and Comparer.OrdinalIgnoreCase are supported in Lumen yet.`);
+  throw new MError("Expression.Error", `${fname}: only Comparer.Ordinal and Comparer.OrdinalIgnoreCase are supported in Celestory yet.`);
 }
 
 function trimChars(v: MValue): Set<string> | null {
@@ -106,7 +106,7 @@ export function formatNumberText(n: number, format: string | null): string {
     if (intPattern.includes(",")) i = group(i);
     return `${value < 0 && Number(fixed) !== 0 ? "-" : ""}${i}${f ? `.${f}` : ""}${custom[3]}`;
   }
-  throw new MError("Expression.Error", `Number.ToText: the format '${format}' is not supported in Lumen yet. Use G, D, F, N or P (e.g. "N2"), or a simple custom pattern like "0.00" or "#,##0".`);
+  throw new MError("Expression.Error", `Number.ToText: the format '${format}' is not supported in Celestory yet. Use G, D, F, N or P (e.g. "N2"), or a simple custom pattern like "0.00" or "#,##0".`);
 }
 
 /** Swaps the en-US separators Number.ToText produced for the culture's own. */

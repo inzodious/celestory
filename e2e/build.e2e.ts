@@ -1,7 +1,7 @@
 /** Building a visual: new page, insert a clustered column chart, add fields from the Data pane (checkbox + drag). */
 import { describe, expect, it } from 'vitest'
 import type { Page } from 'playwright-core'
-import { useLumen, settle, lumenEval, dataPaneRow, waitIdle } from './harness'
+import { useCelestory, settle, celestoryEval, dataPaneRow, waitIdle } from './harness'
 
 /** New blank page with one visual of `label` from the Visualizations gallery (selected). Returns the visual's name. */
 async function newPageWithVisual(page: Page, label: string, type: string): Promise<string> {
@@ -25,7 +25,7 @@ async function dragToWell(page: Page, field: string[], well: string): Promise<vo
 
 /** queryRefs per role of a visual on the active page. */
 async function wellsOf(page: Page, name: string): Promise<Record<string, string[]>> {
-  return lumenEval(page, (l, n) => {
+  return celestoryEval(page, (l, n) => {
     const s = l.useApp.getState()
     const v = s.project!.report!.pages.find((p) => p.name === s.activePage)!.visuals.find((x) => x.name === n)!
     const qs = v.json.visual.query?.queryState ?? {}
@@ -33,13 +33,13 @@ async function wellsOf(page: Page, name: string): Promise<Record<string, string[
   }, name)
 }
 
-const newErrors = async (page: Page, from: number) => lumenEval(page, (l, n) => l.errors.slice(n).filter((e) => !/Warning:/.test(e)), from)
+const newErrors = async (page: Page, from: number) => celestoryEval(page, (l, n) => l.errors.slice(n).filter((e) => !/Warning:/.test(e)), from)
 
 describe('build a visual', () => {
-  const lumen = useLumen({ route: { sample: '1' } })
+  const celestory = useCelestory({ route: { sample: '1' } })
 
   it('inserts a column chart and binds fields; bars render sorted by value (PBI default)', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     // new blank page
     const tabsBefore = await page.locator('.wbi-tabs [role="tab"]').count()
     await page.evaluate(() => (document.body.dataset.wbiReady = '0'))
@@ -53,7 +53,7 @@ describe('build a visual', () => {
     const vc = page.locator('.wbi-page .wbi-vc[data-type="clusteredColumnChart"]')
     await expect.poll(() => vc.count()).toBe(1)
     const name = (await vc.getAttribute('data-visual'))!
-    await expect(lumenEval(page, (l) => l.useApp.getState().selectedVisuals)).resolves.toEqual([name])
+    await expect(celestoryEval(page, (l) => l.useApp.getState().selectedVisuals)).resolves.toEqual([name])
     // axis: tick the column's checkbox in the Data pane (PBI puts a category on the X-axis)
     const category = await dataPaneRow(page, ['Product', 'Category'])
     await category.locator('.wbi-dtree__check input, .wbi-dtree__check [role="checkbox"]').first().click()
@@ -62,7 +62,7 @@ describe('build a visual', () => {
     const yWell = page.locator('.wbi-well').filter({ has: page.locator('.wbi-well__title', { hasText: /^Y-axis$/ }) }).first()
     await measure.dragTo(yWell.locator('.wbi-well__drop'))
     await settle(page)
-    const wells = await lumenEval(page, (l, n) => {
+    const wells = await celestoryEval(page, (l, n) => {
       const s = l.useApp.getState()
       const v = s.project!.report!.pages.find((p) => p.name === s.activePage)!.visuals.find((x) => x.name === n)!
       const qs = v.json.visual.query.queryState
@@ -81,8 +81,8 @@ describe('build a visual', () => {
   })
 
   it('column chart: a Legend added after the axis and the value lands in its well and splits the bars into series', async () => {
-    const { page } = lumen()
-    const errors = await lumenEval(page, (l) => l.errors.length)
+    const { page } = celestory()
+    const errors = await celestoryEval(page, (l) => l.errors.length)
     const name = await newPageWithVisual(page, 'Clustered column chart', 'clusteredColumnChart')
     await dragToWell(page, ['Product', 'Category'], 'X-axis')
     await dragToWell(page, ['_Measures', 'Sales', 'Total Sales'], 'Y-axis')
@@ -95,8 +95,8 @@ describe('build a visual', () => {
   })
 
   it('line chart: a second value added after the X-axis lands in the Y-axis well and draws a second line', async () => {
-    const { page } = lumen()
-    const errors = await lumenEval(page, (l) => l.errors.length)
+    const { page } = celestory()
+    const errors = await celestoryEval(page, (l) => l.errors.length)
     const name = await newPageWithVisual(page, 'Line chart', 'lineChart')
     await dragToWell(page, ['Product', 'Category'], 'X-axis')
     await dragToWell(page, ['_Measures', 'Sales', 'Total Sales'], 'Y-axis')

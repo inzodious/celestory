@@ -2,7 +2,7 @@
 
 > **Applies to:** Creators · Analysts
 
-Properties control how tables, columns and measures appear and behave in reports: their names, descriptions, data types, format strings, default summarization, sort order, data category and visibility. This article lists every property Lumen lets you change, where to find it, and how it differs from Power BI Desktop.
+Properties control how tables, columns and measures appear and behave in reports: their names, descriptions, data types, format strings, default summarization, sort order, data category and visibility. This article lists every property Celestory lets you change, where to find it, and how it differs from Power BI Desktop.
 
 ## Where to edit properties
 
@@ -70,18 +70,18 @@ The **Format** choices depend on the data type:
 - **Date/time**: **Date** formats such as `3/14/2001 (Short Date)` or `2001-03-14 (yyyy-mm-dd)`, **Time** formats such as `1:30:55 PM (Long Time)`, or **Custom**.
 - **Text**: **Text** or **Custom**.
 
-**Custom** accepts any .NET / DAX format string, for example `#,0.00;(#,0.00)`. Format strings are applied by Lumen's own formatter with en-US conventions by default; see [Data types and locale](../connect-and-transform/data-types-and-locale.md).
+**Custom** accepts any .NET / DAX format string, for example `#,0.00;(#,0.00)`. Format strings are applied by Celestory's own formatter with en-US conventions by default; see [Data types and locale](../connect-and-transform/data-types-and-locale.md).
 
 ## Differences from Power BI Desktop
 
 - There is a single **Date/time** data type. Power BI's separate **Date** and **Time** types, and **Date/time/timezone**, are not offered; a date-only column is a date/time column with a date format.
-- **Synonyms** are stored as a Lumen annotation (`WBI_Synonyms`) on the object, not in the model's linguistic schema, so they are kept by Lumen but are not used by Power BI's Q&A.
-- **Sort by column** is not validated: Power BI Desktop refuses a sort column that has more than one value for a value of the sorted column; Lumen accepts it.
+- **Synonyms** are stored as a Celestory annotation (`WBI_Synonyms`) on the object, not in the model's linguistic schema, so they are kept by Celestory but are not used by Power BI's Q&A.
+- **Sort by column** is not validated: Power BI Desktop refuses a sort column that has more than one value for a value of the sorted column; Celestory accepts it.
 - The **Data** pane shows a text icon (T) for numeric columns set to **Don't summarize**, such as `Product[List Price]`; the column is still numeric.
 
 ## Considerations and limitations
 
-- **Storage mode** is saved to the model, but Lumen always queries the data loaded in memory; it does not send DirectQuery queries to the source. Lumen shows a notification saying so when you pick **DirectQuery**, **Dual** or **Direct Lake**.
+- **Storage mode** is saved to the model, but Celestory always queries the data loaded in memory; it does not send DirectQuery queries to the source. Celestory shows a notification saying so when you pick **DirectQuery**, **Dual** or **Direct Lake**.
 - Deleting a column, measure or table asks for confirmation and can be undone. Visuals that used the object show an error.
 
 ## Related content

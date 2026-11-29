@@ -21,7 +21,7 @@ export interface LegendItem {
   shape?: 'circle' | 'line' | 'lineOnly' | 'square'
   dashed?: string
   dimmed?: boolean
-  /** Lumen gradient fill of the series (filled swatches only; lines keep `color`) */
+  /** Celestory gradient fill of the series (filled swatches only; lines keep `color`) */
   gradient?: GradientFill
 }
 

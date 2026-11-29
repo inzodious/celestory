@@ -41,7 +41,7 @@ export const LAYOUT_PRESETS: Array<{ id: string; label: string; layout: LayoutGu
   { id: 'wide', label: 'Wide (32 px margin, 24 px gutter)', layout: { margin: 32, gutter: 24 } }
 ]
 
-const KEY = 'lumen.canvasPrefs.v1'
+const KEY = 'celestory.canvasPrefs.v1'
 type Persisted = Omit<CanvasPrefs, 'set'>
 
 const DEFAULTS: Persisted = {

@@ -1,6 +1,6 @@
 /**
  * S3-compatible storage (AWS S3, Cloudflare R2, MinIO, Backblaze B2…) serving a static website: each dashboard is a
- * key prefix in the bucket. The bucket's website hosting or a CDN in front of it is set up outside Lumen; `publicUrl`
+ * key prefix in the bucket. The bucket's website hosting or a CDN in front of it is set up outside Celestory; `publicUrl`
  * is the address it serves the bucket at. Stale files of the dashboard (old hashed assets) are deleted.
  * Settings: bucket, endpoint (non-AWS), region, prefix, publicUrl. Secrets: accessKeyId, secretAccessKey (without
  * them the AWS default credential chain is used).

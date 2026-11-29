@@ -1,5 +1,5 @@
 /**
- * Registers the code visual (Lumen-only): HTML templates, CSS and optional JSX fed by field wells, rendered in a
+ * Registers the code visual (Celestory-only): HTML templates, CSS and optional JSX fed by field wells, rendered in a
  * sandboxed frame, interacting with the page like a native visual. See docs/developer/code-visual-internals.md.
  */
 import { registerVisual } from '../registry'
@@ -65,7 +65,7 @@ export function parameterCard(visualJson: any): FormatCardDef | undefined {
 
 registerVisual({
   type: CODE_VISUAL_TYPE,
-  aliases: ['lumenCodeVisual'],
+  aliases: ['celestoryCodeVisual'],
   displayName: CODE_VISUAL_NAME,
   category: 'custom',
   icon: svgIcon('<rect x="2.5" y="3.5" width="15" height="13" rx="1.5"/><path d="M7.6 8.2 5.4 10l2.2 1.8M12.4 8.2 14.6 10l-2.2 1.8M10.9 7.3 9.1 12.7"/>'),

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Gallery thumbnails from Lumen's own render: scripts/templates/previews.sh [id…]
+# Gallery thumbnails from Celestory's own render: scripts/templates/previews.sh [id…]
 # Builds the app, exports the first page of each template to PNG and saves a 640×360 JPEG to
 # src/renderer/src/assets/templates/<id>.jpg. Needs python3 with Pillow.
 set -euo pipefail

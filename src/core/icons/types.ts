@@ -5,11 +5,11 @@
  * how an icon is referenced and stored: `{ set, name, color?, strokeWidth?, padding? }` (IconRef).
  */
 
-/** Sets offered by Lumen (see sets.ts). Adding one: docs/ICONS.md "Adding a set". */
+/** Sets offered by Celestory (see sets.ts). Adding one: docs/ICONS.md "Adding a set". */
 export type IconSetId = 'lucide' | 'fluent-color'
 
 /**
- * Sets that earlier Lumen builds offered and that are gone. A saved reference to one of them is dropped on open
+ * Sets that earlier Celestory builds offered and that are gone. A saved reference to one of them is dropped on open
  * (its picture stays, as a plain image): see bake.ts pruneStaleIcons.
  */
 export const REMOVED_ICON_SET_IDS: readonly string[] = ['fluent', 'phosphor', 'ph', 'tabler', 'iconpark']

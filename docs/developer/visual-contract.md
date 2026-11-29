@@ -2,11 +2,11 @@
 
 > **Applies to:** Developers
 
-This article describes the interface every Lumen visual implements, `VisualDefinition`, and how the report canvas finds and hosts it. Read it before you change a visual or add one; the [tutorial](tutorial-add-a-visual.md) then walks through a complete example.
+This article describes the interface every Celestory visual implements, `VisualDefinition`, and how the report canvas finds and hosts it. Read it before you change a visual or add one; the [tutorial](tutorial-add-a-visual.md) then walks through a complete example.
 
 ## Overview
 
-A Power BI report stores each visual as a PBIR `visual.json` file whose `visual.visualType` names the kind of visual (`clusteredColumnChart`, `tableEx`, `cardVisual` and so on). Lumen implements each visual type as one **visual definition**: a plain object that registers itself in a registry when its module is imported. The definition says which field wells the visual has, which Format pane cards it offers, which React component draws it and a few optional capabilities.
+A Power BI report stores each visual as a PBIR `visual.json` file whose `visual.visualType` names the kind of visual (`clusteredColumnChart`, `tableEx`, `cardVisual` and so on). Celestory implements each visual type as one **visual definition**: a plain object that registers itself in a registry when its module is imported. The definition says which field wells the visual has, which Format pane cards it offers, which React component draws it and a few optional capabilities.
 
 The split of responsibilities is stated at the top of the contract file, `src/renderer/src/visuals/contract.ts`:
 
@@ -101,7 +101,7 @@ export interface DataRoleDef {
 }
 ```
 
-`name` must be the role name Power BI writes into `visual.query.queryState` for that visual type, otherwise files saved by Power BI Desktop do not bind and files Lumen writes do not open as expected in Power BI. `kind` controls what the well accepts: `canDrop()` in `BuildTab.tsx` refuses a measure in a `grouping` well and a hierarchy in a `measure` well. `rolesFor()` in the same file appends any role that a file uses but the definition does not list, so nothing in a file is hidden.
+`name` must be the role name Power BI writes into `visual.query.queryState` for that visual type, otherwise files saved by Power BI Desktop do not bind and files Celestory writes do not open as expected in Power BI. `kind` controls what the well accepts: `canDrop()` in `BuildTab.tsx` refuses a measure in a `grouping` well and a hierarchy in a `measure` well. `rolesFor()` in the same file appends any role that a file uses but the definition does not list, so nothing in a file is hidden.
 
 ### Format cards and properties
 
@@ -120,7 +120,7 @@ A `FormatPropDef` is one row:
 | `conditional` | Overrides the default availability of the **fx** (conditional formatting) button. Color properties of visuals have fx by default; title, subtitle and alt text support **Field value**. |
 | `icon` | Only for `iconSource`: the image slot an icon is baked into. |
 
-`iconSource` is a Lumen pseudo property: it is never written to PBIR itself. It renders the icon rows (`icons/IconSourceRows.tsx`) for an image slot described by `FormatIconSlot`:
+`iconSource` is a Celestory pseudo property: it is never written to PBIR itself. It renders the icon rows (`icons/IconSourceRows.tsx`) for an image slot described by `FormatIconSlot`:
 
 ```ts
 export interface FormatIconSlot {
@@ -179,7 +179,7 @@ A visual identifies data points with `DataPointIdentity` (`core/report/sq.ts`): 
 
 ## Considerations and limitations
 
-- The contract is a TypeScript interface, not a plug-in API: visuals are compiled into the app. Lumen does not load Power BI custom visual packages (`.pbiviz`); a few custom visual types (HTML Content, Deneb, Power Automate) are reimplemented under `visuals/custom/`.
+- The contract is a TypeScript interface, not a plug-in API: visuals are compiled into the app. Celestory does not load Power BI custom visual packages (`.pbiviz`); a few custom visual types (HTML Content, Deneb, Power Automate) are reimplemented under `visuals/custom/`.
 - `engine` calls are synchronous and run on the renderer thread. A slow query blocks the UI until the engine's per-call time budget (`queryBudgetMs`, 15 s by default) returns partial results.
 - Changing the contract follows the rule in [ARCHITECTURE.md](../ARCHITECTURE.md#contracts-read-these-first--they-are-the-integration-surface): additive changes (new optional members) are fine; anything else is a breaking change for every visual.
 

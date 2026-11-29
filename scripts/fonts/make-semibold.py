@@ -3,7 +3,7 @@
 Build the bundled "Lumen Sans Semibold" face (src/renderer/src/assets/fonts/selawik/lumensans-semibold.woff2).
 
 Why: Power BI's "Segoe UI Semibold" (the default face of visual titles, slicer headers, selected navigator items…)
-is visibly between Segoe UI Regular and Bold. Selawik, the open metric-compatible stand-in Lumen bundles, has a
+is visibly between Segoe UI Regular and Bold. Selawik, the open metric-compatible stand-in Celestory bundles, has a
 Semibold whose stems (0.129 em) are 84% of the way from Regular (0.080 em) to Bold (0.154 em), so semibold text
 reads as bold next to real bold text. This script derives a lighter semibold:
 
@@ -124,7 +124,7 @@ def main() -> int:
         if rec.nameID in (1, 2, 3, 4, 6, 7, 8, 9, 11, 12, 16, 17):
             name.removeNames(nameID=rec.nameID)
     entries = {
-        0: copyright + ' Modified by the Lumen authors (emboldened Regular outlines, Semibold metrics).',
+        0: copyright + ' Modified by the Celestory authors (emboldened Regular outlines, Semibold metrics).',
         1: FAMILY,
         2: STYLE,
         3: f'{FAMILY} {STYLE}; derived from Selawik 1.01',

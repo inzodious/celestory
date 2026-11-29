@@ -182,7 +182,7 @@ export class AccessGuard {
     const folder = folderItself ? p : dirname(p)
     const fk = this.key(folder)
     const refuse = () => {
-      throw new AccessDeniedError(`Lumen didn't ${mode === 'read' ? 'read' : 'write'} '${path}': access to ${folder} wasn't allowed. Open the file from File > Open, or allow the folder when Lumen asks.`)
+      throw new AccessDeniedError(`Celestory didn't ${mode === 'read' ? 'read' : 'write'} '${path}': access to ${folder} wasn't allowed. Open the file from File > Open, or allow the folder when Celestory asks.`)
     }
     if (this.deniedFolders.has(fk)) refuse()
     let answer = this.pending.get(fk)
@@ -217,7 +217,7 @@ export class AccessGuard {
     await this.load()
     if (this.sources.has(key)) return
     const refuse = () => {
-      throw new AccessDeniedError(`Lumen didn't connect to ${label}: the connection wasn't allowed. Refresh again to be asked again.`)
+      throw new AccessDeniedError(`Celestory didn't connect to ${label}: the connection wasn't allowed. Refresh again to be asked again.`)
     }
     if (this.deniedSources.has(key)) refuse()
     let answer = this.pending.get(`source|${key}`)

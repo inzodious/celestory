@@ -34,13 +34,13 @@ With no slicer selected the pane shows *Select a slicer to see sync options.*
 
 1. Select the slicer and open the **Sync slicers** pane.
 2. For each page that should follow the slicer, select a check box in its row:
-   - **Visible**: Lumen copies the slicer to that page, at the same position (moved inside the page when the page is
+   - **Visible**: Celestory copies the slicer to that page, at the same position (moved inside the page when the page is
      smaller), and syncs it. **Sync** is selected with it.
-   - **Sync** only: Lumen adds a hidden copy. The page is filtered by the slicer's selection but doesn't show it.
+   - **Sync** only: Celestory adds a hidden copy. The page is filtered by the slicer's selection but doesn't show it.
 3. To do this for every page at once, select **Add and sync with all pages**. Every page except tooltip pages gets a
    visible copy.
 
-The first time, Lumen creates the group, named after the slicer's field (for example **Category**); the name is in
+The first time, Celestory creates the group, named after the slicer's field (for example **Category**); the name is in
 **Advanced options**. A selection made in any synced copy now applies to all of them. For example, make the sample's
 **Category** slicer on **Products** visible on **Overview**, select **Bikes** in the copy on **Overview**, and both pages
 show bikes only; the **Products** slicer shows **Bikes** selected.
@@ -67,7 +67,7 @@ copies:
    it on the other page with **Ctrl+V**).
 2. Select the slicer on the first page. In the **Sync slicers** pane, select the **Sync** check box of *that* page.
    This creates the group, named after the slicer's field (for example **Year**).
-3. Select the slicer on the next page and select **Sync** for that page. Lumen names the new group after the field
+3. Select the slicer on the next page and select **Sync** for that page. Celestory names the new group after the field
    with a number (for example **Year2**), because **Year** is taken. In **Advanced options**, replace the name with
    the first group's name (**Year**) and press **Enter**.
 4. Repeat for the other pages.
@@ -78,14 +78,14 @@ matrix.
 
 ## Considerations and limitations
 
-- When a page already has a slicer on the same column that is not in the group, Lumen does not reuse it: selecting
+- When a page already has a slicer on the same column that is not in the group, Celestory does not reuse it: selecting
   **Sync** or **Visible** for that page adds a copy next to it. To use the existing slicer instead, give it the group's
   name (see [Group slicers that are already on other pages](#group-slicers-that-are-already-on-other-pages)).
 - Range slicers (date or numeric) in the same group share their selected range.
 
 ## Differences from Power BI Desktop
 
-- The PBIR shape Lumen writes for groups and hidden copies is designed to match what Power BI Desktop writes; opening
+- The PBIR shape Celestory writes for groups and hidden copies is designed to match what Power BI Desktop writes; opening
   the result in Power BI Desktop has not been verified.
 
 ## Related content

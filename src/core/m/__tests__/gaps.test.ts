@@ -87,11 +87,11 @@ describe("Date.FromText / DateTime.FromText Format and Culture", () => {
   });
 
   it("refuses what Parity can't reproduce exactly", () => {
-    expect(mError('Date.FromText("30 Dez 2010", [Format = "dd MMM yyyy", Culture = "de-DE"])').message).toMatch(/not supported in Lumen yet/);
-    expect(mError('Date.FromText("09-15", [Format = "MM-dd"])').message).toMatch(/without a year .* not supported in Lumen yet/);
-    expect(mError('Date.FromText("2026-09-15 10:00", [Format = "yyyy-MM-dd HH:mm"])').message).toMatch(/"HH" is not supported in Lumen yet/);
-    expect(mError('Date.FromText("Tue 15/09/2026", [Format = "ddd dd/MM/yyyy"])').message).toMatch(/"ddd" is not supported in Lumen yet/);
-    expect(mError('Date.FromText("15/09/2026", [Format = "D"])').message).toMatch(/standard format "D" is not supported in Lumen yet/);
+    expect(mError('Date.FromText("30 Dez 2010", [Format = "dd MMM yyyy", Culture = "de-DE"])').message).toMatch(/not supported in Celestory yet/);
+    expect(mError('Date.FromText("09-15", [Format = "MM-dd"])').message).toMatch(/without a year .* not supported in Celestory yet/);
+    expect(mError('Date.FromText("2026-09-15 10:00", [Format = "yyyy-MM-dd HH:mm"])').message).toMatch(/"HH" is not supported in Celestory yet/);
+    expect(mError('Date.FromText("Tue 15/09/2026", [Format = "ddd dd/MM/yyyy"])').message).toMatch(/"ddd" is not supported in Celestory yet/);
+    expect(mError('Date.FromText("15/09/2026", [Format = "D"])').message).toMatch(/standard format "D" is not supported in Celestory yet/);
   });
 });
 
@@ -116,13 +116,13 @@ describe("cultures", () => {
     expect(js('Date.ToText(#date(2024, 3, 24), [Culture = "fr-FR"])')).toBe("24/03/2024");
     expect(js('Date.ToText(#date(2024, 3, 12), null, "de-DE")')).toBe("12.03.2024");
     expect(js('Date.ToText(#date(2024, 3, 12), [Format = "dd/MM/yyyy", Culture = "de-DE"])')).toBe("12.03.2024");
-    expect(mError('Number.ToText(0.5, "P1", "de-DE")').message).toMatch(/not supported in Lumen yet/);
+    expect(mError('Number.ToText(0.5, "P1", "de-DE")').message).toMatch(/not supported in Celestory yet/);
   });
 
   it("fails loudly on other cultures", () => {
     const e = mError('Number.FromText("1", "ja-JP")');
-    expect(e.message).toBe("The culture 'ja-JP' is not supported in Lumen yet. Lumen supports en-US, en-GB, de-DE and fr-FR.");
-    expect(mError('Table.TransformColumnTypes(#table({"a"}, {{"1"}}), {{"a", type number}}, "nl-NL")').message).toMatch(/not supported in Lumen yet/);
+    expect(e.message).toBe("The culture 'ja-JP' is not supported in Celestory yet. Celestory supports en-US, en-GB, de-DE and fr-FR.");
+    expect(mError('Table.TransformColumnTypes(#table({"a"}, {{"1"}}), {{"a", type number}}, "nl-NL")').message).toMatch(/not supported in Celestory yet/);
   });
 
   it("Table.TransformColumnTypes honours its culture argument", () => {

@@ -1,9 +1,9 @@
 /**
  * Model view edits through the document store: sidecar edits are undoable without rebuilding the engine,
- * and Lumen's diagram sidecar follows table renames / deletions made anywhere in the app.
+ * and Celestory's diagram sidecar follows table renames / deletions made anywhere in the app.
  */
 import { describe, expect, it } from 'vitest'
-import { LUMEN_LAYOUT_FILE, lumenDiagram, parseLumenLayout, serializeLumenLayout, updateLumenDiagram } from '@core/io/diagramSidecar'
+import { CELESTORY_LAYOUT_FILE, celestoryDiagram, parseCelestoryLayout, serializeCelestoryLayout, updateCelestoryDiagram } from '@core/io/diagramSidecar'
 import { useApp } from '../../state/store'
 import { createDevProject } from '../dev/devProject'
 import { deleteTable, renameTable } from '../../dialogs/modeling/logic/modelOps'
@@ -18,15 +18,15 @@ function load() {
   return { rel, tables: [rel.fromTable, rel.toTable] }
 }
 
-const diagram = () => lumenDiagram(parseLumenLayout(useApp.getState().project!.model.sidecarFiles?.[LUMEN_LAYOUT_FILE]), 'All tables')
+const diagram = () => celestoryDiagram(parseCelestoryLayout(useApp.getState().project!.model.sidecarFiles?.[CELESTORY_LAYOUT_FILE]), 'All tables')
 
 function customise(rel: string, tables: string[]): void {
   useApp.getState().mutateModelSidecars('Customise diagram', (files) => {
-    const next = updateLumenDiagram(parseLumenLayout(files[LUMEN_LAYOUT_FILE]), 'All tables', (d) => {
+    const next = updateCelestoryDiagram(parseCelestoryLayout(files[CELESTORY_LAYOUT_FILE]), 'All tables', (d) => {
       setRoute(d, rel, { waypoints: [{ x: 10, y: 20 }] })
       createGroup(d, tables, new Map())
     })
-    files[LUMEN_LAYOUT_FILE] = serializeLumenLayout(next)!
+    files[CELESTORY_LAYOUT_FILE] = serializeCelestoryLayout(next)!
   })
 }
 
@@ -47,7 +47,7 @@ describe('model view edits in the document store', () => {
     expect(s.project!.model.tables).toBe(before.project!.model.tables)
     s.undo()
     s = useApp.getState()
-    expect(s.project!.model.sidecarFiles?.[LUMEN_LAYOUT_FILE]).toBeUndefined()
+    expect(s.project!.model.sidecarFiles?.[CELESTORY_LAYOUT_FILE]).toBeUndefined()
     expect(s.engine).toBe(engine)
     s.redo()
     s = useApp.getState()
@@ -83,7 +83,7 @@ describe('model view edits in the document store', () => {
     expect(diagram().routes).toBeUndefined()
     useApp.getState().mutateModel('Delete table', (m) => deleteTable(m, tables[1]))
     // nothing custom is left: the sidecar is gone
-    expect(useApp.getState().project!.model.sidecarFiles?.[LUMEN_LAYOUT_FILE]).toBeUndefined()
+    expect(useApp.getState().project!.model.sidecarFiles?.[CELESTORY_LAYOUT_FILE]).toBeUndefined()
     useApp.getState().undo()
     useApp.getState().undo()
     expect(diagram().groups![0].tables.map((t) => t.name)).toEqual(tables)

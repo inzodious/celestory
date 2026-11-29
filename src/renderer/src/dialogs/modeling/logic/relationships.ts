@@ -152,8 +152,8 @@ function sameEndpoints(d: RelationshipDraft, r: RelationshipDef): boolean {
  * Rules mirrored from Power BI Desktop (Microsoft Learn, "Model relationships in Power BI Desktop"):
  *  - data types: "The data type for both the 'from' and 'to' column of the relationship should be the same" is
  *    a recommendation, not a requirement — Power BI relates e.g. a text column to a whole-number column and
- *    converts the keys (Lumen's engine matches them the same way). So differing types are a note, never an
- *    error (other pairs, e.g. date ↔ text, get a note saying that Lumen's engine finds no matches); a column
+ *    converts the keys (Celestory's engine matches them the same way). So differing types are a note, never an
+ *    error (other pairs, e.g. date ↔ text, get a note saying that Celestory's engine finds no matches); a column
  *    whose definition declares no type (calculated tables) uses the type stored with its data.
  *  - cardinality: a "one" side must hold unique values, but only while there is data to judge by ("…as long
  *    as any 'one' side columns contain unique values (or the table is yet to be loaded with rows of data)").

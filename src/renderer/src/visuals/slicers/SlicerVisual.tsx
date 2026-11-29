@@ -74,7 +74,7 @@ export function SlicerVisual({ visual, ctx, width, height }: VisualProps) {
 /**
  * A dropdown slicer with no field but its own header text (a placeholder filter, e.g. in report templates):
  * draw its header and a closed, empty dropdown box so the formatting shows before a field is added.
- * Lumen-only: Power BI Desktop shows the empty-visual placeholder for any slicer without a field.
+ * Celestory-only: Power BI Desktop shows the empty-visual placeholder for any slicer without a field.
  */
 function EmptyDropdown({ fmt }: { fmt: ReturnType<typeof readSlicerFormat> }) {
   const lineH = Math.ceil(ptToPx(fmt.items.font.size) * 1.36)

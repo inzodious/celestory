@@ -3,8 +3,8 @@
  *   postgres:16 · mysql:8 · MinIO (bitnamilegacy/minio) · Firestore emulator (mtlynch/firestore-emulator)
  * Every query runs end to end: M → fetch-and-replay driver → fetcher → connector service → server.
  *
- * Opt-in (they start containers): LUMEN_IT=1 npx vitest run src/main/ipc/connectors
- * Skipped with a message when LUMEN_IT is unset or Docker isn't reachable. Containers are removed after.
+ * Opt-in (they start containers): CELESTORY_IT=1 npx vitest run src/main/ipc/connectors
+ * Skipped with a message when CELESTORY_IT is unset or Docker isn't reachable. Containers are removed after.
  */
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs'
@@ -17,10 +17,10 @@ import { CreateBucketCommand, PutObjectCommand, S3Client } from '@aws-sdk/client
 import { dockerAvailable, imagePresent, startContainer, waitFor, type Container } from './docker'
 import { harness, sqlSent, type Harness } from './harness'
 
-const IT = !!process.env['LUMEN_IT']
+const IT = !!process.env['CELESTORY_IT']
 const DOCKER = IT && dockerAvailable()
-if (IT && !DOCKER) console.warn('LUMEN_IT is set but Docker is not reachable: skipping the live connector tests.')
-if (!IT) console.info('Live connector tests skipped (set LUMEN_IT=1 to run them against Docker containers).')
+if (IT && !DOCKER) console.warn('CELESTORY_IT is set but Docker is not reachable: skipping the live connector tests.')
+if (!IT) console.info('Live connector tests skipped (set CELESTORY_IT=1 to run them against Docker containers).')
 
 const live = describe.skipIf(!DOCKER)
 const withImage = (image: string) => describe.skipIf(!DOCKER || !imagePresent(image))
@@ -32,10 +32,10 @@ live('PostgreSQL (postgres:16)', () => {
   let h: Harness
   let server = ''
   beforeAll(async () => {
-    c = startContainer({ name: 'pg', image: 'postgres:16', port: 5432, env: { POSTGRES_USER: 'lumen', POSTGRES_PASSWORD: 'lumen-pw', POSTGRES_DB: 'shop' } })
+    c = startContainer({ name: 'pg', image: 'postgres:16', port: 5432, env: { POSTGRES_USER: 'celestory', POSTGRES_PASSWORD: 'celestory-pw', POSTGRES_DB: 'shop' } })
     server = `${c.host}:${c.port}`
     const client = await waitFor(async () => {
-      const cl = new pg.Client({ host: c.host, port: c.port, user: 'lumen', password: 'lumen-pw', database: 'shop' })
+      const cl = new pg.Client({ host: c.host, port: c.port, user: 'celestory', password: 'celestory-pw', database: 'shop' })
       await cl.connect()
       await cl.query('SELECT 1')
       return cl
@@ -56,7 +56,7 @@ live('PostgreSQL (postgres:16)', () => {
       CREATE TABLE public.big AS SELECT g AS n, (g % 7) AS k, md5(g::text) AS s FROM generate_series(1, 20000) g;`)
     await client.end()
     h = harness()
-    h.store.set({ key: `postgresql:${server};shop`, label: `${server};shop`, auth: { kind: 'basic', user: 'lumen', password: 'lumen-pw', sslMode: 'prefer' } })
+    h.store.set({ key: `postgresql:${server};shop`, label: `${server};shop`, auth: { kind: 'basic', user: 'celestory', password: 'celestory-pw', sslMode: 'prefer' } })
   }, 120_000)
   afterAll(async () => {
     await h?.dispose()
@@ -188,7 +188,7 @@ live('PostgreSQL (postgres:16)', () => {
   it('reports wrong passwords and missing objects', async () => {
     const bad = harness()
     try {
-      bad.store.set({ key: `postgresql:${server}`, label: server, auth: { kind: 'basic', user: 'lumen', password: 'wrong' } })
+      bad.store.set({ key: `postgresql:${server}`, label: server, auth: { kind: 'basic', user: 'celestory', password: 'wrong' } })
       await expect(bad.m(`PostgreSQL.Database("${server}", "shop"){[Schema="public",Item="orders"]}[Data]`)).rejects.toThrow(/PostgreSQL: password authentication failed.*credentials/)
       expect(await bad.service.test({ kind: 'db-items', driver: 'postgresql', server, database: 'shop' })).toMatchObject({ ok: false })
     } finally {
@@ -201,9 +201,9 @@ live('PostgreSQL (postgres:16)', () => {
   it('honours SSL modes (the container has TLS off: prefer falls back, require fails)', async () => {
     const r = harness()
     try {
-      r.store.set({ key: `postgresql:${server};shop`, label: 'x', auth: { kind: 'basic', user: 'lumen', password: 'lumen-pw', sslMode: 'require' } })
+      r.store.set({ key: `postgresql:${server};shop`, label: 'x', auth: { kind: 'basic', user: 'celestory', password: 'celestory-pw', sslMode: 'require' } })
       await expect(r.m(`PostgreSQL.Database("${server}", "shop", [Query="select 1 as x"])`)).rejects.toThrow(/SSL/i)
-      r.store.set({ key: `postgresql:${server};shop`, label: 'x', auth: { kind: 'basic', user: 'lumen', password: 'lumen-pw', sslMode: 'disable' } })
+      r.store.set({ key: `postgresql:${server};shop`, label: 'x', auth: { kind: 'basic', user: 'celestory', password: 'celestory-pw', sslMode: 'disable' } })
       expect(await r.m(`PostgreSQL.Database("${server}", "shop", [Query="select 1 as x"])`)).toEqual([{ x: 1 }])
     } finally {
       await r.dispose()
@@ -218,10 +218,10 @@ live('MySQL (mysql:8)', () => {
   let h: Harness
   let server = ''
   beforeAll(async () => {
-    c = startContainer({ name: 'mysql', image: 'mysql:8', port: 3306, env: { MYSQL_ROOT_PASSWORD: 'root-pw', MYSQL_DATABASE: 'shop', MYSQL_USER: 'lumen', MYSQL_PASSWORD: 'lumen-pw' } })
+    c = startContainer({ name: 'mysql', image: 'mysql:8', port: 3306, env: { MYSQL_ROOT_PASSWORD: 'root-pw', MYSQL_DATABASE: 'shop', MYSQL_USER: 'celestory', MYSQL_PASSWORD: 'celestory-pw' } })
     server = `${c.host}:${c.port}`
     const conn = await waitFor(async () => {
-      const cn = await mysql.createConnection({ host: c.host, port: c.port, user: 'lumen', password: 'lumen-pw', database: 'shop', multipleStatements: true })
+      const cn = await mysql.createConnection({ host: c.host, port: c.port, user: 'celestory', password: 'celestory-pw', database: 'shop', multipleStatements: true })
       await cn.query('SELECT 1')
       return cn
     }, 180_000, 1000)
@@ -236,7 +236,7 @@ live('MySQL (mysql:8)', () => {
       CREATE VIEW east AS SELECT id, amount FROM orders WHERE region = 'East';`)
     await conn.end()
     h = harness()
-    h.store.set({ key: `mysql:${server}`, label: server, auth: { kind: 'basic', user: 'lumen', password: 'lumen-pw' } })
+    h.store.set({ key: `mysql:${server}`, label: server, auth: { kind: 'basic', user: 'celestory', password: 'celestory-pw' } })
   }, 240_000)
   afterAll(async () => {
     await h?.dispose()
@@ -291,7 +291,7 @@ live('MySQL (mysql:8)', () => {
     expect(await h.m(`Value.NativeQuery(MySQL.Database("${server}", "shop"), "SELECT COUNT(*) AS n FROM orders WHERE region = ?", {"East"})`)).toEqual([{ n: 2 }])
     const bad = harness()
     try {
-      bad.store.set({ key: `mysql:${server}`, label: server, auth: { kind: 'basic', user: 'lumen', password: 'nope' } })
+      bad.store.set({ key: `mysql:${server}`, label: server, auth: { kind: 'basic', user: 'celestory', password: 'nope' } })
       await expect(bad.m(`MySQL.Database("${server}", "shop")`)).rejects.toThrow(/MySQL: Access denied.*credentials/)
     } finally {
       await bad.dispose()
@@ -317,16 +317,16 @@ withImage('bitnamilegacy/minio:latest')('S3-compatible storage (MinIO)', () => {
   let endpoint = ''
   let lake = ''
   beforeAll(async () => {
-    c = startContainer({ name: 'minio', image: 'bitnamilegacy/minio:latest', port: 9000, env: { MINIO_ROOT_USER: 'lumenadmin', MINIO_ROOT_PASSWORD: 'lumen-secret-1' } })
+    c = startContainer({ name: 'minio', image: 'bitnamilegacy/minio:latest', port: 9000, env: { MINIO_ROOT_USER: 'celestoryadmin', MINIO_ROOT_PASSWORD: 'celestory-secret-1' } })
     endpoint = `http://${c.host}:${c.port}`
-    const s3 = new S3Client({ endpoint, region: 'us-east-1', forcePathStyle: true, credentials: { accessKeyId: 'lumenadmin', secretAccessKey: 'lumen-secret-1' } })
+    const s3 = new S3Client({ endpoint, region: 'us-east-1', forcePathStyle: true, credentials: { accessKeyId: 'celestoryadmin', secretAccessKey: 'celestory-secret-1' } })
     await waitFor(() => s3.send(new CreateBucketCommand({ Bucket: 'lake' })), 90_000, 1000)
     const put = (key: string, body: Uint8Array | string) => s3.send(new PutObjectCommand({ Bucket: 'lake', Key: key, Body: body }))
     await put('csv/2026/jan.csv', 'region,amount\nEast,10\nWest,20\n')
     await put('csv/2026/feb.csv', 'region,amount\nEast,5\n')
     await put('csv/readme.txt', 'not data')
     // a real generated lakehouse (Delta tables + bronze files), uploaded as-is
-    lake = mkdtempSync(join(tmpdir(), 'lumen-lake-'))
+    lake = mkdtempSync(join(tmpdir(), 'celestory-lake-'))
     execFileSync('node', ['datasets/src/node/cli.ts', 'generate', 'starlite', '--scale', 'tiny', '--out', lake], { stdio: 'pipe', timeout: 120_000 })
     const root = join(lake, 'starlite', 'Starlite.Lakehouse')
     const files = filesUnder(join(root, 'Tables'))
@@ -334,7 +334,7 @@ withImage('bitnamilegacy/minio:latest')('S3-compatible storage (MinIO)', () => {
     await put('starlite/Files/bronze/notes.csv', 'a,b\n1,2\n')
     s3.destroy()
     h = harness()
-    h.store.set({ key: `s3:${endpoint}`, label: endpoint, auth: { kind: 'aws-keys', accessKeyId: 'lumenadmin', secretAccessKey: 'lumen-secret-1' } })
+    h.store.set({ key: `s3:${endpoint}`, label: endpoint, auth: { kind: 'aws-keys', accessKeyId: 'celestoryadmin', secretAccessKey: 'celestory-secret-1' } })
   }, 240_000)
   afterAll(async () => {
     await h?.dispose()
@@ -378,7 +378,7 @@ withImage('bitnamilegacy/minio:latest')('S3-compatible storage (MinIO)', () => {
   it('reports bad keys and missing buckets', async () => {
     const bad = harness()
     try {
-      bad.store.set({ key: `s3:${endpoint}`, label: endpoint, auth: { kind: 'aws-keys', accessKeyId: 'lumenadmin', secretAccessKey: 'wrong-secret' } })
+      bad.store.set({ key: `s3:${endpoint}`, label: endpoint, auth: { kind: 'aws-keys', accessKeyId: 'celestoryadmin', secretAccessKey: 'wrong-secret' } })
       await expect(bad.m(`AmazonS3.Contents("lake", [Endpoint="${endpoint}"])`)).rejects.toThrow(/Amazon S3: Access to the bucket 'lake' was denied/)
       expect((await bad.service.test({ kind: 's3-list', bucket: 'lake', prefix: '', recursive: false, endpoint, forcePathStyle: true })).ok).toBe(false)
     } finally {
@@ -395,7 +395,7 @@ withImage('mtlynch/firestore-emulator:latest')('Firestore (emulator)', () => {
   let c: Container
   let h: Harness
   let emulator = ''
-  const project = 'lumen-it'
+  const project = 'celestory-it'
   const doc = async (path: string, fields: Record<string, unknown>) => {
     const i = path.lastIndexOf('/')
     const res = await fetch(`http://${emulator}/v1/projects/${project}/databases/(default)/documents/${path.slice(0, i)}?documentId=${path.slice(i + 1)}`, {

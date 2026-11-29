@@ -1,7 +1,7 @@
 /**
  * Power BI Desktop compatibility pass, applied to every visual.json when a report is serialized.
  *
- * Lumen reads PBIR leniently, so a report written by hand or by another tool can contain shapes that
+ * Celestory reads PBIR leniently, so a report written by hand or by another tool can contain shapes that
  * render here but that Power BI Desktop rejects. Each rule below was reproduced in Power BI Desktop
  * (2.159, PBIR visualContainer 2.14.0) and rewrites the value to the shape Desktop itself writes:
  *

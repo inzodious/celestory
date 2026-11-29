@@ -10,17 +10,17 @@ The cards on the **General** tab that every visual shares (title, effects, heade
 
 | Visual | PBIR type | Visual-tab cards | Properties |
 |---|---|---|---|
-| Code visual | `lumenCodeVisualC0DE5A1E7B3F4E2A9D6C8B1F0E4A7D3C` | 1 | 4 |
+| Code visual | `celestoryCodeVisualC0DE5A1E7B3F4E2A9D6C8B1F0E4A7D3C` | 1 | 4 |
 
 ## Code visual
 
-PBIR visual type `lumenCodeVisualC0DE5A1E7B3F4E2A9D6C8B1F0E4A7D3C` (also read as `lumenCodeVisual`).
+PBIR visual type `celestoryCodeVisualC0DE5A1E7B3F4E2A9D6C8B1F0E4A7D3C` (also read as `celestoryCodeVisual`).
 
 ### Visual tab
 
 #### Code
 
-PBIR object `lumenCodeFormat`.
+PBIR object `celestoryCodeFormat`.
 
 | Property | PBIR name | Type | Default |
 |---|---|---|---|

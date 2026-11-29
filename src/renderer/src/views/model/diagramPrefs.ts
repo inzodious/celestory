@@ -14,7 +14,7 @@ export interface DiagramPrefs {
   set(p: Partial<Omit<DiagramPrefs, 'set'>>): void
 }
 
-const KEY = 'lumen.modelView.v1'
+const KEY = 'celestory.modelView.v1'
 type Persisted = Omit<DiagramPrefs, 'set'>
 const DEFAULTS: Persisted = { lineStyle: null, mode: 'pan', snap: true }
 

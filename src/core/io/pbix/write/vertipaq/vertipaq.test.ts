@@ -1,7 +1,7 @@
 /**
  * VertiPaq writers (stage E).
- *  - always: invented columns through the encoders and Lumen's decoders;
- *  - with LUMEN_SAMPLES_DIR (Microsoft's sample .pbix files): reproduction of the real files' structures from their
+ *  - always: invented columns through the encoders and Celestory's decoders;
+ *  - with CELESTORY_SAMPLES_DIR (Microsoft's sample .pbix files): reproduction of the real files' structures from their
  *    decoded values. Nothing from the samples is stored in the repository: each run reads them from that folder.
  */
 import { describe, expect, it } from 'vitest'
@@ -20,7 +20,7 @@ import { attributeHierarchyStreams, relationshipIndexStreams, sortedIds, userHie
 import { bookmarkBitsFor, writeColumnStreams, writeRowNumberStreams } from './idf'
 import { parseIdfMetaFull, writeIdfMeta } from './idfmeta'
 
-const SAMPLES = process.env.LUMEN_SAMPLES_DIR
+const SAMPLES = process.env.CELESTORY_SAMPLES_DIR
 const samples = SAMPLES && existsSync(SAMPLES) ? readdirSync(SAMPLES).filter((f) => f.toLowerCase().endsWith('.pbix')) : []
 
 function ids(idf: Uint8Array, idfmeta: Uint8Array): number[] {
@@ -77,7 +77,7 @@ describe('VertiPaq encoders (invented data)', () => {
     expect(empty.meta.segments[0].stats).toMatchObject({ minDataId: 2, maxDataId: 2, othersRleRuns: 1 })
     const blank = writeColumnStreams(new Uint32Array(100).fill(2), 2048)
     expect(blank.meta.segments[0].stats.originalMinSegmentDataId).toBe(0x80000000)
-    // row numbers: sequential segments (no stored values; Lumen's reader skips row-number columns)
+    // row numbers: sequential segments (no stored values; Celestory's reader skips row-number columns)
     expect(writeRowNumberStreams(70, 64).meta.segments.map((x) => [x.records, x.stats.minDataId, x.stats.maxDataId])).toEqual([
       [64, 3, 66],
       [6, 67, 72]
@@ -109,7 +109,7 @@ function load(file: string): AbfArchive {
   return parseAbf(decompressDataModel(dm))
 }
 
-describe.skipIf(!samples.length)('VertiPaq writers reproduce Microsoft samples (LUMEN_SAMPLES_DIR)', () => {
+describe.skipIf(!samples.length)('VertiPaq writers reproduce Microsoft samples (CELESTORY_SAMPLES_DIR)', () => {
   it.each(samples)('%s: every .dictionary and .idfmeta round-trips byte for byte', (file) => {
     const abf = load(file)
     let n = 0

@@ -11,7 +11,7 @@
  *   GET  /admin/settings            branding (title, tagline, theme, accent), home page, defaults, integrations
  *   POST /admin/settings            save them
  *
- * Changes are kept in meta.json under `custom` (republishing from Lumen keeps them) and in settings.json.
+ * Changes are kept in meta.json under `custom` (republishing from Celestory keeps them) and in settings.json.
  */
 import { promises as fsp } from 'node:fs'
 import { hashPassword, safeEqual } from './server.mjs'
@@ -120,8 +120,8 @@ const LIST_SCRIPT = `
       const r = await fetch('/admin/d/' + slug + '/quick', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ csrf, field, value: String(value) }) })
       const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Not saved')
       const row = el.closest('tr'); row.dataset.f = j.f; const e = row.querySelector('input[data-field=embed]'); if (e) e.disabled = j.access !== 'public'
-      window.lumenToast(j.message || 'Saved')
-    } catch (err) { revert(); window.lumenToast(err.message) }
+      window.celestoryToast(j.message || 'Saved')
+    } catch (err) { revert(); window.celestoryToast(err.message) }
   }
   for (const t of document.querySelectorAll('input[data-field]')) t.addEventListener('change', () => quick(t.closest('tr').dataset.slug, t.dataset.field, t.checked, t, () => (t.checked = !t.checked)))
   for (const s of document.querySelectorAll('select[data-field]')) { let prev = s.value; s.addEventListener('change', () => { const was = prev; prev = s.value; s.dataset.v = s.value; quick(s.closest('tr').dataset.slug, 'access', s.value, s, () => { s.value = was; s.dataset.v = was; prev = was }) }) }
@@ -242,13 +242,13 @@ export function createAdmin(ctx) {
       })
       .join('')
     const s = siteSettings()
-    const body = `<div class="head"><div><h1>Dashboards</h1><p>Everything published to this server. Change visibility, featuring and listing right here, or open one to edit its details. New dashboards from Lumen start as <b>${ACCESS[s.defaultAccess]?.[0]}</b>.</p></div><div style="display:flex;gap:8px"><a class="btn ghost" href="/" target="_blank" rel="noopener">${ICON.eye}View site</a><a class="btn" href="/admin/settings">${ICON.gear}Site settings</a></div></div>
+    const body = `<div class="head"><div><h1>Dashboards</h1><p>Everything published to this server. Change visibility, featuring and listing right here, or open one to edit its details. New dashboards from Celestory start as <b>${ACCESS[s.defaultAccess]?.[0]}</b>.</p></div><div style="display:flex;gap:8px"><a class="btn ghost" href="/" target="_blank" rel="noopener">${ICON.eye}View site</a><a class="btn" href="/admin/settings">${ICON.gear}Site settings</a></div></div>
 ${
   all.length
     ? `<div class="stats">${tile('all', 'All', 'dash', all.length)}${tile('public', 'Public', 'globe', n('public'))}${tile('users', 'Private', 'users', n('users'))}${tile('password', 'Password', 'lock', n('password'))}${tile('featured', 'Featured', 'star', n('featured'))}${tile('embeddable', 'Embeddable', 'code', n('embeddable'))}</div>
 <div class="tbar"><label class="filter">${ICON.search}<input id="q" type="search" placeholder="Filter by title, address or tag" aria-label="Filter" autocomplete="off"></label><span class="muted" id="count"></span></div>
 <div class="tablewrap"><table class="dt"><thead><tr><th></th><th>Dashboard</th><th>Visibility</th><th class="ctr">Featured</th><th class="ctr">Listed</th><th class="ctr">Embed</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
-    : `<div class="empty"><div class="ill">${ICON.dash}</div><h2>No dashboards yet</h2><p>In Lumen, use File › Publish with this server as the destination.</p></div>`
+    : `<div class="empty"><div class="ill">${ICON.dash}</div><h2>No dashboards yet</h2><p>In Celestory, use File › Publish with this server as the destination.</p></div>`
 }`
     return html(res, 200, page(req, { title: 'Dashboards', crumbs: [['Admin', '/admin'], ['Dashboards']], admin: 'dashboards', body, script: LIST_SCRIPT, flash }))
   }
@@ -295,7 +295,7 @@ ${
 <div class="ecols"><div>
 <form method="post" action="/admin/d/${d.slug}" id="edit">${csrfField(req)}
 <section role="tabpanel" id="tab-details"><div class="panel sec"><h2>How it shows</h2><p>Title, description and tags on the gallery, details page and search.</p>
-<label class="f" for="title">Title</label><input type="text" id="title" name="title" value="${esc(d.title)}" maxlength="200"><div class="hint">Published from Lumen as “${esc(d.publishedTitle)}”. Republishing keeps your title.</div>
+<label class="f" for="title">Title</label><input type="text" id="title" name="title" value="${esc(d.title)}" maxlength="200"><div class="hint">Published from Celestory as “${esc(d.publishedTitle)}”. Republishing keeps your title.</div>
 <label class="f" for="description">Description</label><textarea id="description" name="description" maxlength="1000" placeholder="What this dashboard answers, who it is for, where the data comes from.">${esc(d.description)}</textarea>
 <label class="f" for="tags">Tags</label><input type="text" id="tags" name="tags" value="${esc(d.tags.join(', '))}" placeholder="Finance, Monthly"><div class="hint">Separate with commas. Each tag is a collection on the site.</div></div>
 <div class="panel sec"><h2>Placement</h2><p>Where it appears on the home page.</p>
@@ -316,7 +316,7 @@ ${d.access === 'public' && d.embed.enabled ? `<label class="f">Embed code</label
 </div></section>
 <div class="savebar" role="region" aria-label="Unsaved changes"><span>Unsaved changes</span><button class="btn ghost sm" type="button" id="discard">Discard</button><button class="btn sm" type="submit">${ICON.check}Save changes</button></div>
 </form>
-<section role="tabpanel" id="tab-danger" hidden><div class="panel sec danger"><h2>Delete dashboard</h2><p>Removes it from this server, with its previews and settings. Lumen can publish it again later; the settings here would start over.</p>
+<section role="tabpanel" id="tab-danger" hidden><div class="panel sec danger"><h2>Delete dashboard</h2><p>Removes it from this server, with its previews and settings. Celestory can publish it again later; the settings here would start over.</p>
 <form method="post" action="/admin/d/${d.slug}/delete" data-msg="Delete ${esc(d.title)} from the server?" onsubmit="return confirm(this.dataset.msg)">${csrfField(req)}<button class="btn danger" type="submit">${ICON.trash}Delete ${esc(d.title)}</button></form></div></section>
 </div>
 <aside class="prev"><div><h3>Card preview</h3><div class="panel pc"><div class="im"${thumb}></div><div class="pb"><div class="pt" data-fallback="${esc(d.publishedTitle)}">${esc(d.title)}</div><div class="pd"${d.description ? '' : ' hidden'}>${esc(d.description)}</div><div class="ptags"></div></div></div></div>
@@ -375,7 +375,7 @@ ${d.access === 'public' && d.embed.enabled ? `<label class="f">Embed code</label
 <label class="f" for="accent">Accent colour</label><div class="accentrow"><input type="color" id="accent-color" value="${esc(accent || '#117865')}" aria-label="Pick a colour"><input type="text" id="accent" name="accent" value="${esc(accent)}" placeholder="Theme default"><div class="swatches">${['', '#117865', '#1e3a2b', '#b08d57', '#3b6fd8', '#9b5de5', '#d9480f'].map((c) => `<button type="button" data-c="${c}" title="${c || 'Theme default'}" style="background:${c || 'conic-gradient(#117865 0 50%,#b08d57 0)'}"></button>`).join('')}</div></div><div class="hint">Buttons, links and highlights. Leave empty to use the theme's own.</div></div>
 <div class="panel sec"><h2>Home page</h2><p>What visitors see at the site's address.</p>
 <label class="switch"><span><b>List dashboards on the home page</b><small>When off, dashboards open only from their own address (you still see the list when signed in).</small></span><input type="checkbox" name="listing"${s.listing ? ' checked' : ''}></label></div>
-<div class="panel sec"><h2>New dashboards</h2><p>Lumen can still choose per publish. Make a dashboard public once it is ready to share.</p><div class="opts">
+<div class="panel sec"><h2>New dashboards</h2><p>Celestory can still choose per publish. Make a dashboard public once it is ready to share.</p><div class="opts">
 <label class="opt"><input type="radio" name="defaultAccess" value="users"${s.defaultAccess === 'users' ? ' checked' : ''}><span class="oi">${ICON.users}</span><span><b>Private</b><small>Only approved Google accounts.</small></span></label>
 <label class="opt"><input type="radio" name="defaultAccess" value="public"${s.defaultAccess === 'public' ? ' checked' : ''}><span class="oi">${ICON.globe}</span><span><b>Public</b><small>Anyone with the link.</small></span></label></div></div>
 <div class="savebar" role="region" aria-label="Unsaved changes"><span>Unsaved changes</span><button class="btn ghost sm" type="button" id="discard">Discard</button><button class="btn sm" type="submit">${ICON.check}Save settings</button></div>
@@ -393,7 +393,7 @@ ${d.access === 'public' && d.embed.enabled ? `<label class="f">Embed code</label
       title: (f.get('title') ?? '').trim().slice(0, 120),
       tagline: (f.get('tagline') ?? '').trim().slice(0, 240),
       accent: /^#[0-9a-f]{6}$/i.test(accent) ? accent : '',
-      theme: THEMES[f.get('theme')] ? f.get('theme') : 'lumen',
+      theme: THEMES[f.get('theme')] ? f.get('theme') : 'celestory',
       listing: f.has('listing'),
       defaultAccess: f.get('defaultAccess') === 'public' ? 'public' : 'users'
     })

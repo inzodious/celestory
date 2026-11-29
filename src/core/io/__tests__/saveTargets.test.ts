@@ -24,7 +24,7 @@ function project(name: string): ProjectDocument {
 }
 
 function withDir(fn: (dir: string) => Promise<void>): Promise<void> {
-  const dir = mkdtempSync(join(tmpdir(), 'lumen-save-'))
+  const dir = mkdtempSync(join(tmpdir(), 'celestory-save-'))
   return fn(dir).finally(() => rmSync(dir, { recursive: true, force: true }))
 }
 

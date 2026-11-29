@@ -30,7 +30,7 @@ Every other theme is written into the report as its custom theme. A theme change
 1. Select **View > Themes**, open the gallery and select **Browse for themes**.
 2. Choose a `.json` theme file. A message confirms *Theme "name" imported.*
 
-Lumen accepts the theme files Power BI Desktop uses. A file is rejected, with the reason in a message, when it is not
+Celestory accepts the theme files Power BI Desktop uses. A file is rejected, with the reason in a message, when it is not
 valid JSON, when `dataColors` is not a list of hex colors, when `background`, `foreground`, `tableAccent`, `good`,
 `neutral`, `bad`, `maximum`, `center` or `minimum` is not a hex color, or when it has none of `name`, `dataColors`,
 `textClasses`, `visualStyles` or `background`. A file without a `name` is named after the file.
@@ -92,7 +92,7 @@ Each setting is written to the same theme JSON key Power BI Desktop's dialog wri
 | **Text** | **General** | **Font family**, **Font size (pt)**, **Font color** for labels, axis text, legends and table values | `textClasses.label` |
 | | **Title** | The same for visual titles and axis titles | `textClasses.title` |
 | | **Cards and KPIs** | The same for callout values of cards and KPIs | `textClasses.callout` |
-| | **Tab headers** | The same for column and row headers of tables and matrices, and slicer headers (saved in the theme; Lumen's visuals do not read it yet, see below) | `textClasses.header` |
+| | **Tab headers** | The same for column and row headers of tables and matrices, and slicer headers (saved in the theme; Celestory's visuals do not read it yet, see below) | `textClasses.header` |
 | **Visuals** | **Background** | **Color**, **Transparency (%)** | `visualStyles["*"]["*"].background` |
 | | **Border** | **Border** (on or off), **Color**, **Width (px)**, **Rounded corners (px)** | `visualStyles["*"]["*"].border` |
 | | **Header** | **Show header**, **Background color**, **Border color**, **Icon color**, **Transparency (%)** | `visualStyles["*"]["*"].visualHeader` |
@@ -122,7 +122,7 @@ Edit the theme JSON and import it (**Browse for themes**) for anything else, in 
 1. Select **View > Themes**, open the gallery and select **Save current theme**.
 2. Choose a file name. The default is the theme name in your Documents folder.
 
-Lumen saves the report's custom theme as it is. When the report uses the default theme, it saves the resolved colors
+Celestory saves the report's custom theme as it is. When the report uses the default theme, it saves the resolved colors
 and text classes (no `visualStyles`).
 
 ## How the theme provides defaults
@@ -147,12 +147,12 @@ Built-in icons drawn in a theme color follow a theme change; see [Icons](icons.m
 ## Differences from Power BI Desktop
 
 - **Built-in theme colors are approximations for some themes.** Power BI does not publish its built-in theme files.
-  Lumen's palettes come from public sources; the palettes of Highrise, Frontier, Innovate, Bloom, Temperature, Solar,
+  Celestory's palettes come from public sources; the palettes of Highrise, Frontier, Innovate, Bloom, Temperature, Solar,
   Storm and the five Accessible themes were sampled from published images and may differ from Power BI's by a few
-  units per channel. Most built-in themes have 8 data colors in Lumen (Power BI's have more), and their sentiment and
+  units per channel. Most built-in themes have 8 data colors in Celestory (Power BI's have more), and their sentiment and
   divergent colors are left to the base theme.
-- Lumen's visuals do not read the `header` text class (table and matrix headers take their defaults from `label`).
-  A **Tab headers** setting is saved in the theme but does not change any header in Lumen.
+- Celestory's visuals do not read the `header` text class (table and matrix headers take their defaults from `label`).
+  A **Tab headers** setting is saved in the theme but does not change any header in Celestory.
 - Picking a built-in theme stores it in the report as a custom theme file rather than as a reference to Power BI's
   built-in theme.
 - Theme files are written in Power BI's format and registered as Power BI registers them; opening such a report in

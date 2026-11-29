@@ -55,7 +55,7 @@ describe('icon references', () => {
 })
 
 describe('baking icons into PBIR', () => {
-  it('image visual: SVG registered resource + general.imageUrl ResourcePackageItem + Lumen_Icon annotation; survives save / reopen', () => {
+  it('image visual: SVG registered resource + general.imageUrl ResourcePackageItem + Celestory_Icon annotation; survives save / reopen', () => {
     const r = report()
     bakeIcon(r, visual(r, 'img1'), IMAGE_VISUAL_SLOT, chart, picture(chart))
     const v = visual(r, 'img1')
@@ -143,7 +143,7 @@ describe('baking icons into PBIR', () => {
     const r = report()
     // what an earlier build saved: a Tabler icon in the image visual, an IconPark icon on the card, a current icon too
     const oldSvg = '<svg xmlns="http://www.w3.org/2000/svg"><path stroke="#118DFF" d="M0 0h1"/></svg>'
-    const item = 'LumenIcon_tabler_chart-bar_0123456789ab.svg'
+    const item = 'CelestoryIcon_tabler_chart-bar_0123456789ab.svg'
     r.resources[`StaticResources/RegisteredResources/${item}`] = { path: `StaticResources/RegisteredResources/${item}`, bytes: new TextEncoder().encode(oldSvg), mime: 'image/svg+xml' }
     r.report.resourcePackages.push({ name: 'RegisteredResources', type: 'RegisteredResources', items: [{ name: item, path: item, type: 'Image' }] })
     const img = visual(r, 'img1')
@@ -163,7 +163,7 @@ describe('baking icons into PBIR', () => {
 
     const back = roundTrip(r)
     expect(pruneStaleIcons(back)).toEqual({ stale: 0, removed: 2, removedSets: ['iconpark', 'tabler'], moved: 0 })
-    // reference gone, picture kept where Power BI and Lumen read it
+    // reference gone, picture kept where Power BI and Celestory read it
     expect(visual(back, 'img1').annotations).toBeUndefined()
     expect(imageVisualItem(visual(back, 'img1'))).toBe(item)
     expect(svgOf(back, item)).toBe(oldSvg)

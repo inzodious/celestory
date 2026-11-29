@@ -2,7 +2,7 @@
 
 > **Applies to:** Developers
 
-This article describes Lumen's unit and integration tests: where they live, how to run them, what the global setup
+This article describes Celestory's unit and integration tests: where they live, how to run them, what the global setup
 blocks, which suites switch on only with an environment variable, and what a new test should look like. Read it
 before you add a feature or change an engine. For the user-interface journeys, see
 [End-to-end tests](end-to-end-tests.md).
@@ -12,10 +12,10 @@ before you add a feature or change an engine. For the user-interface journeys, s
 | Layer | Runner | Where | Enabled by |
 |---|---|---|---|
 | Unit and integration | vitest (Node) | `src/**/*.test.ts(x)`, `tests/**`, `datasets/**`, `scripts/**/*.test.mjs` | always |
-| Sample-file oracle | vitest | `src/core/engine/__tests__/{samples,oracle}.test.ts`, `src/core/io/__tests__/samples.test.ts`, `src/renderer/src/app/sweep/__tests__/samples.test.ts`, and a few `describe.skipIf(!SAMPLES …)` blocks | `LUMEN_SAMPLES_DIR` |
-| Private corpus | vitest | `**/corpus.test.ts` and `describe.skipIf(!CORPUS …)` blocks | `LUMEN_CORPUS_DIR` |
-| Live connectors | vitest + Docker | `src/main/ipc/connectors/__tests__/connectors.it.test.ts` | `LUMEN_IT=1` |
-| Performance targets | vitest | `src/core/engine/__tests__/perf.test.ts`, the samples test | `WBI_PERF=1`, `LUMEN_PERF_STRICT=1` |
+| Sample-file oracle | vitest | `src/core/engine/__tests__/{samples,oracle}.test.ts`, `src/core/io/__tests__/samples.test.ts`, `src/renderer/src/app/sweep/__tests__/samples.test.ts`, and a few `describe.skipIf(!SAMPLES …)` blocks | `CELESTORY_SAMPLES_DIR` |
+| Private corpus | vitest | `**/corpus.test.ts` and `describe.skipIf(!CORPUS …)` blocks | `CELESTORY_CORPUS_DIR` |
+| Live connectors | vitest + Docker | `src/main/ipc/connectors/__tests__/connectors.it.test.ts` | `CELESTORY_IT=1` |
+| Performance targets | vitest | `src/core/engine/__tests__/perf.test.ts`, the samples test | `WBI_PERF=1`, `CELESTORY_PERF_STRICT=1` |
 | End-to-end journeys | vitest + Playwright Electron driver | `e2e/*.e2e.ts` | `e2e/run.sh` |
 | Render sweep, compare | Electron | `scripts/sweep.sh`, `scripts/compare.sh` | manual |
 
@@ -40,8 +40,8 @@ A run of `npm test` on a clean checkout, without any of the environment variable
 ```
 
 The numbers grow with the code; the shape (everything offline passes, the skipped tests are the opt-in suites)
-is what to expect. The skipped tests are exactly the ones gated on `LUMEN_SAMPLES_DIR`, `LUMEN_CORPUS_DIR`,
-`LUMEN_IT` and `WBI_PERF`; nothing is skipped for any other reason.
+is what to expect. The skipped tests are exactly the ones gated on `CELESTORY_SAMPLES_DIR`, `CELESTORY_CORPUS_DIR`,
+`CELESTORY_IT` and `WBI_PERF`; nothing is skipped for any other reason.
 
 > [!NOTE]
 > `npm run typecheck` does not include the `e2e/` folder: it has its own `e2e/tsconfig.json`. Check it with
@@ -76,7 +76,7 @@ test: {
 `tests/setup.ts` runs before every test file:
 
 ```ts
-;(globalThis as { __LUMEN_BLOCK_CACHE_ABF__?: boolean }).__LUMEN_BLOCK_CACHE_ABF__ = true
+;(globalThis as { __CELESTORY_BLOCK_CACHE_ABF__?: boolean }).__CELESTORY_BLOCK_CACHE_ABF__ = true
 ```
 
 With this flag set, `openProject` (`src/core/io/open.ts`) never decodes a PBIP `.pbi/cache.abf` file (the
@@ -129,9 +129,9 @@ Every fixture in the repository is invented. Common patterns:
 
 ## Opt-in suites
 
-### Microsoft sample files (`LUMEN_SAMPLES_DIR`)
+### Microsoft sample files (`CELESTORY_SAMPLES_DIR`)
 
-Point `LUMEN_SAMPLES_DIR` at a folder with Microsoft's public sample `.pbix` files (Store Sales, Retail Analysis,
+Point `CELESTORY_SAMPLES_DIR` at a folder with Microsoft's public sample `.pbix` files (Store Sales, Retail Analysis,
 and so on). These files carry real data, so they serve as the accuracy oracle:
 
 - `src/core/engine/__tests__/samples.test.ts`: every measure evaluates at grand total without an error, and every
@@ -149,26 +149,26 @@ and so on). These files carry real data, so they serve as the accuracy oracle:
 `pbix-samples` folder beside the repository folder. `WBI_SAMPLES_VERBOSE=1` prints one line per visual with its
 time and row count.
 
-### Private corpus (`LUMEN_CORPUS_DIR`)
+### Private corpus (`CELESTORY_CORPUS_DIR`)
 
-`LUMEN_CORPUS_DIR` points at a folder of real PBIP projects that are not part of the repository. The corpus suites
+`CELESTORY_CORPUS_DIR` points at a folder of real PBIP projects that are not part of the repository. The corpus suites
 (`src/core/{io,pbir,tmdl,engine}/__tests__/corpus.test.ts`, `src/renderer/src/visuals/custom/__tests__/corpus.test.ts`
 and `describe.skipIf(!CORPUS)` blocks in about ten other files) parse, round-trip and evaluate every project. Their
 assertions are generic, and no corpus content may appear in test names, snapshots or the repository. The cache guard
 above applies to these runs too.
 
-### Live connectors (`LUMEN_IT=1`)
+### Live connectors (`CELESTORY_IT=1`)
 
 ```bash
-LUMEN_IT=1 npx vitest run src/main/ipc/connectors
+CELESTORY_IT=1 npx vitest run src/main/ipc/connectors
 ```
 
 `connectors.it.test.ts` starts Docker containers (`postgres:16`, `mysql:8`, MinIO, a Firestore emulator), runs M
-queries end to end through the connector services, and removes the containers afterwards. Without `LUMEN_IT` the
-file prints a notice and skips; with `LUMEN_IT` but no reachable Docker it warns and skips. Suites whose image is not
+queries end to end through the connector services, and removes the containers afterwards. Without `CELESTORY_IT` the
+file prints a notice and skips; with `CELESTORY_IT` but no reachable Docker it warns and skips. Suites whose image is not
 present locally are skipped individually (`imagePresent`). See [Connectors](connectors.md).
 
-### Performance targets (`WBI_PERF`, `LUMEN_PERF_STRICT`)
+### Performance targets (`WBI_PERF`, `CELESTORY_PERF_STRICT`)
 
 See [Performance](performance.md#performance-budget-tests).
 
@@ -204,7 +204,7 @@ describe('my feature', () => {
 
 - There is no coverage report and no CI configuration in the repository; run the suite locally before you
   propose a change.
-- Without `LUMEN_SAMPLES_DIR`, nothing in the default run checks Lumen's numbers against Power BI's on real data;
+- Without `CELESTORY_SAMPLES_DIR`, nothing in the default run checks Celestory's numbers against Power BI's on real data;
   the offline suite checks the engines against hand-computed values and against the vendored reference engine
   (`src/core/dax/*.ts`). Run the sample suites when you change engine semantics.
 - The per-visual time budget is relaxed (1,000 ms instead of 300 ms) in the full parallel run because the CPU is

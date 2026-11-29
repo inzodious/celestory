@@ -1,5 +1,5 @@
 /**
- * Lumen gradient fills (core/report/gradientFill.ts) reach the SVG of the visuals that draw them: the gradient's
+ * Celestory gradient fills (core/report/gradientFill.ts) reach the SVG of the visuals that draw them: the gradient's
  * definition is in the markup and the shape is filled with it, while the property keeps its solid fallback.
  */
 import { describe, expect, it } from 'vitest'
@@ -57,8 +57,8 @@ describe('gradient fills render', () => {
       const e = first(type)
       expect(e, type).toBeDefined()
       const html = render(e!, withFill(e!, object, prop, series))
-      expect(html).toContain('<linearGradient id="lumen-gf-')
-      expect(html).toMatch(/fill="url\(#lumen-gf-[a-z0-9]+\)"/)
+      expect(html).toContain('<linearGradient id="celestory-gf-')
+      expect(html).toMatch(/fill="url\(#celestory-gf-[a-z0-9]+\)"/)
       expect(html).toContain('stop-color="#7B5CFF"')
     })
   }
@@ -67,6 +67,6 @@ describe('gradient fills render', () => {
     const e = first('shape')!
     const json = withFill(e, 'fill', 'fillColor')
     json.visual.objects.fill[0].properties.fillColor = solid('#FF0000')
-    expect(render(e, json)).not.toContain('lumen-gf-')
+    expect(render(e, json)).not.toContain('celestory-gf-')
   })
 })

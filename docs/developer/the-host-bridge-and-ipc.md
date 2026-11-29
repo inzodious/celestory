@@ -9,7 +9,7 @@ a native dialog or a native driver.
 
 ## Three processes, one typed bridge
 
-Lumen is an Electron app with the usual split:
+Celestory is an Electron app with the usual split:
 
 | Process | Entry | Can use |
 |---|---|---|
@@ -109,7 +109,7 @@ The M engine describes every external read as a `DataRequest` (`src/core/m/host.
 | `db`, `db-items`, `db-databases` (PostgreSQL, MySQL, SQLite), `firestore-*`, `s3-*` | `connectors.request` | `createConnectorService` in `src/main/ipc/connectors/service.ts` |
 
 The connector service has no Electron dependency, so its integration tests drive it directly against Docker
-containers (`src/main/ipc/connectors/__tests__/`, enabled by `LUMEN_IT=1`). See [Connectors](connectors.md).
+containers (`src/main/ipc/connectors/__tests__/`, enabled by `CELESTORY_IT=1`). See [Connectors](connectors.md).
 
 ### Credentials never reach the renderer
 
@@ -151,12 +151,12 @@ Unknown ids are ignored, so cancelling a request that already finished is harmle
 
 ## The cache guard
 
-When Lumen opens a corpus whose PBIP `.pbi/cache.abf` files must not be decoded, start it with `WBI_BLOCK_CACHE=1`.
+When Celestory opens a corpus whose PBIP `.pbi/cache.abf` files must not be decoded, start it with `WBI_BLOCK_CACHE=1`.
 The guard crosses all three processes (`src/shared/cacheGuard.ts`):
 
 1. Main: `blockCacheArgs(process.env)` adds the switch `--wbi-block-cache` to the renderer's
    `webPreferences.additionalArguments` when `WBI_BLOCK_CACHE` is set to anything except `''`, `0` or `false`.
-2. Preload: `blockCacheFromArgv(process.argv)` sees the switch and exposes `__LUMEN_BLOCK_CACHE_ABF__ = true` in
+2. Preload: `blockCacheFromArgv(process.argv)` sees the switch and exposes `__CELESTORY_BLOCK_CACHE_ABF__ = true` in
    the page with `contextBridge`, before any page script runs. The exposed property is read-only for the page.
 3. Core: `openModelFolder` in `src/core/io/open.ts` reads the flag and skips the cache, adding an `info`
    diagnostic.

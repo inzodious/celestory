@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// List every environment variable Lumen's code, tests and scripts read, and check that
+// List every environment variable Celestory's code, tests and scripts read, and check that
 // docs/reference/command-line-and-environment.md documents each one.
 // Usage: node scripts/docs/check-env-vars.mjs [--list]
 //   --list  print "NAME<TAB>file:line, ..." for every variable found and exit 0
@@ -12,7 +12,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const DIRS = ['src', 'e2e', 'tests', 'scripts', 'datasets/src']
 const EXT = /\.(ts|tsx|mjs|js|sh)$/
 const ARTICLE = join(ROOT, 'docs/reference/command-line-and-environment.md')
-// Variables that are not Lumen settings (set by tools, or only forwarded).
+// Variables that are not Celestory settings (set by tools, or only forwarded).
 const IGNORE = new Set(['HOME', 'PATH', 'NVM_DIR', 'DISPLAY'])
 
 function* walk(dir) {

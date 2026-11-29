@@ -52,17 +52,17 @@ describe('report motion', () => {
   })
 
   it('stores only what differs from the defaults and removes the annotation when nothing is left', () => {
-    const json: any = { annotations: [{ name: 'Lumen_SampleData', value: 'on' }] }
+    const json: any = { annotations: [{ name: 'Celestory_SampleData', value: 'on' }] }
     setReportMotion(json, { transition: 'fade', duration: 500 })
-    expect(json.annotations).toEqual([{ name: 'Lumen_SampleData', value: 'on' }, { name: MOTION_ANNOTATION, value: '{"transition":"fade"}' }])
+    expect(json.annotations).toEqual([{ name: 'Celestory_SampleData', value: 'on' }, { name: MOTION_ANNOTATION, value: '{"transition":"fade"}' }])
     setReportMotion(json, { transition: 'none' })
-    expect(json.annotations).toEqual([{ name: 'Lumen_SampleData', value: 'on' }])
+    expect(json.annotations).toEqual([{ name: 'Celestory_SampleData', value: 'on' }])
     const bare: any = {}
     setReportMotion(bare, { animate: true })
     expect(bare.annotations).toBeUndefined()
   })
 
-  it('keeps keys written by a newer Lumen', () => {
+  it('keeps keys written by a newer Celestory', () => {
     const json: any = annotated({ future: 1, stagger: 40 })
     setReportMotion(json, { stagger: 0 })
     expect(JSON.parse(json.annotations[0].value)).toEqual({ future: 1 })

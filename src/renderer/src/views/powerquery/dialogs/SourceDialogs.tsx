@@ -118,7 +118,7 @@ export function DataSourceSettingsDialog({ onClose, onEdit }: { onClose?(): void
   return (
     <Modal
       title="Data source settings"
-      subtitle="Manage settings for data sources that you have connected to using Lumen."
+      subtitle="Manage settings for data sources that you have connected to using Celestory."
       onClose={close}
       width={680}
       footerLeft={
@@ -173,7 +173,7 @@ export function DataSourceSettingsDialog({ onClose, onEdit }: { onClose?(): void
                     {dataSourceLabel(s)}
                   </span>
                   <span className="wbi-pq-dlg__source-sub">
-                    {s.kind === 'other' ? 'Not supported by Lumen' : `${authLabel(cred, s)}${privacy}`}
+                    {s.kind === 'other' ? 'Not supported by Celestory' : `${authLabel(cred, s)}${privacy}`}
                     {s.queries.length ? ` · used by ${s.queries.join(', ')}` : ''}
                   </span>
                 </span>
@@ -195,7 +195,7 @@ const PRIVACY_HINT: Record<PrivacyLevel, string> = {
   None: 'Not set: data may be combined with any other source.',
   Public: 'Anyone can see this data (public websites, open data).',
   Organizational: 'Visible to a trusted group; not sent to Public sources.',
-  Private: 'Confidential: never sent to other sources (filters that use it are evaluated in Lumen).'
+  Private: 'Confidential: never sent to other sources (filters that use it are evaluated in Celestory).'
 }
 
 const TITLES: Partial<Record<DataSourceRef['kind'], string>> = {
@@ -567,7 +567,7 @@ export function CredentialsDialog({ source, returnTo, onClose, onSaved }: { sour
         {result && <div className={result.ok ? 'wbi-gd-ok' : 'wbi-dlg-error'}>{result.message}</div>}
         <div className="wbi-pq-dlg__hint">
           {!window.wbi?.connectors.credentials
-            ? 'Credentials need the Lumen desktop app.'
+            ? 'Credentials need the Celestory desktop app.'
             : store === 'session'
               ? 'No system keyring is available: passwords, keys and tokens are kept for this session only. Install / unlock GNOME Keyring or KWallet to store them.'
               : store === 'weak'

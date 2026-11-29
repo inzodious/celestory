@@ -1,5 +1,5 @@
 /**
- * Lumen dataset generator CLI (Node 24, runs TypeScript directly):
+ * Celestory dataset generator CLI (Node 24, runs TypeScript directly):
  *
  *   node datasets/src/node/cli.ts list
  *   node datasets/src/node/cli.ts generate <universe|all> [--scale tiny|small|large] [--seed 42]

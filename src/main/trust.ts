@@ -16,8 +16,8 @@ async function ask(win: () => BrowserWindow | null, q: AccessQuestion): Promise<
       ? {
           type: 'question',
           title: 'Allow file access?',
-          message: `Allow Lumen to ${q.mode === 'read' ? 'read' : 'write'} files in this folder?`,
-          detail: `${q.folder}\n\nThe open report asks to ${q.mode === 'read' ? 'read' : 'write'} ${q.path}. Lumen only uses folders you open or allow. Allow it only if you trust this report.`,
+          message: `Allow Celestory to ${q.mode === 'read' ? 'read' : 'write'} files in this folder?`,
+          detail: `${q.folder}\n\nThe open report asks to ${q.mode === 'read' ? 'read' : 'write'} ${q.path}. Celestory only uses folders you open or allow. Allow it only if you trust this report.`,
           buttons: ['Allow', "Don't allow"],
           defaultId: 1,
           cancelId: 1,

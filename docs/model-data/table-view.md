@@ -50,7 +50,7 @@ Sorting and filtering here only changes what you see in Table view. It does not 
 ## Differences from Power BI Desktop
 
 - The filter conditions on the **Number filters** and **Date filters** tabs are text conditions applied to the value as displayed (for example **Contains** `2024` on a date column). There are no *greater than*, *less than* or *between* conditions.
-- Lumen shows calculated columns that are not stored with the data by evaluating them with its own DAX engine when the table opens. If that fails, a yellow bar above the grid names the column and the error.
+- Celestory shows calculated columns that are not stored with the data by evaluating them with its own DAX engine when the table opens. If that fails, a yellow bar above the grid names the column and the error.
 - Column widths, sort and filter are not kept when you leave the view.
 
 ## Considerations and limitations

@@ -1,7 +1,7 @@
 /**
  * Orbital: futuristic mission-control telemetry. Deep-space gradient with nebulae and a star field, a HUD
- * ring around the headline figure, frosted-glass panels with a cyan glow (Lumen_Style), Barlow and
- * Roboto Condensed (fonts bundled with Lumen). Lumen-only: Power BI shows the panels as plain translucent boxes.
+ * ring around the headline figure, frosted-glass panels with a cyan glow (Celestory_Style), Barlow and
+ * Roboto Condensed (fonts bundled with Celestory). Celestory-only: Power BI shows the panels as plain translucent boxes.
  */
 import { kit, themeOf } from '../kit.mjs'
 import { m, col, as } from '../lib.mjs'
@@ -194,11 +194,11 @@ export default {
   id: 'orbital',
   name: 'Orbital',
   style: 'Futuristic',
-  compatibility: 'lumen',
-  lumenFeatures: ['Frosted-glass panels with glow (Lumen_Style)', 'Bundled Barlow and Roboto Condensed fonts'],
+  compatibility: 'celestory',
+  celestoryFeatures: ['Frosted-glass panels with glow (Celestory_Style)', 'Bundled Barlow and Roboto Condensed fonts'],
   summary: 'Mission control in deep space: a HUD ring around the headline, frosted-glass panels, nebulae',
   description:
-    'Satellite operations telemetry over a deep-space backdrop: a HUD ring with an orbit-mix donut around constellation uptime, frosted-glass KPI panels with a cyan glow, a mission roster and launch trends. Uses Lumen-only effects; in Power BI the panels show as plain translucent boxes.',
+    'Satellite operations telemetry over a deep-space backdrop: a HUD ring with an orbit-mix donut around constellation uptime, frosted-glass KPI panels with a cyan glow, a mission roster and launch trends. Uses Celestory-only effects; in Power BI the panels show as plain translucent boxes.',
   swatch: [T.bg, T.cyan, T.violet, T.magenta],
   theme: themeOf(T),
   measures: { table: '_Telemetry', list: measures },

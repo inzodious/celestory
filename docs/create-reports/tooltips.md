@@ -2,7 +2,7 @@
 
 > **Applies to:** Creators · Analysts
 
-A tooltip appears when you hover over a data point. Lumen shows the default tooltip (the point's fields and values)
+A tooltip appears when you hover over a data point. Celestory shows the default tooltip (the point's fields and values)
 and report-page tooltips (a small report page rendered for the hovered point). This article shows both and how to set
 them up.
 
@@ -24,7 +24,7 @@ To turn tooltips off for a visual, select it, open **Format visual > General**, 
 
 ## Report-page tooltips
 
-A report-page tooltip is a page, usually small, that Lumen renders live inside the tooltip, filtered to the hovered
+A report-page tooltip is a page, usually small, that Celestory renders live inside the tooltip, filtered to the hovered
 data point.
 
 ### Create the tooltip page
@@ -55,18 +55,18 @@ Hovering a bar now shows the tooltip page, filtered to the hovered country:
 
 > [!WARNING]
 > The **Page** box expects the page's internal name (the PBIR page name, for example `b43eb33eff7515f1672c`), not the
-> name on the page tab. Typing the display name has no effect: the default tooltip keeps showing. Lumen doesn't show
+> name on the page tab. Typing the display name has no effect: the default tooltip keeps showing. Celestory doesn't show
 > internal page names in the interface; you can find one as the folder name under `definition/pages/` after saving
 > the report as a Power BI project (PBIP). Power BI Desktop offers a list of tooltip pages here instead.
 
 ### Automatic matching
 
-When a visual's tooltip type isn't set, or is **Report page** with no page chosen, Lumen picks a tooltip page
+When a visual's tooltip type isn't set, or is **Report page** with no page chosen, Celestory picks a tooltip page
 automatically, as Power BI does: the tooltip page whose tooltip fields the visual uses (the one with the most fields
 in common). Tooltip fields are stored on the tooltip page like drill-through fields.
 
 > [!NOTE]
-> Lumen has no well to add tooltip fields to a tooltip page: the **Drill through** wells are hidden on tooltip pages,
+> Celestory has no well to add tooltip fields to a tooltip page: the **Drill through** wells are hidden on tooltip pages,
 > and there is no **Tooltip** well. Automatic matching therefore works for tooltip pages that already have tooltip
 > fields, for example in a report built in Power BI Desktop.
 
@@ -81,7 +81,7 @@ in common). Tooltip fields are stored on the tooltip page like drill-through fie
 
 - **Page** is a text box that needs the internal page name, not a list of tooltip pages.
 - No tooltip-field well on tooltip pages (see the note above).
-- Lumen draws its own default tooltip; the drill and drill-through actions of Power BI's modern visual tooltips are
+- Celestory draws its own default tooltip; the drill and drill-through actions of Power BI's modern visual tooltips are
   not available.
 
 ## Related content

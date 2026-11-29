@@ -2,7 +2,7 @@
 
 > **Applies to:** Creators · Analysts
 
-A table group is a labelled, tinted container drawn behind some table cards in Model view, for example to keep all customer-related tables together. Groups are a Lumen feature for organizing the diagram; they do not change the model or any result. This article shows how to create, edit, collapse and remove groups.
+A table group is a labelled, tinted container drawn behind some table cards in Model view, for example to keep all customer-related tables together. Groups are a Celestory feature for organizing the diagram; they do not change the model or any result. This article shows how to create, edit, collapse and remove groups.
 
 ![A teal group named Customers containing the Region and Customer cards, next to the Product and Sales cards](../images/model-data/table-groups-group.png)
 
@@ -50,7 +50,7 @@ Select the group (click its label bar) and press Delete, Backspace or Ctrl+Shift
 
 ## What is saved
 
-Groups are stored per layout in the Lumen file `diagramLayout.lumen.json`, next to Power BI's `diagramLayout.json` in the `*.SemanticModel` folder, when you save a PBIP project or a `.wbi` bundle. For each group Lumen stores its name, colour, member tables (by name and lineage tag, so a table renamed outside Lumen is still found), whether it is collapsed, and its size if you resized it. Renaming or deleting a table in Lumen updates its group membership in the same undo step.
+Groups are stored per layout in the Celestory file `diagramLayout.celestory.json`, next to Power BI's `diagramLayout.json` in the `*.SemanticModel` folder, when you save a PBIP project or a `.wbi` bundle. For each group Celestory stores its name, colour, member tables (by name and lineage tag, so a table renamed outside Celestory is still found), whether it is collapsed, and its size if you resized it. Renaming or deleting a table in Celestory updates its group membership in the same undo step.
 
 Power BI Desktop does not read this file and does not show groups. It is expected to ignore the file and leave it in the project folder, but this has not been verified.
 

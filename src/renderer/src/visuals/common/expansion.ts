@@ -7,7 +7,7 @@
  *      root: { children: [{ identityValues: [{ Literal: { Value: "'A'" } }], isToggled: true, children: […] }] } }]
  *
  * A level is expanded by default unless it has `isCollapsed`; a node with `isToggled` is in the opposite
- * state of its level. A node's `identityValues` hold its own level's value (files written by earlier Lumen
+ * state of its level. A node's `identityValues` hold its own level's value (files written by earlier Celestory
  * versions hold the whole path — both are read). Power BI also keeps the `active` flag of the role's
  * projections in step: a level is active (queried) when something above it is expanded.
  *
@@ -47,7 +47,7 @@ export function readToggledPaths(visualJson: any, role: ExpansionRole): Scalar[]
   const walk = (node: any, prefix: Scalar[]) => {
     for (const c of node?.children ?? []) {
       const vals: Scalar[] = (c.identityValues ?? []).map(decodeIdentityValue)
-      // own value(s) (Power BI) or the whole path (earlier Lumen versions)
+      // own value(s) (Power BI) or the whole path (earlier Celestory versions)
       const full = vals.length > prefix.length ? vals : [...prefix, ...vals]
       if (c.isToggled) out.push(full)
       walk(c, full)
@@ -66,7 +66,7 @@ export function readExpansion(visualJson: any, role: ExpansionRole, queryRefs: s
   const st = stateOf(visualJson, role)
   const levels: any[] = st?.levels ?? []
   // Power BI marks collapsed levels (at least the last one); an entry without any `isCollapsed` is either a fully
-  // expanded hierarchy or was written by an earlier Lumen version (which never wrote the flag): `fallback` decides.
+  // expanded hierarchy or was written by an earlier Celestory version (which never wrote the flag): `fallback` decides.
   const explicit = levels.some((l) => l?.isCollapsed === true)
   const levelExpanded = queryRefs.map((ref, i) => {
     if (i >= queryRefs.length - 1) return false

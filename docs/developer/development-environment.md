@@ -9,11 +9,11 @@ screenshot. Follow it in order the first time; the commands were run as written 
 
 | Tool | Needed for | Notes |
 |---|---|---|
-| Linux (x64) or Windows (x64) | everything | Lumen is developed on Linux; it also builds, tests and packages on Windows. The shell scripts in `scripts/` and `e2e/run.sh` need Linux. |
+| Linux (x64) or Windows (x64) | everything | Celestory is developed on Linux; it also builds, tests and packages on Windows. The shell scripts in `scripts/` and `e2e/run.sh` need Linux. |
 | Node.js **20.19 or later** | everything | `package.json` declares `"engines": { "node": ">=20.19" }`; the build tool (Vite 8) needs it. Development uses Node 24. Distribution packages often ship an older Node: use [nvm](https://github.com/nvm-sh/nvm) or similar. |
 | git | cloning, contributing | |
 | `xvfb-run` (package `xvfb`) | `scripts/capture.sh`, `scripts/sweep.sh`, `e2e/run.sh` | Optional: without it these scripts show windows on your desktop. |
-| Docker | `LUMEN_IT=1` connector tests | Optional. |
+| Docker | `CELESTORY_IT=1` connector tests | Optional. |
 | `pdftoppm` (package `poppler-utils`) | `scripts/compare.sh` with a PDF reference | Optional. |
 | Python 3 with `fontTools` and `brotli` | `scripts/fonts/make-semibold.py` | Only to rebuild the bundled font. |
 
@@ -87,11 +87,11 @@ Electron itself comes from `node_modules`; you do not install it separately.
 8. Take a headless screenshot of the built-in sample (needs step 7's build).
 
    ```bash
-   scripts/capture.sh /tmp/lumen-sample.png '#/?sample=1' '' 1440x900
+   scripts/capture.sh /tmp/celestory-sample.png '#/?sample=1' '' 1440x900
    ```
 
-   The script prints `captured /tmp/lumen-sample.png` and writes the renderer console to
-   `/tmp/lumen-sample.png.log`.
+   The script prints `captured /tmp/celestory-sample.png` and writes the renderer console to
+   `/tmp/celestory-sample.png.log`.
 
 9. Optionally, run the end-to-end journeys (about a minute; builds into `out/e2e/`).
 
@@ -107,14 +107,14 @@ You have a development build with hot reload, a green unit suite and a working h
 ## The `ELECTRON_RUN_AS_NODE` trap
 
 VS Code's integrated terminal sets `ELECTRON_RUN_AS_NODE=1` (VS Code is itself an Electron app). With that variable
-set, the Electron binary behaves as plain Node.js, and starting Lumen fails at once:
+set, the Electron binary behaves as plain Node.js, and starting Celestory fails at once:
 
 ```text
 SyntaxError: The requested module 'electron' does not provide an export named 'BrowserWindow'
 ```
 
 Every npm script that starts Electron (`dev`, `start`) and every repository script (`capture.sh`, `sweep.sh`,
-`lumen.sh`, `e2e/run.sh`) removes the variable with `env -u ELECTRON_RUN_AS_NODE`. When you start Electron yourself,
+`celestory.sh`, `e2e/run.sh`) removes the variable with `env -u ELECTRON_RUN_AS_NODE`. When you start Electron yourself,
 do the same:
 
 ```bash
@@ -125,13 +125,13 @@ env -u ELECTRON_RUN_AS_NODE ./node_modules/.bin/electron . path/to/report.pbix
 
 | Variable | Purpose |
 |---|---|
-| `LUMEN_SAMPLES_DIR` | Folder of Microsoft's public sample `.pbix` files; enables the real-data regression tests and the sample-file end-to-end journeys. |
-| `LUMEN_CORPUS_DIR` | Folder of your own PBIP projects to parse, round-trip and evaluate. Assertions are generic; never commit anything from it. |
-| `LUMEN_IT` | `1` runs the live connector tests against Docker containers. |
-| `LUMEN_PERF_STRICT` | `1` applies the strict 300 ms per-visual budget to the sample-file tests. |
+| `CELESTORY_SAMPLES_DIR` | Folder of Microsoft's public sample `.pbix` files; enables the real-data regression tests and the sample-file end-to-end journeys. |
+| `CELESTORY_CORPUS_DIR` | Folder of your own PBIP projects to parse, round-trip and evaluate. Assertions are generic; never commit anything from it. |
+| `CELESTORY_IT` | `1` runs the live connector tests against Docker containers. |
+| `CELESTORY_PERF_STRICT` | `1` applies the strict 300 ms per-visual budget to the sample-file tests. |
 | `WBI_BLOCK_CACHE` | `1` stops the app from decoding PBIP `.pbi/cache.abf` files. Use it when you open projects whose cached data must not be read. |
 | `WBI_CAPTURE`, `WBI_ROUTE`, `WBI_OPEN`, `WBI_SIZE`, `WBI_TIMEOUT` | Headless capture; normally set for you by `scripts/capture.sh`. |
-| `LUMEN_E2E_OUT` | Where end-to-end failure screenshots and logs go (default: a new temp folder). |
+| `CELESTORY_E2E_OUT` | Where end-to-end failure screenshots and logs go (default: a new temp folder). |
 
 The complete list, with defaults and the files that read each one, is in
 [Command line and environment variables](../reference/command-line-and-environment.md).
@@ -144,7 +144,7 @@ The complete list, with defaults and the files that read each one, is in
   used to check these steps.
 - `npm run dev` and `npm run build` both write to `out/`. A sweep or capture running at the same time uses that
   folder; the end-to-end suite builds into `out/e2e/` so it is not affected.
-- The app opened by `npm run dev` or `npm start` uses your real Electron profile (`~/.config/Lumen`): options, pane
+- The app opened by `npm run dev` or `npm start` uses your real Electron profile (`~/.config/Celestory`): options, pane
   layout and recent files. Captures and end-to-end runs use throwaway profiles.
 
 ## Related content

@@ -4,7 +4,7 @@
 
 > **Applies to:** Analysts · Developers
 
-This reference lists which DAX functions Lumen's DAX engine implements. Use it to check whether a measure written for Power BI Desktop evaluates in Lumen, and where results can differ.
+This reference lists which DAX functions Celestory's DAX engine implements. Use it to check whether a measure written for Power BI Desktop evaluates in Celestory, and where results can differ.
 
 > [!NOTE]
 > This page and its category pages are generated from the engine's function registry by `scripts/docs/gen-dax-function-support.gen.ts`. The comparison list is the table of contents of Microsoft's DAX function reference (<https://learn.microsoft.com/en-us/dax/toc.json>), retrieved on 2026-11-18; a function Microsoft added after that date is missing from these tables. To refresh both, run `node scripts/docs/gen-dax-m-fetch-microsoft-lists.mjs`, then `npx vitest run --config scripts/docs/gen-dax-m-connector.vitest.config.ts gen-dax`.
@@ -45,36 +45,36 @@ Categories follow Microsoft's reference.
 The engine also accepts 25 functions that the comparison list does not contain:
 
 - **Visual calculation**: functions Microsoft documents with visual calculations rather than in the DAX function list. They work only inside a visual calculation.
-- **Power BI internal**: functions that Power BI writes into its own generated queries; Lumen accepts them so that copied queries run.
-- **Lumen extension**: Excel-style functions the engine accepts but Microsoft's DAX reference does not document. Do not use them in a model you also open in Power BI Desktop: it is not expected to accept them.
+- **Power BI internal**: functions that Power BI writes into its own generated queries; Celestory accepts them so that copied queries run.
+- **Celestory extension**: Excel-style functions the engine accepts but Microsoft's DAX reference does not document. Do not use them in a model you also open in Power BI Desktop: it is not expected to accept them.
 
 | Function | Kind | Notes |
 |---|---|---|
-| ATAN2 | Lumen extension |  |
-| CHAR | Lumen extension |  |
-| CLEAN | Lumen extension |  |
-| CODE | Lumen extension |  |
+| ATAN2 | Celestory extension |  |
+| CHAR | Celestory extension |  |
+| CLEAN | Celestory extension |  |
+| CODE | Celestory extension |  |
 | COLLAPSE | Visual calculation | Visual calculations only. |
 | COLLAPSEALL | Visual calculation | Visual calculations only. |
-| CONCAT | Lumen extension |  |
-| DATEFROMPARTS | Lumen extension |  |
-| DISTINCTCOUNTX | Lumen extension |  |
+| CONCAT | Celestory extension |  |
+| DATEFROMPARTS | Celestory extension |  |
+| DISTINCTCOUNTX | Celestory extension |  |
 | EXPAND | Visual calculation | Visual calculations only. |
 | EXPANDALL | Visual calculation | Visual calculations only. |
 | FIRST | Visual calculation | Visual calculations only. |
 | ISATLEVEL | Visual calculation | Visual calculations only. |
-| KMEANSCLUSTERING | Lumen extension | Recognised, but always raises an error: Power BI computes clusters with its own algorithm. |
+| KMEANSCLUSTERING | Celestory extension | Recognised, but always raises an error: Power BI computes clusters with its own algorithm. |
 | LAST | Visual calculation | Visual calculations only. |
-| LTRIM | Lumen extension |  |
+| LTRIM | Celestory extension |  |
 | NEXT | Visual calculation | Visual calculations only. |
 | PREVIOUS | Visual calculation | Visual calculations only. |
-| RTRIM | Lumen extension |  |
-| STDEV | Lumen extension | Excel-style name; same as STDEV.S. |
-| STDEVA | Lumen extension | Excel-style name; same as STDEV.S. |
+| RTRIM | Celestory extension |  |
+| STDEV | Celestory extension | Excel-style name; same as STDEV.S. |
+| STDEVA | Celestory extension | Excel-style name; same as STDEV.S. |
 | TOPNSKIP | Power BI internal | Internal function that Power BI writes into generated visual queries. |
-| VAR | Lumen extension | Excel-style name; same as VAR.S. (As a keyword, VAR declares a variable.) |
-| VARA | Lumen extension | Excel-style name; same as VAR.S. |
-| XOR | Lumen extension |  |
+| VAR | Celestory extension | Excel-style name; same as VAR.S. (As a keyword, VAR declares a variable.) |
+| VARA | Celestory extension | Excel-style name; same as VAR.S. |
+| XOR | Celestory extension |  |
 
 ## Statements and keywords
 
@@ -86,7 +86,7 @@ The DAX editor's autocomplete offers 87 functions that the engine does not imple
 
 ## Related content
 
-- [DAX in Lumen](../dax/dax-in-lumen-overview.md)
+- [DAX in Celestory](../dax/dax-in-celestory-overview.md)
 - [Known differences from the Power BI engine](../dax/known-differences-from-the-power-bi-engine.md)
 - [Troubleshoot a measure](../dax/troubleshoot-a-measure.md)
 - [M function support](m-function-support.md)

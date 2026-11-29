@@ -190,7 +190,7 @@
   },
   "annotations": [
     {
-      "name": "Lumen_SampleData",
+      "name": "Celestory_SampleData",
       "value": "{\"query\":{\"queryState\":{\"Values\":{\"projections\":[{\"field\":{\"Column\":{\"Expression\":{\"SourceRef\":{\"Entity\":\"Streams\"}},\"Property\":\"Track\"}},\"queryRef\":\"Streams.Track\",\"nativeQueryRef\":\"Track\"}]}}}}"
     }
   ]

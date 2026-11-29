@@ -780,7 +780,7 @@ function resolveRelativeUncached(filter: SQFilter, nowDate: Date): SQFilter {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Date presets (Lumen extension for list / dropdown / between slicers on date fields)
+// Date presets (Celestory extension for list / dropdown / between slicers on date fields)
 // ---------------------------------------------------------------------------------------------
 
 export type DatePreset =

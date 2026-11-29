@@ -194,7 +194,7 @@ describe('drill-through', () => {
 })
 
 /** Corpus check: every filter card shape found in real PBIR reports converts without errors. */
-const corpus = process.env.LUMEN_CORPUS_DIR
+const corpus = process.env.CELESTORY_CORPUS_DIR
 describe.skipIf(!corpus)('corpus filter cards', () => {
   function* walk(dir: string): Generator<string> {
     for (const e of readdirSync(dir)) {

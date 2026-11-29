@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Lumen documentation: link check + PDF editions. Usage and requirements: scripts/docs/build-pdf.sh (and docs/STYLE.md).
+ * Celestory documentation: link check + PDF editions. Usage and requirements: scripts/docs/build-pdf.sh (and docs/STYLE.md).
  *
  * Pipeline per edition:
  *   1. article order: the sections' README.md tables (links in order of appearance); the combined edition follows the
@@ -19,6 +19,7 @@ import { tmpdir } from 'node:os'
 import { compactPdf } from './pdf-compact.mjs'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+for (const [k, v] of Object.entries(process.env)) if (k.startsWith('LUMEN_') && process.env[`CELESTORY_${k.slice(6)}`] === undefined) process.env[`CELESTORY_${k.slice(6)}`] = v
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(HERE, '../..')
@@ -31,17 +32,17 @@ const FONTS = join(ROOT, 'src/renderer/src/assets/fonts/selawik')
  * has no section hub page and lists its articles at the top level of its table of contents.
  */
 const EDITIONS = [
-  { id: 'get-started', file: 'lumen-get-started.pdf', title: 'Get started', sections: ['get-started'], audience: 'Creators · Analysts · Developers' },
-  { id: 'create-reports', file: 'lumen-create-reports.pdf', title: 'Create reports and visuals', sections: ['create-reports', 'visuals'], audience: 'Creators' },
-  { id: 'data-and-modeling', file: 'lumen-data-and-modeling.pdf', title: 'Data, modeling and DAX', sections: ['connect-and-transform', 'model-data', 'dax'], audience: 'Analysts' },
-  { id: 'files-and-compatibility', file: 'lumen-files-and-compatibility.pdf', title: 'Files and compatibility', sections: ['files-and-compatibility'], audience: 'Creators · Analysts · Developers' },
-  { id: 'developer', file: 'lumen-developer-guide.pdf', title: 'Developer guide', sections: ['developer'], audience: 'Developers' },
-  { id: 'reference', file: 'lumen-reference.pdf', title: 'Reference', sections: ['reference'], except: ['reference/format-properties'], audience: 'Creators · Analysts · Developers' },
+  { id: 'get-started', file: 'celestory-get-started.pdf', title: 'Get started', sections: ['get-started'], audience: 'Creators · Analysts · Developers' },
+  { id: 'create-reports', file: 'celestory-create-reports.pdf', title: 'Create reports and visuals', sections: ['create-reports', 'visuals'], audience: 'Creators' },
+  { id: 'data-and-modeling', file: 'celestory-data-and-modeling.pdf', title: 'Data, modeling and DAX', sections: ['connect-and-transform', 'model-data', 'dax'], audience: 'Analysts' },
+  { id: 'files-and-compatibility', file: 'celestory-files-and-compatibility.pdf', title: 'Files and compatibility', sections: ['files-and-compatibility'], audience: 'Creators · Analysts · Developers' },
+  { id: 'developer', file: 'celestory-developer-guide.pdf', title: 'Developer guide', sections: ['developer'], audience: 'Developers' },
+  { id: 'reference', file: 'celestory-reference.pdf', title: 'Reference', sections: ['reference'], except: ['reference/format-properties'], audience: 'Creators · Analysts · Developers' },
   // the generated Format pane property tables (~150 pages) get their own edition; the combined edition keeps them
-  { id: 'format-properties', file: 'lumen-format-properties.pdf', title: 'Format properties reference', sections: ['reference'], only: ['reference/format-properties'], audience: 'Creators · Developers' },
-  { id: 'troubleshooting', file: 'lumen-troubleshooting.pdf', title: 'Troubleshooting', sections: ['troubleshooting'], audience: 'Creators · Analysts · Developers' }
+  { id: 'format-properties', file: 'celestory-format-properties.pdf', title: 'Format properties reference', sections: ['reference'], only: ['reference/format-properties'], audience: 'Creators · Developers' },
+  { id: 'troubleshooting', file: 'celestory-troubleshooting.pdf', title: 'Troubleshooting', sections: ['troubleshooting'], audience: 'Creators · Analysts · Developers' }
 ]
-const COMBINED = { id: 'documentation', file: 'lumen-documentation.pdf', title: 'Complete documentation', audience: 'Creators · Analysts · Developers' }
+const COMBINED = { id: 'documentation', file: 'celestory-documentation.pdf', title: 'Complete documentation', audience: 'Creators · Analysts · Developers' }
 
 // ------------------------------------------------------------------------------------------------ arguments
 const args = process.argv.slice(2)
@@ -345,7 +346,7 @@ function editionHtml(edition, parts, withHub, work, info) {
   if (withHub) {
     const html = renderArticle('README.md', 'hub', 0, mapFile)
     body.push(`<section class="part hub" id="hub">${html}</section>`)
-    addPart('README.md', 'Lumen documentation')
+    addPart('README.md', 'Celestory documentation')
   }
   for (const p of parts) {
     if (p.bare) {
@@ -375,15 +376,15 @@ function editionHtml(edition, parts, withHub, work, info) {
     .map((t) => `<li class="toc-l${t.level}"><a href="#${t.id}">${escHtml(t.title)}</a></li>`)
     .join('')}</ol></nav>`
   const cover = `<section class="cover">
-    <div class="cover-brand">Lumen</div>
-    <div class="cover-kind">Lumen documentation</div>
+    <div class="cover-brand">Celestory</div>
+    <div class="cover-kind">Celestory documentation</div>
     <h1 class="cover-title">${escHtml(edition.title)}</h1>
     <div class="cover-audience">For ${escHtml(edition.audience)}</div>
     <div class="cover-meta">Built ${info.date} from commit ${escHtml(info.commit)}</div>
     <div class="cover-disclaimer">${escHtml(disclaimer)}</div>
   </section>`
   const css = readFileSync(join(HERE, 'pdf.css'), 'utf8')
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Lumen documentation: ${escHtml(edition.title)}</title>
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Celestory documentation: ${escHtml(edition.title)}</title>
 <style>${fontFaces()}\n${pandocHighlightCss()}\n${css}</style></head>
 <body>${cover}${tocHtml}${body.join('\n')}</body></html>`
 }
@@ -434,7 +435,7 @@ function main() {
   for (const w of warnings) console.warn(`warning: ${w}`)
 
   mkdirSync(opt.out, { recursive: true })
-  const work = mkdtempSync(join(tmpdir(), 'lumen-docs-pdf-'))
+  const work = mkdtempSync(join(tmpdir(), 'celestory-docs-pdf-'))
   const info = gitInfo()
   const jobs = []
   for (const p of wanted) {
@@ -445,7 +446,7 @@ function main() {
     const html = editionHtml(p.edition, p.parts, p.withHub, work, info)
     const htmlPath = join(work, `${p.edition.id}.html`)
     writeFileSync(htmlPath, html)
-    jobs.push({ html: htmlPath, pdf: join(opt.out, p.edition.file), footer: p.withHub ? 'Lumen documentation' : `Lumen documentation · ${p.edition.title}` })
+    jobs.push({ html: htmlPath, pdf: join(opt.out, p.edition.file), footer: p.withHub ? 'Celestory documentation' : `Celestory documentation · ${p.edition.title}` })
   }
   const jobsFile = join(work, 'jobs.json')
   writeFileSync(jobsFile, JSON.stringify(jobs))
@@ -457,8 +458,8 @@ function main() {
   const env = { ...process.env }
   delete env.ELECTRON_RUN_AS_NODE
   const hasXvfb = spawnSync('sh', ['-c', 'command -v xvfb-run'], { encoding: 'utf8' }).status === 0
-  const cmd = hasXvfb && !process.env.LUMEN_DOCS_USE_DISPLAY ? 'xvfb-run' : electron
-  const cmdArgs = hasXvfb && !process.env.LUMEN_DOCS_USE_DISPLAY ? ['-a', electron, join(HERE, 'pdf-print.cjs'), jobsFile] : [join(HERE, 'pdf-print.cjs'), jobsFile]
+  const cmd = hasXvfb && !process.env.CELESTORY_DOCS_USE_DISPLAY ? 'xvfb-run' : electron
+  const cmdArgs = hasXvfb && !process.env.CELESTORY_DOCS_USE_DISPLAY ? ['-a', electron, join(HERE, 'pdf-print.cjs'), jobsFile] : [join(HERE, 'pdf-print.cjs'), jobsFile]
   const r = spawnSync(cmd, cmdArgs, { env, stdio: 'inherit' })
   if (r.status !== 0) die(`printing failed (exit ${r.status})`)
 

@@ -2,7 +2,7 @@
  * PBIR -> legacy report layout (the PBIX / PBIT `Report/Layout` part): the inverse of `legacy.ts`.
  *
  * Power BI Desktop still writes `Report/Layout` inside `.pbix` / `.pbit` packages unless the PBIR preview is on, and
- * every Desktop version reads it, so packages written by Lumen carry the report in this form (see
+ * every Desktop version reads it, so packages written by Celestory carry the report in this form (see
  * docs/developer/file-format-io.md). The mapping mirrors `convertLegacyLayout` key by key:
  *   pages/<name>/page.json        -> sections[] (ordinal = page order; config / filters as JSON *strings*)
  *   visual.json                   -> visualContainers[] (x/y/z/width/height/tabOrder + config string + filters string)
@@ -14,7 +14,7 @@
  *   enum names (howCreated, displayOption, interaction types, settings, resource types) -> Desktop's numbers
  *
  * `base` (optional) is the layout the report was read from. Objects whose PBIR conversion is unchanged are then
- * written back exactly as they were (including Desktop's cached `query` / `dataTransforms`), and keys Lumen does not
+ * written back exactly as they were (including Desktop's cached `query` / `dataTransforms`), and keys Celestory does not
  * model (ids, `linguisticSchemaSyncVersion`, unknown settings, pod ids, ...) are carried over on changed objects. A
  * changed visual drops its cached `query` / `dataTransforms` / `queryHash`: Desktop regenerates them (most visuals in
  * files saved by current Desktop carry none).
@@ -261,7 +261,7 @@ function visualToLegacy(v: { name: string; json: J; mobile?: J }, base: J | unde
   cfg.layouts = layouts
   if (j.visual) {
     const baseSv: J = baseCfg.singleVisual ?? {}
-    // carry keys Lumen does not model (e.g. newer Desktop settings) over from the source container
+    // carry keys Celestory does not model (e.g. newer Desktop settings) over from the source container
     const extra = without(baseSv, [...HANDLED_SINGLE_VISUAL_KEYS, 'display'])
     cfg.singleVisual = { ...singleVisualToLegacy(j.visual, j.isHidden === true, diagnostics, where), ...extra }
   } else if (j.visualGroup) {
@@ -491,7 +491,7 @@ export function reportToLegacyLayout(doc: ReportDocument, base?: J): LegacyLayou
   else if (baseCfg.filterSortOrder !== undefined && !r.filterConfig?.filterSortOrder) out.filterSortOrder = baseCfg.filterSortOrder
   if (r.slowDataSourceSettings) out.slowDataSourceSettings = r.slowDataSourceSettings
   if (r.dataSourceVariables) out.dataSourceVariables = r.dataSourceVariables
-  // bookmarks unchanged -> keep Desktop's original objects (they may carry keys Lumen does not model)
+  // bookmarks unchanged -> keep Desktop's original objects (they may carry keys Celestory does not model)
   if (baseConv && deepEqual(baseConv.bookmarks, doc.bookmarks) && deepEqual(baseConv.bookmarksMeta, doc.bookmarksMeta) && baseCfg.bookmarks) out.bookmarks = baseCfg.bookmarks
   const unknownReport = Object.keys(r).filter(
     (k) => !['$schema', 'themeCollection', 'filterConfig', 'objects', 'publicCustomVisuals', 'resourcePackages', 'dataSourceVariables', 'settings', 'slowDataSourceSettings'].includes(k)

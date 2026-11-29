@@ -41,7 +41,7 @@ describe('DuckDB.Database on a database file', () => {
   let file: string
   beforeAll(async () => {
     h = harness()
-    dir = mkdtempSync(join(tmpdir(), 'lumen-duck-'))
+    dir = mkdtempSync(join(tmpdir(), 'celestory-duck-'))
     file = join(dir, 'shop.duckdb')
     await createDatabase(file, [
       'CREATE TABLE orders (id INTEGER, region VARCHAR, amount DECIMAL(10, 2), placed DATE, ordered_at TIMESTAMP, paid BOOLEAN, tags VARCHAR[])',
@@ -142,7 +142,7 @@ describe('DuckDB.Database on a lakehouse folder', () => {
   let dir: string
   beforeAll(async () => {
     h = harness()
-    dir = mkdtempSync(join(tmpdir(), 'lumen-duck-lh-'))
+    dir = mkdtempSync(join(tmpdir(), 'celestory-duck-lh-'))
     const table = join(dir, 'Tables', 'sales')
     mkdirSync(join(table, '_delta_log'), { recursive: true })
     mkdirSync(join(table, 'region=North'), { recursive: true })
@@ -206,7 +206,7 @@ describe('DuckDB.Database on a lakehouse folder', () => {
 let gen = ''
 let generated = false
 try {
-  gen = mkdtempSync(join(tmpdir(), 'lumen-duck-gen-'))
+  gen = mkdtempSync(join(tmpdir(), 'celestory-duck-gen-'))
   execFileSync('node', ['datasets/src/node/cli.ts', 'generate', 'starlite', '--scale', 'tiny', '--out', gen], { stdio: 'pipe', timeout: 120_000 })
   generated = true
 } catch {

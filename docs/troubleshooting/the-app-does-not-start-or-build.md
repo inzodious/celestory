@@ -2,36 +2,36 @@
 
 > **Applies to:** Creators · Analysts · Developers
 
-This article helps when Lumen does not start, the build fails, or Electron behaves strangely. Most cases come down
+This article helps when Celestory does not start, the build fails, or Electron behaves strangely. Most cases come down
 to the Node.js version, an environment variable, or missing dependencies.
 
-## Nothing happens when you start Lumen from the menu
+## Nothing happens when you start Celestory from the menu
 
-The menu entry runs `scripts/lumen.sh`, which rebuilds Lumen when the sources changed (see
+The menu entry runs `scripts/celestory.sh`, which rebuilds Celestory when the sources changed (see
 [What the launcher does](../get-started/install-on-linux.md#what-the-launcher-does-when-it-starts)). If the build
 fails, the launcher stops before any window appears.
 
 1. Look for a desktop notification: "Building needs Node.js 20 or newer (found …)" or
-   "Build failed — see /tmp/lumen-build.log". Notifications need `notify-send`; without it the failure is silent.
+   "Build failed — see /tmp/celestory-build.log". Notifications need `notify-send`; without it the failure is silent.
 2. Open the build log:
 
    ```bash
-   less /tmp/lumen-build.log
+   less /tmp/celestory-build.log
    ```
 
 3. Run the launcher from a terminal to see its output directly:
 
    ```bash
-   scripts/lumen.sh
+   scripts/celestory.sh
    ```
 
 > [!NOTE]
-> `/tmp/lumen-build.log` is overwritten by each build the launcher runs, and your system may clear `/tmp` at
+> `/tmp/celestory-build.log` is overwritten by each build the launcher runs, and your system may clear `/tmp` at
 > restart.
 
 ## The build fails: Node.js is too old
 
-Lumen's build tools need **Node.js 20.19 or later**.
+Celestory's build tools need **Node.js 20.19 or later**.
 
 1. Check the version that the build uses:
 
@@ -50,13 +50,13 @@ Lumen's build tools need **Node.js 20.19 or later**.
 
 ## Electron starts as Node.js, or "Cannot find module" from electron
 
-Symptom: running the `electron` binary prints a Node.js prompt or treats `.` as a script, or Lumen exits at once
+Symptom: running the `electron` binary prints a Node.js prompt or treats `.` as a script, or Celestory exits at once
 with an error about Electron APIs being undefined.
 
 Cause: the environment variable `ELECTRON_RUN_AS_NODE=1` is set. Visual Studio Code sets it in its integrated
 terminals. It makes Electron behave as plain Node.js.
 
-Fix: use the npm scripts (`npm run dev`, `npm start`) or the repository scripts (`scripts/lumen.sh`,
+Fix: use the npm scripts (`npm run dev`, `npm start`) or the repository scripts (`scripts/celestory.sh`,
 `scripts/capture.sh`, `e2e/run.sh`), which remove the variable. When you run Electron yourself, remove it:
 
 ```bash
@@ -77,23 +77,23 @@ Fix: run `npm install` in the repository folder. After `git pull`, run it again 
 ## The window opens but stays blank or shows an error
 
 1. Open the developer tools with Ctrl+Shift+I (or F12) and look at the **Console** tab.
-2. Delete Lumen's settings to rule out a damaged preference (this also clears the recent-files list):
+2. Delete Celestory's settings to rule out a damaged preference (this also clears the recent-files list):
 
    ```bash
-   mv ~/.config/Lumen ~/.config/Lumen.bak
+   mv ~/.config/Celestory ~/.config/Celestory.bak
    ```
 
-3. Start Lumen again. If it works, the old settings were the cause.
+3. Start Celestory again. If it works, the old settings were the cause.
 
-## Lumen starts on a headless machine or over SSH
+## Celestory starts on a headless machine or over SSH
 
-Lumen is a desktop application and needs a display. For screenshots, tests and report sweeps without a display,
+Celestory is a desktop application and needs a display. For screenshots, tests and report sweeps without a display,
 the repository's scripts use `xvfb-run` (package `xvfb`) when it is installed. See
 [Command line and environment variables](../reference/command-line-and-environment.md).
 
 ## Related content
 
-- [Install Lumen on Linux](../get-started/install-on-linux.md)
+- [Install Celestory on Linux](../get-started/install-on-linux.md)
 - [Command line and environment variables](../reference/command-line-and-environment.md)
 - [Scripts reference](../reference/scripts.md)
 - [Frequently asked questions](faq.md)

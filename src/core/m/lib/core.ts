@@ -225,7 +225,7 @@ export function installCore(lib: Library): void {
   });
   lib.def("List.Sort", "list, ?comparisonCriteria", ([l, c]) => {
     const desc = c === 1;
-    if (c !== null && c !== 0 && c !== 1) throw new MError("Expression.Error", "List.Sort: only Order.Ascending / Order.Descending are supported in Lumen yet.");
+    if (c !== null && c !== 0 && c !== 1) throw new MError("Expression.Error", "List.Sort: only Order.Ascending / Order.Descending are supported in Celestory yet.");
     return MList.of([...list(l!).values()].sort((a, b) => valueCompare(a, b) * (desc ? -1 : 1)));
   });
   lib.def("List.Dates", "start, count, step", ([s, c, st]) => {
@@ -370,7 +370,7 @@ export function installCore(lib: Library): void {
   lib.def("Value.NativeQuery", "target, query, ?parameters, ?options", () => {
     throw new MError(
       "Expression.Error",
-      "Value.NativeQuery is not supported in Lumen yet: Parity doesn't send native SQL to the endpoint. Navigate with Source{[Schema=\"...\", Item=\"...\"]}[Data] and filter with Table.SelectRows instead.",
+      "Value.NativeQuery is not supported in Celestory yet: Parity doesn't send native SQL to the endpoint. Navigate with Source{[Schema=\"...\", Item=\"...\"]}[Data] and filter with Table.SelectRows instead.",
     );
   });
 

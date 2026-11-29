@@ -11,7 +11,7 @@ import {
 import { useApp } from '../../state/store'
 import { useShell, type BackstagePage } from '../shellState'
 import { APP_NAME } from '../brand'
-import { LumenLogo } from '../Logo'
+import { CelestoryLogo } from '../Logo'
 import { RecentList } from '../RecentList'
 import { cx } from '../ui/cx'
 import { closeProject, loadSampleProject, newReport, openFileDialog, openFolderDialog, save, saveAs } from '../commands'
@@ -164,7 +164,7 @@ function SaveAsPage({ run }: { run: Run }) {
   const fromPbix = project?.source.kind === 'pbix' || project?.source.kind === 'pbit'
   return (
     <Page title="Save as">
-      {fromPbix && <p className="wbi-bs-note">Saving a .pbix keeps the file's data model when Lumen can (experimental: not yet verified in Power BI Desktop). A Power BI project (PBIP) or a {APP_NAME} bundle always works.</p>}
+      {fromPbix && <p className="wbi-bs-note">Saving a .pbix keeps the file's data model when Celestory can (experimental: not yet verified in Power BI Desktop). A Power BI project (PBIP) or a {APP_NAME} bundle always works.</p>}
       <div className="wbi-bs-list">
         <Tile icon={<FolderZipRegular fontSize={32} />} title="Power BI project (.pbip)" desc="Report (PBIR) + semantic model (TMDL) folders — opens in Power BI Desktop, works with Git" onClick={run(() => saveAs('pbip'))} />
         <Tile icon={<ArchiveRegular fontSize={32} />} title={`${APP_NAME} bundle (.wbi)`} desc="Single file: the PBIP project plus the cached data, so it opens without a refresh" onClick={run(() => saveAs('wbi'))} />
@@ -208,7 +208,7 @@ function AboutPage() {
   return (
     <Page title="About">
       <div className="wbi-bs-about">
-        <LumenLogo size={64} />
+        <CelestoryLogo size={64} />
         <div>
           <div className="wbi-bs-about__name">{APP_NAME}</div>
           <div className="wbi-muted">Version {version}</div>

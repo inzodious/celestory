@@ -88,7 +88,7 @@ export interface UserOptions {
   autoRecovery: boolean
 }
 
-const OPTIONS_KEY = 'lumen.options'
+const OPTIONS_KEY = 'celestory.options'
 
 export const DEFAULT_OPTIONS: UserOptions = {
   locale: 'en-US',
@@ -126,7 +126,7 @@ function loadPanes(): Record<PaneId, PaneState> {
     animation: { open: false, collapsed: false, width: 300 }
   }
   try {
-    const saved = JSON.parse(localStorage.getItem('lumen.panes') ?? 'null')
+    const saved = JSON.parse(localStorage.getItem('celestory.panes') ?? 'null')
     if (saved && typeof saved === 'object') for (const k of PANE_ORDER) if (saved[k]) def[k] = { ...def[k], ...saved[k] }
   } catch {
     /* defaults */
@@ -189,7 +189,7 @@ export const useShell = create<ShellState>()((set, get) => ({
     const panes = { ...get().panes, [id]: { ...get().panes[id], ...patch } }
     set({ panes })
     try {
-      localStorage.setItem('lumen.panes', JSON.stringify(panes))
+      localStorage.setItem('celestory.panes', JSON.stringify(panes))
     } catch {
       /* ignore */
     }

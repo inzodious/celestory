@@ -1,12 +1,12 @@
 /** Canvas snapping: dragging a visual next to two others shows the equal-spacing guide and the drop snaps. */
 import { describe, expect, it } from 'vitest'
-import { useLumen, lumenEval, waitIdle, deselectAll } from './harness'
+import { useCelestory, celestoryEval, waitIdle, deselectAll } from './harness'
 
 describe('snapping', () => {
-  const lumen = useLumen({ route: { sample: '1' } })
+  const celestory = useCelestory({ route: { sample: '1' } })
 
   it('shows equal-spacing guides while dragging and snaps the drop position', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     await page.evaluate(() => (document.body.dataset.wbiReady = '0'))
     await page.locator('.wbi-tab-add').click()
     await waitIdle(page)
@@ -15,7 +15,7 @@ describe('snapping', () => {
       await deselectAll(page).catch(() => undefined)
       await page.getByRole('listbox', { name: 'Visual types' }).getByRole('option', { name: /^Card/ }).first().click()
     }
-    const names = await lumenEval(page, (l) => {
+    const names = await celestoryEval(page, (l) => {
       const s = l.useApp.getState()
       const pg = s.project!.report!.pages.find((p) => p.name === s.activePage)!
       const ns = pg.visuals.map((v) => v.name)
@@ -32,7 +32,7 @@ describe('snapping', () => {
       return ns
     })
     expect(names.length).toBe(3)
-    const scale = await lumenEval(page, (l) => l.useApp.getState().canvasScale)
+    const scale = await celestoryEval(page, (l) => l.useApp.getState().canvasScale)
     const c = page.locator(`.wbi-page [data-visual="${names[2]}"]`)
     const box = (await c.boundingBox())!
     // grab C by its middle and move it so it lands at ~(703, 102): 3 px past an equal gap of 100, 2 px below the row
@@ -50,7 +50,7 @@ describe('snapping', () => {
     expect(await page.locator('.wbi-page .wbi-guide').count()).toBeGreaterThan(0)
     await page.mouse.up()
     // dropped exactly at the equal-spacing / aligned position
-    const pos = await lumenEval(
+    const pos = await celestoryEval(
       page,
       (l, n) => {
         const s = l.useApp.getState()
@@ -63,7 +63,7 @@ describe('snapping', () => {
     await expect.poll(() => page.locator('.wbi-page .wbi-spacing').count()).toBe(0)
     // one undo step restores the original position
     await page.getByRole('button', { name: 'Undo', exact: true }).click()
-    const back = await lumenEval(
+    const back = await celestoryEval(
       page,
       (l, n) => {
         const s = l.useApp.getState()

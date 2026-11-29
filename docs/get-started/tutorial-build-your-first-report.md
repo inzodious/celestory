@@ -16,13 +16,13 @@ In this tutorial you learn how to:
 
 ## Prerequisites
 
-- Lumen is installed and starts. See [Install Lumen on Linux](install-on-linux.md).
+- Celestory is installed and starts. See [Install Celestory on Linux](install-on-linux.md).
 - You know where the panes are. If not, skim the [tour of the interface](tour-of-the-interface.md) first.
 
 ## Open the sample report
 
-1. Start Lumen.
-2. On the **Welcome to Lumen** screen, select **Try a sample**. (If the welcome screen is closed, select
+1. Start Celestory.
+2. On the **Welcome to Celestory** screen, select **Try a sample**. (If the welcome screen is closed, select
    **File > New > Sample report**.)
 
 The **Sample - Sales** report opens on its **Overview** page. Its model has a `Sales` fact table, the dimension
@@ -33,7 +33,7 @@ display folders.
 
 1. Select the **+** button to the right of the page tabs.
 
-   Lumen adds an empty page named **Page 4** after the current page and switches to it.
+   Celestory adds an empty page named **Page 4** after the current page and switches to it.
 
 2. Double-click the new tab, type `My first page` and press Enter.
 
@@ -49,7 +49,7 @@ display folders.
    An empty column chart appears on the page, selected, and the pane shows its field wells: **X-axis**, **Y-axis**,
    **Legend**, **Small multiples** and **Tooltips**.
 
-3. In the **Data** pane, expand **Product** and select the check box next to **Category**. Lumen puts the column on
+3. In the **Data** pane, expand **Product** and select the check box next to **Category**. Celestory puts the column on
    the **X-axis** well.
 4. Expand **_Measures**, then the **Sales** folder, and drag **Total Sales** onto the **Y-axis** well.
 
@@ -106,14 +106,14 @@ The sample report was not opened from a file, so the first save asks where to pu
 1. Select **File > Save as** and then **Power BI project (.pbip)**, or press Ctrl+Shift+S.
 2. Choose a folder, type the name `My first report` and select **Save**.
 
-Lumen writes `My first report.pbip`, a `My first report.Report` folder and a `My first report.SemanticModel` folder
+Celestory writes `My first report.pbip`, a `My first report.Report` folder and a `My first report.SemanticModel` folder
 into the folder you chose, and confirms with "Saved to …". The asterisk disappears from the window title.
 
 > [!IMPORTANT]
 > A PBIP project contains the report and the model definition, not the data. When you open
-> `My first report.pbip` again, Lumen shows the **No data loaded** notice: the sample's data was generated in memory
+> `My first report.pbip` again, Celestory shows the **No data loaded** notice: the sample's data was generated in memory
 > and is not part of the project. Select **Use sample data** to fill it with generated values, or save as a
-> `.wbi` bundle instead (**File > Save as > Lumen bundle (.wbi)**), which keeps the data. See
+> `.wbi` bundle instead (**File > Save as > Celestory bundle (.wbi)**), which keeps the data. See
 > [Save your work and file types](save-and-file-types.md).
 
 ## Clean up

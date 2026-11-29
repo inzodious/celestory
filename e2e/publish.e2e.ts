@@ -1,6 +1,6 @@
 /**
  * File ▸ Publish: publish the sample report to a folder and a zip, then open the published site in a browser window.
- * `LUMEN_E2E_SHOTS=<dir>` additionally saves screenshots of the Publish dialog and the published dashboard.
+ * `CELESTORY_E2E_SHOTS=<dir>` additionally saves screenshots of the Publish dialog and the published dashboard.
  */
 import { describe, expect, it } from 'vitest'
 import { createServer, type Server } from 'node:http'
@@ -10,10 +10,10 @@ import { extname, join, normalize } from 'node:path'
 import { unzipSync } from 'fflate'
 import type { Page } from 'playwright-core'
 // @ts-expect-error plain ES module without types (server/ runs on Node alone)
-import { createLumenServer } from '../server/server.mjs'
-import { useLumen, stubOpenDialog, stubSaveDialog, untilNode, rendererErrors } from './harness'
+import { createCelestoryServer } from '../server/server.mjs'
+import { useCelestory, stubOpenDialog, stubSaveDialog, untilNode, rendererErrors } from './harness'
 
-const SHOTS = process.env['LUMEN_E2E_SHOTS'] ?? ''
+const SHOTS = process.env['CELESTORY_E2E_SHOTS'] ?? ''
 
 const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.woff': 'font/woff', '.wasm': 'application/wasm' }
 
@@ -44,10 +44,10 @@ async function openPublish(page: Page): Promise<ReturnType<Page['getByRole']>> {
 }
 
 describe('publish dashboard', () => {
-  const lumen = useLumen({ route: { sample: '1' } })
+  const celestory = useCelestory({ route: { sample: '1' } })
 
   it('publishes to a folder that a web server serves as an interactive dashboard', async () => {
-    const { page, app, tmp } = lumen()
+    const { page, app, tmp } = celestory()
     const dlg = await openPublish(page)
     await expect.poll(() => dlg.locator('.wbi-pub__summary').innerText()).toMatch(/tables?, [\d,]+ rows/)
     await expect(dlg.locator('.wbi-pub__motion').innerText()).resolves.toMatch(/^Visuals animate on load and when filters change; pages switch without a transition/)
@@ -57,11 +57,11 @@ describe('publish dashboard', () => {
     const site = join(tmp, 'site')
     await stubOpenDialog(app, [site])
     await dlg.getByRole('button', { name: 'Publish', exact: true }).click()
-    await untilNode(() => existsSync(join(site, 'report.wbi')) && existsSync(join(site, 'index.html')) && existsSync(join(site, 'lumen-publish.json')), 60_000, 'published site')
-    const manifest = JSON.parse(readFileSync(join(site, 'lumen-publish.json'), 'utf8'))
-    expect(manifest).toMatchObject({ format: 'lumen-publish', title: 'Sales dashboard', bundle: 'report.wbi' })
+    await untilNode(() => existsSync(join(site, 'report.wbi')) && existsSync(join(site, 'index.html')) && existsSync(join(site, 'celestory-publish.json')), 60_000, 'published site')
+    const manifest = JSON.parse(readFileSync(join(site, 'celestory-publish.json'), 'utf8'))
+    expect(manifest).toMatchObject({ format: 'celestory-publish', title: 'Sales dashboard', bundle: 'report.wbi' })
     expect(manifest.pages.length).toBeGreaterThan(0)
-    // the sample report keeps Lumen's default motion: visuals animate, no page transitions
+    // the sample report keeps Celestory's default motion: visuals animate, no page transitions
     expect(manifest.motion).toEqual({ animate: true, transitions: [] })
 
     const { url, server } = await serve(site)
@@ -99,7 +99,7 @@ describe('publish dashboard', () => {
   })
 
   it('publishes a zip with the site at its root', async () => {
-    const { page, app, tmp } = lumen()
+    const { page, app, tmp } = celestory()
     const dlg = await openPublish(page)
     await dlg.getByRole('radio', { name: 'Zip file' }).click()
     const target = join(tmp, 'dashboard.zip')
@@ -107,12 +107,12 @@ describe('publish dashboard', () => {
     await dlg.getByRole('button', { name: 'Publish', exact: true }).click()
     await untilNode(() => existsSync(target) && statSync(target).size > 10_000, 60_000, 'zip')
     const names = Object.keys(unzipSync(new Uint8Array(readFileSync(target))))
-    expect(names).toEqual(expect.arrayContaining(['index.html', 'report.wbi', 'lumen-publish.json']))
+    expect(names).toEqual(expect.arrayContaining(['index.html', 'report.wbi', 'celestory-publish.json']))
     expect(names.some((n) => n.startsWith('assets/') && n.endsWith('.js'))).toBe(true)
   })
 
   it('saves a hosted destination without showing its token again, and removes it', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     let dlg = await openPublish(page)
     await dlg.getByRole('button', { name: 'Add destination' }).click()
     const ed = page.getByRole('dialog', { name: 'Add destination' })
@@ -141,10 +141,10 @@ describe('publish dashboard', () => {
     await dlg.getByRole('button', { name: 'Cancel', exact: true }).click()
   })
 
-  it('publishes to a Lumen Server behind a password', async () => {
-    const { page, app } = lumen()
+  it('publishes to a Celestory Server behind a password', async () => {
+    const { page, app } = celestory()
     const token = 'e2e-token-0123456789abcdef'
-    const server: Server = createLumenServer({ dataDir: mkdtempSync(join(tmpdir(), 'lumen-e2e-srv-')), token })
+    const server: Server = createCelestoryServer({ dataDir: mkdtempSync(join(tmpdir(), 'celestory-e2e-srv-')), token })
     await new Promise<void>((r) => server.listen(0, '127.0.0.1', r))
     const addr = server.address()
     const base = `http://127.0.0.1:${typeof addr === 'object' && addr ? addr.port : 0}`
@@ -153,7 +153,7 @@ describe('publish dashboard', () => {
       await dlg.getByRole('button', { name: 'Add destination' }).click()
       const ed = page.getByRole('dialog', { name: 'Add destination' })
       await ed.getByRole('button', { name: /GitHub Pages/ }).click()
-      await page.getByRole('option', { name: 'Lumen Server' }).click()
+      await page.getByRole('option', { name: 'Celestory Server' }).click()
       expect(await ed.getByRole('button', { name: 'Sign in with Google' }).isDisabled()).toBe(true)
       await ed.getByLabel('Name').fill('Home server')
       await ed.getByLabel('Server address').fill(base)
@@ -163,7 +163,7 @@ describe('publish dashboard', () => {
       await expect.poll(() => dlg.getByRole('radio', { name: 'Home server' }).getAttribute('aria-checked')).toBe('true')
       await dlg.getByLabel('Dashboard name').fill('sales-e2e')
       await dlg.getByRole('button', { name: 'Check connection' }).click()
-      await expect.poll(() => dlg.locator('.wbi-pub__ok').innerText().catch(() => '')).toMatch(/Connected to Lumen Server/)
+      await expect.poll(() => dlg.locator('.wbi-pub__ok').innerText().catch(() => '')).toMatch(/Connected to Celestory Server/)
       expect(await dlg.getByRole('radio', { name: 'Only approved Google accounts' }).count()).toBe(1)
       await dlg.getByRole('radio', { name: 'People with a password' }).click()
       expect(await dlg.getByRole('button', { name: 'Publish', exact: true }).isDisabled()).toBe(true)

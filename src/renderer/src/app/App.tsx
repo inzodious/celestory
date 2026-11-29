@@ -17,7 +17,7 @@
  * start=1 (start screen) · tab=<ribbon tab id> · notice=1 (missing-data bar) · field=Table.Column|Table.[Measure] ·
  * export=pdf|pptx|png|html&exportPath=/abs[&pngScale=2] (scripted export) · simdrag=<visual|type#n>:<dx>,<dy>[:<handle>]
  * (canvas: show the smart guides of a simulated drag) · page=<name|n> · perf=1 (record Performance analyzer + refresh) ·
- * mobile=1|auto (mobile layout, report/mobile) · e2e=1 (window.__lumen test hooks, app/e2eHooks.ts) · cf=<object>.<prop>[@queryRef][&cfStyle=rules] (fx dialog, panes/visualizations/cf)
+ * mobile=1|auto (mobile layout, report/mobile) · e2e=1 (window.__celestory test hooks, app/e2eHooks.ts) · cf=<object>.<prop>[@queryRef][&cfStyle=rules] (fx dialog, panes/visualizations/cf)
  */
 import { useEffect, useRef } from 'react'
 import '../visuals'
@@ -57,7 +57,7 @@ import { runScriptedPackageSave } from './savePackage'
 
 registerStandardTabs()
 mirrorStoreBusy()
-// end-to-end tests (e2e/harness.ts): expose stores + error log on window.__lumen
+// end-to-end tests (e2e/harness.ts): expose stores + error log on window.__celestory
 if (typeof window !== 'undefined' && parseHash(window.location.hash).params.get('e2e') === '1') installE2EHooks()
 // busy from the first moment the renderer runs until launch() finished opening/applying the route (see readiness.ts)
 const releaseLaunch = holdBusy('launch')

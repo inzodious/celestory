@@ -42,7 +42,7 @@ function fakeFetch(routes: Route[]): { ctx: DeployContext; calls: Call[]; progre
 const enc = (s: string) => new TextEncoder().encode(s)
 
 function site(): SiteFiles {
-  return { 'index.html': enc('<html>'), 'assets/app-1.js': enc('js'), 'report.wbi': enc('wbi'), 'lumen-publish.json': enc('{}') }
+  return { 'index.html': enc('<html>'), 'assets/app-1.js': enc('js'), 'report.wbi': enc('wbi'), 'celestory-publish.json': enc('{}') }
 }
 
 function dest(kind: DestinationEntry['kind'], settings: Record<string, string>, secrets: Record<string, string> = { token: 't0k' }): DestinationEntry {
@@ -112,7 +112,7 @@ describe('GitHub Pages', () => {
         ['dashboards/sales/assets/app-0.js', true],
         ['dashboards/sales/assets/app-1.js', false],
         ['dashboards/sales/index.html', false],
-        ['dashboards/sales/lumen-publish.json', false],
+        ['dashboards/sales/celestory-publish.json', false],
         ['dashboards/sales/report.wbi', false]
       ].sort()
     )
@@ -163,7 +163,7 @@ describe('Netlify', () => {
     expect(f.calls.find((c) => c.method === 'POST' && c.url.endsWith('/api/v1/sites'))!.body).toEqual({ name: 'sales' })
     const upload = f.calls.find((c) => c.url.endsWith('/deploys') && c.method === 'POST')!
     expect(upload.headers['content-type']).toBe('application/zip')
-    expect(Object.keys(unzipSync(upload.body as Uint8Array)).sort()).toEqual(['assets/app-1.js', 'index.html', 'lumen-publish.json', 'report.wbi'])
+    expect(Object.keys(unzipSync(upload.body as Uint8Array)).sort()).toEqual(['assets/app-1.js', 'celestory-publish.json', 'index.html', 'report.wbi'])
     expect(polls).toBe(2)
   })
 
@@ -200,7 +200,7 @@ describe('Cloudflare Pages', () => {
     expect(deploy.headers.authorization).toBe('Bearer t0k')
     const manifest = JSON.parse(String((deploy.body as FormData).get('manifest')))
     expect(manifest['/report.wbi']).toBe(known)
-    expect(Object.keys(manifest).sort()).toEqual(['/assets/app-1.js', '/index.html', '/lumen-publish.json', '/report.wbi'])
+    expect(Object.keys(manifest).sort()).toEqual(['/assets/app-1.js', '/celestory-publish.json', '/index.html', '/report.wbi'])
   })
 })
 
@@ -208,7 +208,7 @@ describe('destination store', () => {
   const cipher = { available: () => true, encrypt: (s: string) => Buffer.from(`enc:${s}`), decrypt: (b: Buffer) => b.toString().slice(4) }
 
   it('keeps secrets encrypted on disk and out of what the renderer sees', () => {
-    const file = join(mkdtempSync(join(tmpdir(), 'lumen-dest-')), 'd.json')
+    const file = join(mkdtempSync(join(tmpdir(), 'celestory-dest-')), 'd.json')
     const s = new DestinationStore(file, cipher, () => 5)
     const info = s.set({ kind: 'github-pages', name: ' Pages ', settings: { owner: 'joe', repo: ' dash ', branch: '' }, secrets: { token: 'ghp_secret' } })
     expect(info).toMatchObject({ name: 'Pages', settings: { owner: 'joe', repo: 'dash' }, secrets: ['token'] })
@@ -225,7 +225,7 @@ describe('destination store', () => {
   })
 
   it('keeps secrets for the session only without a keyring', () => {
-    const file = join(mkdtempSync(join(tmpdir(), 'lumen-dest-')), 'd.json')
+    const file = join(mkdtempSync(join(tmpdir(), 'celestory-dest-')), 'd.json')
     const s = new DestinationStore(file, { ...cipher, available: () => false })
     const info = s.set({ kind: 'netlify', name: 'N', settings: {}, secrets: { token: 'nfp_x' } })
     expect(s.get(info.id)!.secrets.token).toBe('nfp_x')

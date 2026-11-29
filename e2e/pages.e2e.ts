@@ -4,14 +4,14 @@
  */
 import { describe, expect, it } from 'vitest'
 import type { Page } from 'playwright-core'
-import { useLumen, goToPage, lumenEval, waitIdle, settle, visualStatuses, expectAllRendered, escapeRe } from './harness'
+import { useCelestory, goToPage, celestoryEval, waitIdle, settle, visualStatuses, expectAllRendered, escapeRe } from './harness'
 
 /** Display names of the page tabs, in order. */
 const tabNames = (page: Page) => page.locator('.wbi-tabs [role="tab"] .wbi-tab-label').allInnerTexts()
 
 /** Visual types (sorted) and display name of a page, from the document. */
 async function pageSummary(page: Page, displayName: string): Promise<{ name: string; types: string[] } | null> {
-  return lumenEval(
+  return celestoryEval(
     page,
     (l, dn) => {
       const p = l.useApp.getState().project!.report!.pages.find((x) => x.json?.displayName === dn)
@@ -24,12 +24,12 @@ async function pageSummary(page: Page, displayName: string): Promise<{ name: str
 const tab = (page: Page, displayName: string) => page.locator('.wbi-tabs [role="tab"]').filter({ has: page.locator('.wbi-tab-label', { hasText: new RegExp(`^${escapeRe(displayName)}$`) }) })
 
 describe('pages', () => {
-  const lumen = useLumen({ route: { sample: '1' } })
+  const celestory = useCelestory({ route: { sample: '1' } })
 
   it('Duplicate page from the page-tab menu: the copy follows the source, has the same visuals and opens', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     await goToPage(page, 'Products')
-    const errorsBefore = (await lumenEval(page, (l) => l.errors.length))
+    const errorsBefore = (await celestoryEval(page, (l) => l.errors.length))
     const src = (await pageSummary(page, 'Products'))!
     expect(src.types.length).toBeGreaterThan(3)
     await tab(page, 'Products').click({ button: 'right' })
@@ -47,11 +47,11 @@ describe('pages', () => {
     expect(dup.types).toEqual(src.types)
     expect(dup.name).not.toBe(src.name)
     expectAllRendered(await visualStatuses(page))
-    expect(await lumenEval(page, (l, n) => l.errors.slice(n), errorsBefore)).toEqual([])
+    expect(await celestoryEval(page, (l, n) => l.errors.slice(n), errorsBefore)).toEqual([])
   })
 
   it('Insert ▸ New page ▸ Duplicate page duplicates the current page', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     await goToPage(page, 'Overview')
     const src = (await pageSummary(page, 'Overview'))!
     await page.locator('.wbi-ribbon').getByRole('tab', { name: 'Insert' }).click()
@@ -71,7 +71,7 @@ describe('pages', () => {
   })
 
   it('Escape closes the page-tab menu', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     await tab(page, 'Overview').click({ button: 'right' })
     const menu = page.locator('.wbi-tabs .wbi-menu')
     await menu.waitFor()
@@ -80,10 +80,10 @@ describe('pages', () => {
   })
 
   it('an edit that fails shows an error notification, closes the menu and leaves the report unchanged', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     await goToPage(page, 'Overview')
     // make duplicating another (not displayed) page throw inside the store mutation: a stand-in for any defect in an edit
-    await lumenEval(page, (l) => {
+    await celestoryEval(page, (l) => {
       const st = l.useApp.getState()
       const pages = st.project!.report!.pages
       const p = pages.find((x) => x.json?.displayName === 'Customers & Regions')!
@@ -107,7 +107,7 @@ describe('pages', () => {
       await toast.waitFor()
       expect(await toast.innerText()).toMatch(/injected failure/)
       expect(await tabNames(page)).toEqual(before)
-      const same = await lumenEval(page, (l) => {
+      const same = await celestoryEval(page, (l) => {
         const st = l.useApp.getState()
         const b = (window as unknown as { __before: { report: unknown; undo: number } }).__before
         return st.project!.report === b.report && st.undoStack.length === b.undo
@@ -115,7 +115,7 @@ describe('pages', () => {
       expect(same).toBe(true)
       await toast.getByRole('button', { name: 'Dismiss' }).click()
     } finally {
-      await lumenEval(page, (l) => {
+      await celestoryEval(page, (l) => {
         const p = l.useApp.getState().project!.report!.pages.find((x) => x.json?.displayName === 'Customers & Regions')!
         // restore the plain data property the injected getter replaced
         Object.defineProperty(p, 'visuals', { configurable: true, enumerable: true, writable: true, value: (window as unknown as { __visuals: unknown }).__visuals })

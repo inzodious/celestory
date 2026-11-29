@@ -63,7 +63,7 @@ function PublishBody() {
       return { summary: null, error: e instanceof Error ? e.message : String(e) }
     }
   }, [project, prefs.trimData, prefs.stripQueries, prefs.motion])
-  const needsPassword = selected?.kind === 'lumen-server' && access === 'password' && !password
+  const needsPassword = selected?.kind === 'celestory-server' && access === 'password' && !password
   const go = () => {
     if (!preview.summary || needsPassword) return
     let finalSite: string | undefined
@@ -72,8 +72,8 @@ function PublishBody() {
       rememberSite(reportKey(project), selected.id, finalSite)
     }
     close()
-    const lumenAccess = selected?.kind === 'lumen-server' && access !== 'keep' ? { mode: access, ...(access === 'password' ? { password } : {}) } : undefined
-    void publishReport({ target, title, site: finalSite, access: lumenAccess, trimData: prefs.trimData, stripQueries: prefs.stripQueries, motion: prefs.motion })
+    const celestoryAccess = selected?.kind === 'celestory-server' && access !== 'keep' ? { mode: access, ...(access === 'password' ? { password } : {}) } : undefined
+    void publishReport({ target, title, site: finalSite, access: celestoryAccess, trimData: prefs.trimData, stripQueries: prefs.stripQueries, motion: prefs.motion })
   }
   const test = async () => {
     if (!selected) return
@@ -83,7 +83,7 @@ function PublishBody() {
   }
   const remove = async () => {
     if (!selected) return
-    const choice = await confirmDialog({ title: 'Remove destination?', message: `"${selected.name}" and its saved token are removed from Lumen. Dashboards already published stay online.`, buttons: ['Remove', 'Cancel'], primary: 0 })
+    const choice = await confirmDialog({ title: 'Remove destination?', message: `"${selected.name}" and its saved token are removed from Celestory. Dashboards already published stay online.`, buttons: ['Remove', 'Cancel'], primary: 0 })
     if (choice !== 0) return
     await window.wbi.publish!.destinations.remove(selected.id)
     prefs.set({ target: 'folder' })
@@ -139,7 +139,7 @@ function PublishBody() {
               <Button size="small" icon={<AddRegular />} onClick={() => setEditing('new')}>
                 Add destination
               </Button>
-              <span className="wbi-pub__hint"> GitHub Pages, Netlify, Cloudflare Pages, S3-compatible storage, Lumen Server</span>
+              <span className="wbi-pub__hint"> GitHub Pages, Netlify, Cloudflare Pages, S3-compatible storage, Celestory Server</span>
             </div>
           ) : null}
         </div>
@@ -157,7 +157,7 @@ function PublishBody() {
                 Remove
               </Button>
             </div>
-            {selected.kind === 'lumen-server' ? (
+            {selected.kind === 'celestory-server' ? (
               <div className="wbi-pub__access" role="radiogroup" aria-label="Who can open it">
                 <div className="wbi-pub__label">Who can open it</div>
                 <Radio checked={access === 'keep'} onChange={() => setAccess('keep')} label="Keep the current setting (a new dashboard gets the server's default: private when Google sign-in is on)" />

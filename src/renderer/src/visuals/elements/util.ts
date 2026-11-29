@@ -30,7 +30,7 @@ export class Props {
   }
 
   /**
-   * The Lumen gradient fill of a color property (core/report/gradientFill.ts). A state (hover, press…) without a
+   * The Celestory gradient fill of a color property (core/report/gradientFill.ts). A state (hover, press…) without a
    * color of its own inherits the default state's gradient, like it inherits its color.
    */
   gradient(object: string, prop: string, sel?: Selector): GradientFill | undefined {

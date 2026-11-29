@@ -168,13 +168,13 @@ const selected = { id: 'selection:selected' }
 galleryEntries.push(
   {
     id: 'slicer-dropdown-chips',
-    title: 'Dropdown — removable chips + clear button (Lumen options)',
+    title: 'Dropdown — removable chips + clear button (Celestory options)',
     width: 260,
     height: 90,
     visualJson: slicerJson(
       'slicer-dropdown-chips',
       [[S.col('Country'), 'Sales.Country']],
-      { data: { mode: lit('Dropdown') }, general: { selfFilterEnabled: lit(true) }, selection: { singleSelect: lit(false) }, lumenSlicer: { summary: lit('chips'), clearButton: lit(true), showCounts: lit(true) } },
+      { data: { mode: lit('Dropdown') }, general: { selfFilterEnabled: lit(true) }, selection: { singleSelect: lit(false) }, celestorySlicer: { summary: lit('chips'), clearButton: lit(true), showCounts: lit(true) } },
       listFilter(S.col('Country'), { mode: 'include', values: ['Canada', 'Germany', 'Japan'] })
     )
   },
@@ -189,7 +189,7 @@ galleryEntries.push(
       {
         data: { mode: lit('Dropdown') },
         dropdown: { accentBarShow: lit(true), accentBarColor: color('#118DFF'), borderRadius: lit(4) },
-        lumenSlicer: { summary: lit('list'), clearButton: lit(true) }
+        celestorySlicer: { summary: lit('list'), clearButton: lit(true) }
       },
       listFilter(S.col('Country'), { mode: 'include', values: ['Canada', 'France', 'India', 'Spain'] })
     )
@@ -202,7 +202,7 @@ galleryEntries.push(
     visualJson: slicerJson(
       'slicer-counts-sorted',
       [[S.col('Product'), 'Sales.Product']],
-      { selection: { singleSelect: lit(false) }, lumenSlicer: { showCounts: lit(true), sort: lit('countDesc'), selectedFirst: lit(true) } },
+      { selection: { singleSelect: lit(false) }, celestorySlicer: { showCounts: lit(true), sort: lit('countDesc'), selectedFirst: lit(true) } },
       listFilter(S.col('Product'), { mode: 'include', values: ['Beam 2000', 'Team Jersey'] })
     )
   },
@@ -211,14 +211,14 @@ galleryEntries.push(
     title: 'List — sorted by a measure (Total Sales, high to low)',
     width: 220,
     height: 200,
-    visualJson: slicerJson('slicer-measure-sort', [[S.col('Country'), 'Sales.Country']], { lumenSlicer: { sort: lit('measureDesc'), sortMeasure: lit('_m[Total Sales]') } })
+    visualJson: slicerJson('slicer-measure-sort', [[S.col('Country'), 'Sales.Country']], { celestorySlicer: { sort: lit('measureDesc'), sortMeasure: lit('_m[Total Sales]') } })
   },
   {
     id: 'slicer-date-presets',
     title: 'Between dates — presets (Year to date active)',
     width: 330,
     height: 190,
-    visualJson: slicerJson('slicer-date-presets', [[S.col('Date'), 'Sales.Date']], { data: { mode: lit('Between') }, lumenSlicer: { datePresets: lit(true) } }, datePresetFilter(S.col('Date'), 'ytd'))
+    visualJson: slicerJson('slicer-date-presets', [[S.col('Date'), 'Sales.Date']], { data: { mode: lit('Between') }, celestorySlicer: { datePresets: lit(true) } }, datePresetFilter(S.col('Date'), 'ytd'))
   },
   {
     id: 'slicer-relative-excl-today',
@@ -305,14 +305,14 @@ galleryEntries.push(
 /**
  * Date picker style (`data.mode = 'RelativeDatePicker'`). The sample model's dates span 2023–2024; the anchors
  * below are close to its first/last date and the slicer re-resolves First/Last-date rules against the data.
- * `__lumenGalleryOpen` (gallery-only, not PBIR) opens the flyout for captures.
+ * `__celestoryGalleryOpen` (gallery-only, not PBIR) opens the flyout for captures.
  */
 function datePickerJson(name: string, rule: PickerRule | undefined, objects: Record<string, Record<string, any>> = {}, open?: 'manual' | 'relative'): any {
   const field = S.col('Date')
   const filter = pickerFilter(field, rule, { first: new Date(Date.UTC(2023, 0, 1)), last: new Date(Date.UTC(2024, 11, 28)) }, wallClockNow())
   const j = slicerJson(name, [[field, 'Sales.Date']], { data: { mode: lit('RelativeDatePicker') }, ...objects }, filter)
   writePickerRule(j, rule)
-  if (open) j.__lumenGalleryOpen = open
+  if (open) j.__celestoryGalleryOpen = open
   return j
 }
 

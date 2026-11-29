@@ -1,13 +1,13 @@
 /** Start screen → Try a sample → the report renders every visual on every page. */
 import { describe, expect, it } from 'vitest'
-import { useLumen, visualStatuses, waitIdle, expectAllRendered, lumenEval, pageTabs, goToPage } from './harness'
+import { useCelestory, visualStatuses, waitIdle, expectAllRendered, celestoryEval, pageTabs, goToPage } from './harness'
 
 describe('start screen', () => {
-  const lumen = useLumen({ route: { start: '1' } })
+  const celestory = useCelestory({ route: { start: '1' } })
 
   it('shows the start screen and opens the sample report', async () => {
-    const { page } = lumen()
-    const start = page.getByRole('dialog', { name: /Welcome to Lumen/ })
+    const { page } = celestory()
+    const start = page.getByRole('dialog', { name: /Welcome to Celestory/ })
     await start.waitFor({ state: 'visible' })
     await page.evaluate(() => (document.body.dataset.wbiReady = '0'))
     await start.getByRole('button', { name: /Try a sample/ }).click()
@@ -19,7 +19,7 @@ describe('start screen', () => {
   })
 
   it('renders every page of the sample without errors', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     const tabs = await pageTabs(page)
     expect(tabs.length).toBeGreaterThan(1)
     for (let i = 0; i < tabs.length; i++) {
@@ -27,6 +27,6 @@ describe('start screen', () => {
       const statuses = await visualStatuses(page)
       expectAllRendered(statuses, ['ok'])
     }
-    expect(await lumenEval(page, (l) => l.errors.filter((e) => !/Warning:/.test(e)).length)).toBe(0)
+    expect(await celestoryEval(page, (l) => l.errors.filter((e) => !/Warning:/.test(e)).length)).toBe(0)
   })
 })

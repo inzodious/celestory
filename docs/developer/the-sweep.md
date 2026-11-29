@@ -85,19 +85,19 @@ anything if the guard is missing (`report.json` then shows `cacheBlocked`).
 `src/renderer/src/app/sweep/__tests__/samples.test.ts` runs the same probe without Electron:
 
 ```bash
-LUMEN_SAMPLES_DIR=/path/to/pbix-samples npx vitest run src/renderer/src/app/sweep
+CELESTORY_SAMPLES_DIR=/path/to/pbix-samples npx vitest run src/renderer/src/app/sweep
 ```
 
 It opens each Microsoft sample, probes every visual and checks card values against the figures Microsoft publishes
-for the samples. With `LUMEN_CORPUS_DIR` it runs over a private PBIP corpus with sample data and fails when more
-than 25 % of a report's data-bound visuals fail or come back empty. `LUMEN_SWEEP_DUMP=<dir>` writes the probe
-JSON per report; `LUMEN_SWEEP_TRACE=1` logs each visual as it is probed.
+for the samples. With `CELESTORY_CORPUS_DIR` it runs over a private PBIP corpus with sample data and fails when more
+than 25 % of a report's data-bound visuals fail or come back empty. `CELESTORY_SWEEP_DUMP=<dir>` writes the probe
+JSON per report; `CELESTORY_SWEEP_TRACE=1` logs each visual as it is probed.
 
 ## Considerations and limitations
 
 - The sweep shows its window on the private Xvfb display (never focused). A hidden Electron window stops producing
   frames, and the capture would return a stale image.
-- The PNGs show what Lumen draws, not whether it matches Power BI; pair the sweep with the compare tool or a
+- The PNGs show what Celestory draws, not whether it matches Power BI; pair the sweep with the compare tool or a
   reference image for that.
 - With `--sample-data`, numbers are synthetic: judge layout and "renders at all", not values.
 - [SWEEP.md](../SWEEP.md) contains a triage log of the Microsoft samples and of a private corpus, referred to only

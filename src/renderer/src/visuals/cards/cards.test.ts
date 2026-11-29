@@ -507,7 +507,7 @@ describe('multi-row card', () => {
   })
 })
 
-const CORPUS = process.env.LUMEN_CORPUS_DIR ?? ''
+const CORPUS = process.env.CELESTORY_CORPUS_DIR ?? ''
 
 function* walk(dir: string): Generator<string> {
   for (const n of readdirSync(dir)) {

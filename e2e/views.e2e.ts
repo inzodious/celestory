@@ -1,18 +1,18 @@
 /** Table view rows, Model view cards + relationship lines, DAX query view EVALUATE → result grid. */
 import { describe, expect, it } from 'vitest'
-import { useLumen, dataPaneRow, lumenEval } from './harness'
+import { useCelestory, dataPaneRow, celestoryEval } from './harness'
 
 describe('views', () => {
-  const lumen = useLumen({ route: { sample: '1' } })
+  const celestory = useCelestory({ route: { sample: '1' } })
 
   it('Table view shows the selected table rows', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     await page.getByRole('navigation', { name: 'Views' }).getByRole('button', { name: 'Table view' }).click()
     await (await dataPaneRow(page, ['Product'])).click()
     const grid = page.getByRole('grid', { name: 'Table Product' })
     await grid.waitFor()
     const rowCount = Number(await grid.getAttribute('aria-rowcount'))
-    const expected = await lumenEval(page, (l) => l.useApp.getState().project!.data.tables.get('Product')?.rowCount ?? -1)
+    const expected = await celestoryEval(page, (l) => l.useApp.getState().project!.data.tables.get('Product')?.rowCount ?? -1)
     expect(rowCount).toBeGreaterThan(10)
     expect(rowCount).toBe(expected)
     expect(await grid.getByRole('columnheader').allInnerTexts()).toEqual(expect.arrayContaining([expect.stringMatching(/^Category/), expect.stringMatching(/^Subcategory/)]))
@@ -22,12 +22,12 @@ describe('views', () => {
   })
 
   it('Model view shows table cards and relationship lines', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     await page.getByRole('navigation', { name: 'Views' }).getByRole('button', { name: 'Model view' }).click()
     const cards = page.locator('.wbi-mv-card')
     await cards.first().waitFor()
-    const tables = await lumenEval(page, (l) => l.useApp.getState().project!.model.tables.filter((t) => !t.isPrivate).length)
-    const rels = await lumenEval(page, (l) => l.useApp.getState().project!.model.relationships.length)
+    const tables = await celestoryEval(page, (l) => l.useApp.getState().project!.model.tables.filter((t) => !t.isPrivate).length)
+    const rels = await celestoryEval(page, (l) => l.useApp.getState().project!.model.relationships.length)
     expect(await cards.count()).toBe(tables)
     expect(rels).toBeGreaterThan(2)
     expect(await page.locator('.wbi-mv-edge .wbi-mv-edge__line').count()).toBe(rels)
@@ -37,7 +37,7 @@ describe('views', () => {
   })
 
   it('DAX query view runs EVALUATE TOPN and shows a result grid', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     await page.getByRole('navigation', { name: 'Views' }).getByRole('button', { name: 'DAX query view' }).click()
     const ed = page.locator('.wbi-dq__editor .cm-content')
     await ed.click()

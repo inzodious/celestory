@@ -3,8 +3,8 @@
  * diagnostics, refreshes offline from its embedded data, and every visual of every page resolves its fields and returns
  * data under the saved filters (the year slicer opens on 2026; Regolith's space mining data is 2069–2070 and opens on 2070).
  *
- * LUMEN_DASHBOARDS_WBI=/abs/dir also saves each refreshed dashboard there as a `.wbi` bundle (PBIP + data), the file
- * to open in Lumen and publish.
+ * CELESTORY_DASHBOARDS_WBI=/abs/dir also saves each refreshed dashboard there as a `.wbi` bundle (PBIP + data), the file
+ * to open in Celestory and publish.
  */
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
@@ -17,7 +17,7 @@ import { createEngine } from '@core/engine/engine'
 import { probeReport } from '@renderer/app/sweep/probe'
 
 const ROOT = __dirname
-const WBI_OUT = process.env.LUMEN_DASHBOARDS_WBI ?? ''
+const WBI_OUT = process.env.CELESTORY_DASHBOARDS_WBI ?? ''
 const DASHBOARDS = readdirSync(ROOT, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort()
 
 const offline: RefreshHost = {

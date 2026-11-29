@@ -1,5 +1,5 @@
 /*
- * Global chrome styles for Lumen. Colors follow Power BI Desktop's light theme
+ * Global chrome styles for Celestory. Colors follow Power BI Desktop's light theme
  * (Fluent 2 neutrals + the PBI yellow brand accent). Component styles live next to their
  * components (app/ui/ui.css, app/shell.css, panes/panes.css); this file holds tokens + resets.
  */

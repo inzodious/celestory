@@ -146,7 +146,7 @@ export interface TableFormat {
   widthByRef: Map<string, number>
   /** matrix widths of one column header or total column (`data` scope selector, optionally for one value `ref`) */
   widthByScope: Array<{ scope: any[]; ref?: string; width: number }>
-  /** legacy stepped row-header width (`selector.id = 'cornerColumn'`, written by older Lumen versions) */
+  /** legacy stepped row-header width (`selector.id = 'cornerColumn'`, written by older Celestory versions) */
   cornerWidth?: number
   columnOverrides: Map<string, ColumnOverride>
   /** sparkline formatting by sparkline projection queryRef */

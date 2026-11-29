@@ -46,22 +46,22 @@ jobs:
       - name: Smoke test the packaged app
         shell: pwsh
         run: |
-          $out = Join-Path $env:RUNNER_TEMP 'lumen-smoke.png'
+          $out = Join-Path $env:RUNNER_TEMP 'celestory-smoke.png'
           $env:WBI_CAPTURE = $out
           $env:WBI_ROUTE = '#/?sample=1'
           $env:WBI_TIMEOUT = '60000'
-          $p = Start-Process -FilePath 'dist\win-unpacked\Lumen.exe' -PassThru
-          if (-not $p.WaitForExit(120000)) { $p.Kill(); throw 'Lumen did not exit within 2 minutes' }
+          $p = Start-Process -FilePath 'dist\win-unpacked\Celestory.exe' -PassThru
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); throw 'Celestory did not exit within 2 minutes' }
           if (-not (Test-Path $out)) { throw 'No screenshot written' }
           Get-Content "$out.log" | Select-Object -First 40
           if (Select-String -Path "$out.log" -Pattern 'timed out waiting' -Quiet) { throw 'Renderer never reported ready' }
           Copy-Item $out dist\smoke.png
       - uses: actions/upload-artifact@v4
         with:
-          name: Lumen-windows-x64
+          name: Celestory-windows-x64
           path: |
-            dist/Lumen-Setup-*.exe
-            dist/Lumen-*-portable.exe
+            dist/Celestory-Setup-*.exe
+            dist/Celestory-*-portable.exe
             dist/smoke.png
           if-no-files-found: error
           retention-days: 30

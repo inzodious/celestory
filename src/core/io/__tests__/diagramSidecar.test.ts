@@ -9,22 +9,22 @@ import { emptyModel, type SemanticModel, type TableDef } from '../../model/types
 import { emptyReport } from '../../report/types'
 import type { ProjectDocument } from '../../project'
 import {
-  LUMEN_LAYOUT_FILE,
+  CELESTORY_LAYOUT_FILE,
   diffModelRefs,
   isRouteEmpty,
-  lumenDiagram,
-  migrateLumenLayout,
+  celestoryDiagram,
+  migrateCelestoryLayout,
   newGroupIdentity,
-  parseLumenLayout,
-  pruneLumenDiagram,
-  readLumenLayout,
-  reconcileLumenSidecar,
-  removeLumenDiagram,
-  resolveLumenDiagram,
-  serializeLumenLayout,
-  updateLumenDiagram,
+  parseCelestoryLayout,
+  pruneCelestoryDiagram,
+  readCelestoryLayout,
+  reconcileCelestorySidecar,
+  removeCelestoryDiagram,
+  resolveCelestoryDiagram,
+  serializeCelestoryLayout,
+  updateCelestoryDiagram,
   withReconciledSidecars,
-  type LumenLayout
+  type CelestoryLayout
 } from '../diagramSidecar'
 
 function table(name: string, lineageTag?: string): TableDef {
@@ -49,7 +49,7 @@ function model(): SemanticModel {
   return m
 }
 
-const sample = (): LumenLayout => ({
+const sample = (): CelestoryLayout => ({
   version: 1,
   diagrams: [
     {
@@ -64,13 +64,13 @@ const sample = (): LumenLayout => ({
   ]
 })
 
-describe('diagramLayout.lumen.json — read / write', () => {
+describe('diagramLayout.celestory.json — read / write', () => {
   it('round-trips through text and is stable', () => {
-    const text = serializeLumenLayout(sample())!
-    const back = parseLumenLayout(text)!
+    const text = serializeCelestoryLayout(sample())!
+    const back = parseCelestoryLayout(text)!
     expect(back.version).toBe(1)
-    expect(JSON.parse(text).$lumen).toBe('diagramLayout')
-    const d = lumenDiagram(back, 'All tables')
+    expect(JSON.parse(text).$celestory).toBe('diagramLayout')
+    const d = celestoryDiagram(back, 'All tables')
     expect(d.lineStyle).toBe('curved')
     expect(d.routes!['r-date'].waypoints).toEqual([{ x: 100, y: 50 }])
     expect(d.routes!['r-date'].from).toEqual({ side: 'right', t: 0.1235 })
@@ -78,32 +78,32 @@ describe('diagramLayout.lumen.json — read / write', () => {
     expect(d.groups![0]).toMatchObject({ id: 'g1', name: 'Dimensions', bounds: { x: 0, y: 0, width: 600, height: 400 } })
     expect(d.groups![0].color).toBeUndefined()
     // serialising what was parsed gives the same bytes
-    expect(serializeLumenLayout(back)).toBe(text)
+    expect(serializeCelestoryLayout(back)).toBe(text)
   })
 
   it('returns null (no file) when nothing custom is left', () => {
-    expect(serializeLumenLayout(null)).toBeNull()
-    expect(serializeLumenLayout({ version: 1, diagrams: [] })).toBeNull()
-    expect(serializeLumenLayout({ version: 1, diagrams: [{ name: 'All tables', routes: { r: {} }, groups: [{ id: 'g1', name: 'Empty', tables: [] }] }] })).toBeNull()
-    let l = updateLumenDiagram(sample(), 'All tables', (d) => {
+    expect(serializeCelestoryLayout(null)).toBeNull()
+    expect(serializeCelestoryLayout({ version: 1, diagrams: [] })).toBeNull()
+    expect(serializeCelestoryLayout({ version: 1, diagrams: [{ name: 'All tables', routes: { r: {} }, groups: [{ id: 'g1', name: 'Empty', tables: [] }] }] })).toBeNull()
+    let l = updateCelestoryDiagram(sample(), 'All tables', (d) => {
       delete d.lineStyle
       delete d.routes
       delete d.groups
     })
-    expect(serializeLumenLayout(l)).toBeNull()
-    l = updateLumenDiagram(null, 'Layout 1', (d) => {
+    expect(serializeCelestoryLayout(l)).toBeNull()
+    l = updateCelestoryDiagram(null, 'Layout 1', (d) => {
       d.lineStyle = 'straight'
     })
-    expect(JSON.parse(serializeLumenLayout(l)!).diagrams).toEqual([{ name: 'Layout 1', lineStyle: 'straight' }])
-    expect(serializeLumenLayout(removeLumenDiagram(l, 'Layout 1'))).toBeNull()
+    expect(JSON.parse(serializeCelestoryLayout(l)!).diagrams).toEqual([{ name: 'Layout 1', lineStyle: 'straight' }])
+    expect(serializeCelestoryLayout(removeCelestoryDiagram(l, 'Layout 1'))).toBeNull()
   })
 
-  it('ignores files that are not a Lumen layout and tolerates damaged entries', () => {
-    expect(parseLumenLayout(undefined)).toBeNull()
-    expect(parseLumenLayout('not json')).toBeNull()
-    expect(parseLumenLayout('[1,2]')).toBeNull()
-    expect(parseLumenLayout('{"version":1}')).toBeNull()
-    const l = parseLumenLayout(
+  it('ignores files that are not a Celestory layout and tolerates damaged entries', () => {
+    expect(parseCelestoryLayout(undefined)).toBeNull()
+    expect(parseCelestoryLayout('not json')).toBeNull()
+    expect(parseCelestoryLayout('[1,2]')).toBeNull()
+    expect(parseCelestoryLayout('{"version":1}')).toBeNull()
+    const l = parseCelestoryLayout(
       JSON.stringify({
         version: 1,
         diagrams: [
@@ -125,8 +125,8 @@ describe('diagramLayout.lumen.json — read / write', () => {
   })
 
   it('keeps unknown properties at every level', () => {
-    const src = { $lumen: 'diagramLayout', version: 1, future: { a: 1 }, diagrams: [{ name: 'A', lineStyle: 'curved', zoomPreset: 2, routes: { r: { style: 'straight', label: 'x', waypoints: [{ x: 1, y: 2, locked: true }] } }, groups: [{ id: 'g1', name: 'G', tables: [{ name: 'T', pinned: true }], note: 'hi' }] }] }
-    const back = JSON.parse(serializeLumenLayout(parseLumenLayout(JSON.stringify(src)))!)
+    const src = { $celestory: 'diagramLayout', version: 1, future: { a: 1 }, diagrams: [{ name: 'A', lineStyle: 'curved', zoomPreset: 2, routes: { r: { style: 'straight', label: 'x', waypoints: [{ x: 1, y: 2, locked: true }] } }, groups: [{ id: 'g1', name: 'G', tables: [{ name: 'T', pinned: true }], note: 'hi' }] }] }
+    const back = JSON.parse(serializeCelestoryLayout(parseCelestoryLayout(JSON.stringify(src)))!)
     expect(back).toEqual(src)
   })
 
@@ -144,9 +144,9 @@ describe('diagramLayout.lumen.json — read / write', () => {
   })
 })
 
-describe('diagramLayout.lumen.json — migration', () => {
+describe('diagramLayout.celestory.json — migration', () => {
   it('reads the pre-release shape (diagrams keyed by name, [x, y] waypoints, plain table names, style aliases)', () => {
-    const l = migrateLumenLayout({
+    const l = migrateCelestoryLayout({
       version: 0,
       diagrams: {
         'All tables': { lineStyle: 'bezier', routes: { r: { style: 'elbow', waypoints: [[10, 20], [30, 40]] } }, groups: [{ id: 'a', name: 'Dims', color: 'blue', tables: ['Date', 'Product'], collapsed: true }] },
@@ -160,26 +160,26 @@ describe('diagramLayout.lumen.json — migration', () => {
     expect(l.diagrams[0].groups![0]).toEqual({ id: 'a', name: 'Dims', color: 'blue', collapsed: true, tables: [{ name: 'Date' }, { name: 'Product' }] })
     expect(l.diagrams[1].lineStyle).toBe('straight')
     // written back in the current shape
-    const out = JSON.parse(serializeLumenLayout(l)!)
+    const out = JSON.parse(serializeCelestoryLayout(l)!)
     expect(out.version).toBe(1)
     expect(Array.isArray(out.diagrams)).toBe(true)
   })
 
-  it('keeps the version of a file written by a newer Lumen', () => {
-    const l = migrateLumenLayout({ version: 3, diagrams: [{ name: 'A', lineStyle: 'curved', lanes: [1, 2] }] })!
+  it('keeps the version of a file written by a newer Celestory', () => {
+    const l = migrateCelestoryLayout({ version: 3, diagrams: [{ name: 'A', lineStyle: 'curved', lanes: [1, 2] }] })!
     expect(l.version).toBe(3)
-    const out = JSON.parse(serializeLumenLayout(l)!)
+    const out = JSON.parse(serializeCelestoryLayout(l)!)
     expect(out.version).toBe(3)
     expect(out.diagrams[0].lanes).toEqual([1, 2])
   })
 })
 
-describe('diagramLayout.lumen.json — stale references', () => {
+describe('diagramLayout.celestory.json — stale references', () => {
   it('resolve: drops routes of missing relationships and follows a rename by lineage tag', () => {
     const m = model()
-    m.tables[1].name = 'Calendar' // renamed outside Lumen, lineage tag unchanged
+    m.tables[1].name = 'Calendar' // renamed outside Celestory, lineage tag unchanged
     m.relationships = m.relationships.filter((r) => r.name !== 'r-product')
-    const d = resolveLumenDiagram(sample().diagrams[0], m)
+    const d = resolveCelestoryDiagram(sample().diagrams[0], m)
     expect(Object.keys(d.routes!)).toEqual(['r-date'])
     expect(d.groups![0].tables.map((t) => t.name)).toEqual(['Calendar', 'Product'])
     // the stored document is untouched
@@ -191,8 +191,8 @@ describe('diagramLayout.lumen.json — stale references', () => {
     m.tables = m.tables.filter((t) => t.name === 'Sales')
     m.relationships = []
     const d = sample().diagrams[0]
-    expect(resolveLumenDiagram(d, m).groups).toEqual([])
-    pruneLumenDiagram(d, m)
+    expect(resolveCelestoryDiagram(d, m).groups).toEqual([])
+    pruneCelestoryDiagram(d, m)
     expect(d.groups).toBeUndefined()
     expect(d.routes).toBeUndefined()
     expect(d.lineStyle).toBe('curved')
@@ -202,7 +202,7 @@ describe('diagramLayout.lumen.json — stale references', () => {
     const m = model()
     m.tables[2].lineageTag = 'tag-product'
     const d = sample().diagrams[0]
-    pruneLumenDiagram(d, m)
+    pruneCelestoryDiagram(d, m)
     expect(d.groups![0].tables).toEqual([
       { name: 'Date', lineageTag: 'tag-date' },
       { name: 'Product', lineageTag: 'tag-product' }
@@ -235,10 +235,10 @@ describe('diagramLayout.lumen.json — stale references', () => {
 
   it('reconcile: renames follow, deletions clean up, unrelated edits leave the text alone', () => {
     const a = model()
-    a.sidecarFiles = { [LUMEN_LAYOUT_FILE]: serializeLumenLayout(sample())! }
+    a.sidecarFiles = { [CELESTORY_LAYOUT_FILE]: serializeCelestoryLayout(sample())! }
     // unrelated edit (a measure): nothing to do
     const measureEdit: SemanticModel = { ...a, tables: [{ ...a.tables[0], measures: [{ name: 'M', expression: '1' }] }, a.tables[1], a.tables[2]] }
-    expect(reconcileLumenSidecar(a, measureEdit)).toBeUndefined()
+    expect(reconcileCelestorySidecar(a, measureEdit)).toBeUndefined()
     expect(withReconciledSidecars(a, measureEdit)).toBe(measureEdit)
     // rename Date → Calendar (relationships follow the rename like modelOps.renameTable does)
     const renamed: SemanticModel = {
@@ -246,46 +246,46 @@ describe('diagramLayout.lumen.json — stale references', () => {
       tables: [a.tables[0], { ...a.tables[1], name: 'Calendar' }, a.tables[2]],
       relationships: [{ ...a.relationships[0], toTable: 'Calendar' }, a.relationships[1]]
     }
-    const r1 = readLumenLayout(withReconciledSidecars(a, renamed))!
+    const r1 = readCelestoryLayout(withReconciledSidecars(a, renamed))!
     expect(r1.diagrams[0].groups![0].tables.map((t) => t.name)).toEqual(['Calendar', 'Product'])
     expect(Object.keys(r1.diagrams[0].routes!)).toEqual(['r-date', 'r-product'])
     // delete Product (+ its relationship)
     const deleted: SemanticModel = { ...a, tables: [a.tables[0], a.tables[1]], relationships: [a.relationships[0]] }
-    const r2 = readLumenLayout(withReconciledSidecars(a, deleted))!
+    const r2 = readCelestoryLayout(withReconciledSidecars(a, deleted))!
     expect(r2.diagrams[0].groups![0].tables.map((t) => t.name)).toEqual(['Date'])
     expect(Object.keys(r2.diagrams[0].routes!)).toEqual(['r-date'])
     // the original model object is never modified
-    expect(a.sidecarFiles[LUMEN_LAYOUT_FILE]).toBe(serializeLumenLayout(sample()))
+    expect(a.sidecarFiles[CELESTORY_LAYOUT_FILE]).toBe(serializeCelestoryLayout(sample()))
   })
 
   it('reconcile: removes the file when the last custom entry goes', () => {
     const a = model()
-    a.sidecarFiles = { [LUMEN_LAYOUT_FILE]: serializeLumenLayout({ version: 1, diagrams: [{ name: 'All tables', routes: { 'r-date': { waypoints: [{ x: 1, y: 2 }] } } }] })! }
+    a.sidecarFiles = { [CELESTORY_LAYOUT_FILE]: serializeCelestoryLayout({ version: 1, diagrams: [{ name: 'All tables', routes: { 'r-date': { waypoints: [{ x: 1, y: 2 }] } } }] })! }
     const b: SemanticModel = { ...a, relationships: [a.relationships[1]] }
-    expect(reconcileLumenSidecar(a, b)).toBeNull()
+    expect(reconcileCelestorySidecar(a, b)).toBeNull()
     expect(withReconciledSidecars(a, b).sidecarFiles).toEqual({})
   })
 })
 
-describe('diagramLayout.lumen.json — saved beside diagramLayout.json', () => {
+describe('diagramLayout.celestory.json — saved beside diagramLayout.json', () => {
   const project = (m: SemanticModel): ProjectDocument => ({ id: 'p', name: 'Demo', source: { kind: 'new' }, model: m, data: emptyDataStore(), report: emptyReport(), diagnostics: [], dirty: true })
 
   it('PBIP: written, restored on open, and removed again when nothing custom is left', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'lumen-sidecar-'))
+    const dir = mkdtempSync(join(tmpdir(), 'celestory-sidecar-'))
     try {
       const m = model()
-      const text = serializeLumenLayout(sample())!
-      m.sidecarFiles = { 'diagramLayout.json': '{"version":"1.1.0","diagrams":[]}', [LUMEN_LAYOUT_FILE]: text }
+      const text = serializeCelestoryLayout(sample())!
+      m.sidecarFiles = { 'diagramLayout.json': '{"version":"1.1.0","diagrams":[]}', [CELESTORY_LAYOUT_FILE]: text }
       const p = project(m)
       await saveProject(p, join(dir, 'Demo.pbip'), nodeFs, { format: 'pbip' })
-      const file = join(dir, 'Demo.SemanticModel', LUMEN_LAYOUT_FILE)
+      const file = join(dir, 'Demo.SemanticModel', CELESTORY_LAYOUT_FILE)
       expect(readFileSync(file, 'utf8')).toBe(text)
       expect(existsSync(join(dir, 'Demo.SemanticModel', 'diagramLayout.json'))).toBe(true)
       const back = await openProject(join(dir, 'Demo.pbip'), nodeFs)
-      expect(back.model.sidecarFiles?.[LUMEN_LAYOUT_FILE]).toBe(text)
-      expect(lumenDiagram(readLumenLayout(back.model), 'All tables').groups![0].name).toBe('Dimensions')
+      expect(back.model.sidecarFiles?.[CELESTORY_LAYOUT_FILE]).toBe(text)
+      expect(celestoryDiagram(readCelestoryLayout(back.model), 'All tables').groups![0].name).toBe('Dimensions')
       // the user resets everything: the next save removes the file
-      delete back.model.sidecarFiles![LUMEN_LAYOUT_FILE]
+      delete back.model.sidecarFiles![CELESTORY_LAYOUT_FILE]
       await saveProject(back, join(dir, 'Demo.pbip'), nodeFs, { format: 'pbip' })
       expect(existsSync(file)).toBe(false)
       expect(existsSync(join(dir, 'Demo.SemanticModel', 'diagramLayout.json'))).toBe(true)
@@ -295,27 +295,27 @@ describe('diagramLayout.lumen.json — saved beside diagramLayout.json', () => {
   })
 
   it('a project without the sidecar never gets one', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'lumen-sidecar-'))
+    const dir = mkdtempSync(join(tmpdir(), 'celestory-sidecar-'))
     try {
       const p = project(model())
       await saveProject(p, join(dir, 'Demo.pbip'), nodeFs, { format: 'pbip' })
-      expect(existsSync(join(dir, 'Demo.SemanticModel', LUMEN_LAYOUT_FILE))).toBe(false)
+      expect(existsSync(join(dir, 'Demo.SemanticModel', CELESTORY_LAYOUT_FILE))).toBe(false)
       const back = await openProject(join(dir, 'Demo.pbip'), nodeFs)
-      expect(readLumenLayout(back.model)).toBeNull()
+      expect(readCelestoryLayout(back.model)).toBeNull()
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }
   })
 
   it('.wbi bundle: carried along', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'lumen-sidecar-'))
+    const dir = mkdtempSync(join(tmpdir(), 'celestory-sidecar-'))
     try {
       const m = model()
-      const text = serializeLumenLayout(sample())!
-      m.sidecarFiles = { [LUMEN_LAYOUT_FILE]: text }
+      const text = serializeCelestoryLayout(sample())!
+      m.sidecarFiles = { [CELESTORY_LAYOUT_FILE]: text }
       await saveProject(project(m), join(dir, 'Demo.wbi'), nodeFs, { format: 'wbi' })
       const back = await openProject(join(dir, 'Demo.wbi'), nodeFs)
-      expect(back.model.sidecarFiles?.[LUMEN_LAYOUT_FILE]).toBe(text)
+      expect(back.model.sidecarFiles?.[CELESTORY_LAYOUT_FILE]).toBe(text)
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }

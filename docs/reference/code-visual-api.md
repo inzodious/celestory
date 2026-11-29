@@ -21,7 +21,7 @@ All three run in a sandbox with no network access and no access to the app (see 
 
 ## Template language
 
-The template language is a subset of Handlebars, evaluated by Lumen (no JavaScript runs in a template). Every value
+The template language is a subset of Handlebars, evaluated by Celestory (no JavaScript runs in a template). Every value
 is HTML-escaped; triple braces (`{{{ }}}`, unescaped output) are refused.
 
 ### Output
@@ -130,7 +130,7 @@ names of every bound field.
 
 ### On the root
 
-The visual's root element (`#lumen-root`) carries:
+The visual's root element (`#celestory-root`) carries:
 
 | Variable | Value |
 |---|---|
@@ -241,7 +241,7 @@ Only `react` can be imported (React 19, production build). Hooks work as usual.
 | `drill(row)`, `drillUp()`, `expandNextLevel()`, `goToNextLevel()` | Drill actions. |
 | `isSelected(row)`, `isHighlighted(row)` | Selection and highlight state. |
 | `tooltip(row \| items, event)`, `tooltip(null)` | Show the default tooltip for a row, or `[{ label, value }]` lines; hide it. |
-| `format(value, formatString?)` | Lumen's formatter (the one native visuals use). A cell without a format string returns its formatted text. |
+| `format(value, formatString?)` | Celestory's formatter (the one native visuals use). A cell without a format string returns its formatted text. |
 | `resource(name)` | A registered image of the report as a `data:` URI. |
 | `rowProps(row)`, `rowStyle(row)` | Attributes that make an element the row's element (`data-row`, state attributes, CSS variables), or just its style. |
 
@@ -263,8 +263,8 @@ the editor's **Parameters** tab (name, label, type, default):
 | Text | Text box | `params.title` = `Revenue` | `--param-title: "Revenue"` |
 | Toggle | Switch | `params.compact` = `true` | `--param-compact: 1` |
 
-Their values are stored in the visual's `lumenParams` object, so a theme can set them for every code visual with
-`visualStyles.lumenCodeVisualC0DE5A1E7B3F4E2A9D6C8B1F0E4A7D3C["*"].lumenParams`.
+Their values are stored in the visual's `celestoryParams` object, so a theme can set them for every code visual with
+`visualStyles.celestoryCodeVisualC0DE5A1E7B3F4E2A9D6C8B1F0E4A7D3C["*"].celestoryParams`.
 
 ## Limits
 

@@ -383,15 +383,15 @@
   },
   "annotations": [
     {
-      "name": "Lumen_Style",
+      "name": "Celestory_Style",
       "value": "{\"gradient\":{\"angle\":160,\"stops\":[\"#1A1F27F2\",\"#10141AF2\"]},\"glow\":{\"color\":\"#FF7A3D\",\"size\":18,\"opacity\":0.16}}"
     },
     {
-      "name": "Lumen_Motion",
+      "name": "Celestory_Motion",
       "value": "{\"hover\":\"lift\",\"hoverAmount\":6}"
     },
     {
-      "name": "Lumen_SampleData",
+      "name": "Celestory_SampleData",
       "value": "{\"query\":{\"queryState\":{\"Category\":{\"projections\":[{\"field\":{\"Column\":{\"Expression\":{\"SourceRef\":{\"Entity\":\"Sites\"}},\"Property\":\"Site\"}},\"queryRef\":\"Sites.Site\",\"nativeQueryRef\":\"Site\"}]},\"Y\":{\"projections\":[{\"field\":{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Entity\":\"_Ops\"}},\"Property\":\"Ore Extracted\"}},\"queryRef\":\"_Ops.Ore Extracted\",\"nativeQueryRef\":\"Ore Extracted\",\"displayName\":\"Ore extracted\"}]}},\"sortDefinition\":{\"sort\":[{\"field\":{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Entity\":\"_Ops\"}},\"Property\":\"Ore Extracted\"}},\"direction\":\"Descending\"}],\"isDefaultSort\":true}}}"
     }
   ]

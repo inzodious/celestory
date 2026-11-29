@@ -1,7 +1,7 @@
 /**
  * Default measure tables of a new report or template: `_measures_format` holds formatting measures (dynamic titles,
  * colors, labels) and `_measures_kpi` the metrics. Each starts with one placeholder measure and the hidden `Column1`
- * of a Power BI "Enter data" table, so it shows as a measure table in Power BI Desktop and Lumen alike.
+ * of a Power BI "Enter data" table, so it shows as a measure table in Power BI Desktop and Celestory alike.
  */
 import type { SemanticModel, TableDef } from '../model/types'
 import type { DataStore } from '../model/data'

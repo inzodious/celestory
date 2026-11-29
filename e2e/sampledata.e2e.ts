@@ -8,7 +8,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { existsSync, mkdtempSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Page } from 'playwright-core'
-import { OUT_DIR, dataPaneRow, goToPage, lumenEval, openFile, settle, stubSaveDialog, untilNode, untilVisualText, useLumen, visualByTitle, visualText, waitIdle } from './harness'
+import { OUT_DIR, dataPaneRow, goToPage, celestoryEval, openFile, settle, stubSaveDialog, untilNode, untilVisualText, useCelestory, visualByTitle, visualText, waitIdle } from './harness'
 import { SURVEY_TABLES as T, writeSurveyProject } from './fixtures/survey'
 import { PINNED_ACCOUNT, previousQuarter, writeAccountsProject } from './fixtures/accounts'
 
@@ -16,11 +16,11 @@ const dir = mkdtempSync(join(OUT_DIR, 'survey-'))
 const pbip = join(dir, 'Survey.pbip')
 
 /** Row counts of every table in the store. */
-const rowCounts = (page: Page) => lumenEval(page, (l) => Object.fromEntries([...l.useApp.getState().project!.data.tables].map(([n, t]) => [n, t.rowCount])))
-const statusOf = (page: Page, table: string) => lumenEval(page, (l, t) => l.useApp.getState().project!.data.status.get(t) ?? null, table)
+const rowCounts = (page: Page) => celestoryEval(page, (l) => Object.fromEntries([...l.useApp.getState().project!.data.tables].map(([n, t]) => [n, t.rowCount])))
+const statusOf = (page: Page, table: string) => celestoryEval(page, (l, t) => l.useApp.getState().project!.data.status.get(t) ?? null, table)
 const columnSample = (page: Page, table: string, column: string) =>
-  lumenEval(page, (l, a) => (l.useApp.getState().project!.data.tables.get(a.table)?.columns.find((c) => c.name === a.column)?.values ?? []).slice(0, 200).map((v) => (v instanceof Date ? v.getTime() : v)), { table, column })
-const measure = (page: Page, name: string) => lumenEval(page, (l, n) => Number(l.useApp.getState().engine!.evaluateScalar(`[${n}]`).value), name)
+  celestoryEval(page, (l, a) => (l.useApp.getState().project!.data.tables.get(a.table)?.columns.find((c) => c.name === a.column)?.values ?? []).slice(0, 200).map((v) => (v instanceof Date ? v.getTime() : v)), { table, column })
+const measure = (page: Page, name: string) => celestoryEval(page, (l, n) => Number(l.useApp.getState().engine!.evaluateScalar(`[${n}]`).value), name)
 const view = (page: Page, name: 'Report view' | 'Table view' | 'Model view') => page.getByRole('navigation', { name: 'Views' }).getByRole('button', { name }).click()
 const grid = (page: Page, table: string) => page.getByRole('grid', { name: `Table ${table}` })
 const statusBar = (page: Page) => page.locator('.wbi-statusbar')
@@ -37,15 +37,15 @@ describe('sample data', () => {
   beforeAll(async () => {
     await writeSurveyProject(dir)
   })
-  const lumen = useLumen({ open: pbip })
+  const celestory = useCelestory({ open: pbip })
 
   it('the project opens without data and offers sample data', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     // the fixture really has the shape under test: calculated-table columns without a declared data type
     const tmdl = readFileSync(join(dir, 'Survey.SemanticModel', 'definition', 'tables', `${T.combined}.tmdl`), 'utf8')
     expect(tmdl).toMatch(/column clinic_id/)
     expect(tmdl).not.toMatch(/dataType/)
-    expect(await lumenEval(page, (l) => l.useApp.getState().project!.model.tables.find((t) => t.name === 'responses')!.columns.map((c) => c.dataType))).toEqual(new Array(7).fill('unknown'))
+    expect(await celestoryEval(page, (l) => l.useApp.getState().project!.model.tables.find((t) => t.name === 'responses')!.columns.map((c) => c.dataType))).toEqual(new Array(7).fill('unknown'))
     const notice = page.locator('.wbi-notice', { hasText: 'No data loaded' })
     await notice.waitFor()
     await notice.getByRole('button', { name: 'Use sample data' }).click()
@@ -66,7 +66,7 @@ describe('sample data', () => {
   })
 
   it('Table view always has the Data pane, opens on a table with rows and lists hidden tables', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     // close the Data pane in Report view, as a user might: Table view must still offer it
     await page.getByRole('toolbar', { name: 'Panes' }).getByRole('button', { name: 'Data', exact: true }).click()
     await expect.poll(() => page.locator('[data-pane="data"]').count()).toBe(0)
@@ -94,7 +94,7 @@ describe('sample data', () => {
   })
 
   it('a calculated table shows its computed rows with typed, untruncated headers; sort and filter work', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     await (await dataPaneRow(page, [T.combined])).click()
     const g = grid(page, T.combined)
     await g.waitFor()
@@ -136,7 +136,7 @@ describe('sample data', () => {
   })
 
   it('a measure table says it only holds measures; selecting a measure shows its formula', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     await (await dataPaneRow(page, [T.measures])).click()
     const g = grid(page, T.measures)
     await g.waitFor()
@@ -150,8 +150,8 @@ describe('sample data', () => {
   })
 
   it('editing an existing relationship shows no errors and can be saved', async () => {
-    const { page, tmp } = lumen()
-    const before = await lumenEval(page, (l) => JSON.stringify(l.useApp.getState().project!.model.relationships))
+    const { page, tmp } = celestory()
+    const before = await celestoryEval(page, (l) => JSON.stringify(l.useApp.getState().project!.model.relationships))
     for (const from of [`${T.combined} (clinic_id)`, `${T.combined} (answered_on)`]) {
       await openRelationshipEditor(page, from)
       const dlg = page.getByRole('dialog', { name: 'Edit relationship' })
@@ -168,11 +168,11 @@ describe('sample data', () => {
       await page.getByRole('dialog', { name: 'Manage relationships' }).getByRole('button', { name: 'Close' }).last().click()
       await expect.poll(() => page.getByRole('dialog').count()).toBe(0)
     }
-    expect(await lumenEval(page, (l) => JSON.stringify(l.useApp.getState().project!.model.relationships))).toBe(before)
+    expect(await celestoryEval(page, (l) => JSON.stringify(l.useApp.getState().project!.model.relationships))).toBe(before)
     // the "one" sides are unique and the keys of the feeds exist in the dimension
     const guids = await columnSample(page, T.clinics, 'clinic_guid')
     expect(new Set(guids).size).toBe(guids.length)
-    const orphans = await lumenEval(page, (l) => {
+    const orphans = await celestoryEval(page, (l) => {
       const d = l.useApp.getState().project!.data.tables
       const one = new Set(d.get('clinics')!.columns.find((c) => c.name === 'clinic_guid')!.values)
       return d.get('web_responses')!.columns.find((c) => c.name === 'clinic_id')!.values.filter((v) => !one.has(v)).length
@@ -181,7 +181,7 @@ describe('sample data', () => {
   })
 
   it('a changed relationship is still validated: duplicates on the one side block Save, mixed data types only add a note', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     await openRelationshipEditor(page, `${T.combined} (clinic_id)`)
     const dlg = page.getByRole('dialog', { name: 'Edit relationship' })
     const right = dlg.locator('.wbi-reled__side').nth(1)
@@ -202,8 +202,8 @@ describe('sample data', () => {
   })
 
   it('Regenerate sample data gives a different, equally consistent dataset', async () => {
-    const { page } = lumen()
-    const seed = await lumenEval(page, (l) => l.useShell.getState().options.syntheticSeed)
+    const { page } = celestory()
+    const seed = await celestoryEval(page, (l) => l.useShell.getState().options.syntheticSeed)
     const before = await columnSample(page, T.web, 'recommend_score')
     const rows = await rowCounts(page)
     await statusBar(page).getByRole('button', { name: /Sample data/ }).click()
@@ -219,8 +219,8 @@ describe('sample data', () => {
     expect(box.right).toBeLessThanOrEqual(box.w)
     expect(box.bottom).toBeLessThanOrEqual(box.h)
     await item.click()
-    await expect.poll(() => lumenEval(page, (l) => l.useShell.getState().options.syntheticSeed)).not.toBe(seed)
-    const newSeed = await lumenEval(page, (l) => l.useShell.getState().options.syntheticSeed)
+    await expect.poll(() => celestoryEval(page, (l) => l.useShell.getState().options.syntheticSeed)).not.toBe(seed)
+    const newSeed = await celestoryEval(page, (l) => l.useShell.getState().options.syntheticSeed)
     await expect.poll(() => page.locator('.wbi-toast', { hasText: `seed ${newSeed}` }).count()).toBeGreaterThan(0)
     await waitIdle(page)
     expect(await columnSample(page, T.web, 'recommend_score')).not.toEqual(before)
@@ -238,7 +238,7 @@ describe('sample data', () => {
   })
 
   it('Save As .wbi keeps the sample data: reopening shows the same rows without generating anything', async () => {
-    const { page, app, tmp } = lumen()
+    const { page, app, tmp } = celestory()
     const rows = await rowCounts(page)
     const scores = await columnSample(page, T.web, 'recommend_score')
     const days = await columnSample(page, T.calendar, 'date')
@@ -249,9 +249,9 @@ describe('sample data', () => {
     await page.getByRole('dialog', { name: 'File' }).locator('.wbi-backstage__item', { hasText: /^Save as$/ }).click()
     await page.getByRole('button', { name: /bundle \(\.wbi\)/ }).click()
     await untilNode(() => existsSync(target) && statSync(target).size > 10_000, 30_000, '.wbi file')
-    await expect.poll(() => lumenEval(page, (l) => l.useApp.getState().project!.source.kind)).toBe('wbi')
+    await expect.poll(() => celestoryEval(page, (l) => l.useApp.getState().project!.source.kind)).toBe('wbi')
     await openFile(page, target)
-    expect(await lumenEval(page, (l) => l.useApp.getState().project!.source.kind)).toBe('wbi')
+    expect(await celestoryEval(page, (l) => l.useApp.getState().project!.source.kind)).toBe('wbi')
     expect(await rowCounts(page)).toEqual(rows)
     expect(await columnSample(page, T.web, 'recommend_score')).toEqual(scores)
     expect(await columnSample(page, T.calendar, 'date')).toEqual(days)
@@ -272,7 +272,7 @@ describe('a report filled with sample data is interactive', () => {
   beforeAll(async () => {
     await writeAccountsProject(accountsDir)
   })
-  const lumen = useLumen({ open: join(accountsDir, 'Accounts.pbip') })
+  const celestory = useCelestory({ open: join(accountsDir, 'Accounts.pbip') })
   const slicer = (page: Page, name: string) => page.locator(`.wbi-page [data-visual="${name}"]`)
   const popup = (page: Page) => page.locator('.wbi-slicer-popup')
   const hasNumber = (t: string) => /\d{2,}/.test(t)
@@ -290,7 +290,7 @@ describe('a report filled with sample data is interactive', () => {
   }
 
   it('dropdown slicers offer items and picking one filters the other visuals; a saved real name reads as a marked stand-in', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     const notice = page.locator('.wbi-notice', { hasText: 'No data loaded' })
     await notice.waitFor()
     await notice.getByRole('button', { name: 'Use sample data' }).click()
@@ -299,7 +299,7 @@ describe('a report filled with sample data is interactive', () => {
     await expect.poll(() => page.locator('.wbi-toast', { hasText: 'Sample data' }).innerText()).toMatch(/invented stand-in value/)
 
     // the saved account selection: the real-looking name is not in the data; the slicer shows the stand-in, marked
-    const standIn = await lumenEval(page, (l) => {
+    const standIn = await celestoryEval(page, (l) => {
       const s = l.useApp.getState().project!.data.literalStandIns?.find((x) => x.column === 'account_name')
       return s ? String([...s.values.values()][0]) : null
     })
@@ -328,7 +328,7 @@ describe('a report filled with sample data is interactive', () => {
 
     // pick another account (one with visits): the table changes and still has data; the selection is the user's own, no badge
     const shown = (await openDropdown(page, 'slicerAccount')).filter((n) => n !== standIn && n !== 'Select all')
-    const other = await lumenEval(
+    const other = await celestoryEval(
       page,
       (l, names) => {
         const e = l.useApp.getState().engine!
@@ -358,7 +358,7 @@ describe('a report filled with sample data is interactive', () => {
   })
 
   it('under the saved quarter, any account picked keeps the table populated', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     await goToPage(page, 'By account')
     const table = await visualByTitle(page, 'Amount by account')
     const quarter = slicer(page, 'slicerQuarter2')
@@ -444,7 +444,7 @@ describe('a report filled with sample data is interactive', () => {
   }
 
   it('a measure that only counts flagged accounts: the table lists every account offered and keeps the row of each one picked', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     await goToPage(page, 'Account list')
     const table = await visualByTitle(page, 'Counted amount by account')
     await untilVisualText(page, table, hasNumber)

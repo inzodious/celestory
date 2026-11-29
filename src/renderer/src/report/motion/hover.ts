@@ -1,5 +1,5 @@
 /**
- * Lumen hover effects (core/report/motion.ts hoverStyle) on a visual container or a group: a `data-hover` attribute and
+ * Celestory hover effects (core/report/motion.ts hoverStyle) on a visual container or a group: a `data-hover` attribute and
  * CSS variables that report.css turns into the effect on :hover. Groups take the effect as a whole (a KPI tile made of
  * a card and its note grows as one). Reading view and published dashboards only.
  */

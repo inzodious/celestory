@@ -12,6 +12,7 @@ import { writeTmdlFiles } from '../tmdl/write'
 import { readTmsl, writeTmsl } from '../tmdl/tmsl'
 import type { Diagnostic } from './pbix/container'
 import { cloneDeep } from '../clone'
+import { migrateLegacySidecars } from '../brand'
 
 /** Sidecar files that are per-user state and are not carried along. */
 function isUserState(rel: string): boolean {
@@ -55,6 +56,7 @@ export function readSemanticModelFiles(files: FileMap): SemanticModelReadResult 
     if ((rel.startsWith('definition/') && rel.endsWith('.tmdl')) || rel === 'model.bim' || rel === '.pbi/cache.abf' || isUserState(rel)) continue
     side[rel] = decodeText(bytes)
   }
+  migrateLegacySidecars(side)
   if (Object.keys(side).length) model.sidecarFiles = { ...(model.sidecarFiles ?? {}), ...side }
   return { model, diagnostics, cache: files['.pbi/cache.abf'] }
 }

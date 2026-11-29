@@ -2,7 +2,7 @@
 
 > **Applies to:** Creators · Analysts
 
-The **Get Data** dialog is where every import starts. This article walks through the dialog, the Navigator that follows it, and what Lumen adds to your model when you select **Load** or **Transform data**.
+The **Get Data** dialog is where every import starts. This article walks through the dialog, the Navigator that follows it, and what Celestory adds to your model when you select **Load** or **Transform data**.
 
 ## Open the Get Data dialog
 
@@ -21,7 +21,7 @@ The dialog has:
 - A **Data source settings…** link at the bottom left, the same dialog described in [Credentials and privacy](credentials-and-privacy.md).
 - **Connect** (or double-click a connector) and **Cancel**.
 
-Connectors that Lumen lists for familiarity but cannot use show **Not available** and are disabled: **Power BI semantic models**, **Dataflows** and **SharePoint Online list**.
+Connectors that Celestory lists for familiarity but cannot use show **Not available** and are disabled: **Power BI semantic models**, **Dataflows** and **SharePoint Online list**.
 
 ## Connectors by category
 
@@ -62,11 +62,11 @@ The Navigator lists what the source contains: sheets and tables of a workbook, t
 
 Use the **Search** box above the list to filter items by name; group headings (schemas, workbook names) collapse and expand when you select them.
 
-## What Lumen adds to the model
+## What Celestory adds to the model
 
-For each item you load, Lumen:
+For each item you load, Celestory:
 
-- Creates a table with the item's name. If the model already has a table with that name, Lumen adds a number: `Sales (2)`.
+- Creates a table with the item's name. If the model already has a table with that name, Celestory adds a number: `Sales (2)`.
 - Writes a Power Query M query for the table, in the same shape Power BI Desktop generates. For a CSV file, for example:
 
   ```powerquery
@@ -78,14 +78,14 @@ For each item you load, Lumen:
       #"Changed Type"
   ```
 
-  (This is the query Lumen generated for the file in the screenshot; only the folder in the path is shortened.)
+  (This is the query Celestory generated for the file in the screenshot; only the folder in the path is shortened.)
 - Sets each column's data type from the detected type (here `Store` text, `Year` and `Target` whole numbers) and a default format: whole numbers `0`, dates *Long Date* when no value has a time, fixed decimal numbers as currency.
 - Loads the rows it already read for the preview, or reads the full table first for database sources, so the table is usable at once. A later [refresh](refresh-data.md) runs the M query again.
 - When **Autodetect new relationships after data is loaded** is on (**File > Options and settings > Options > Current file > Data Load**), creates many-to-one relationships to existing tables: same column name and data type, unique values on one side, and every value on the other side found there. One-to-one matches are skipped.
 
 A message in the corner confirms the load, for example *Loaded "store-targets" (8 rows).*
 
-If you had no report open, Lumen starts a blank report first.
+If you had no report open, Celestory starts a blank report first.
 
 ## Considerations and limitations
 
@@ -96,7 +96,7 @@ If you had no report open, Lumen starts a blank report first.
 
 ## Differences from Power BI Desktop
 
-- The connector list is Lumen's own: it includes connectors Power BI Desktop does not have (SQLite, DuckDB, Firestore, S3-compatible storage, lakehouse folders, network shares, paged REST and GraphQL templates) and lacks most of Power BI's online-service connectors.
+- The connector list is Celestory's own: it includes connectors Power BI Desktop does not have (SQLite, DuckDB, Firestore, S3-compatible storage, lakehouse folders, network shares, paged REST and GraphQL templates) and lacks most of Power BI's online-service connectors.
 - **Data source settings…** is a link in the Get Data dialog footer instead of a ribbon button in Report view (it is also on the Power Query editor ribbon and in **File > Options and settings > Options > Security**).
 
 ## Related content

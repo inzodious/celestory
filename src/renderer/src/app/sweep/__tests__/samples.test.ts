@@ -4,8 +4,8 @@
  * checks there are no engine errors, plus card values against the values Microsoft publishes for
  * these samples (see docs/SWEEP.md "Accuracy oracle").
  *
- * LUMEN_SAMPLES_DIR=/path/to/pbix-samples npx vitest run src/renderer/src/app/sweep
- * LUMEN_SWEEP_DUMP=/abs/dir also writes one probe JSON per sample (for triage). Skipped when unset.
+ * CELESTORY_SAMPLES_DIR=/path/to/pbix-samples npx vitest run src/renderer/src/app/sweep
+ * CELESTORY_SWEEP_DUMP=/abs/dir also writes one probe JSON per sample (for triage). Skipped when unset.
  */
 import { describe, expect, it } from 'vitest'
 import { existsSync, readdirSync, writeFileSync } from 'node:fs'
@@ -16,9 +16,9 @@ import { createEngine } from '@core/engine/engine'
 import { generateSyntheticData } from '@core/data/synthetic'
 import { CARD_TYPES, probeReport, type VisualProbe } from '../probe'
 
-const DIR = process.env.LUMEN_SAMPLES_DIR ?? ''
-const DUMP = process.env.LUMEN_SWEEP_DUMP ?? ''
-const TRACE = !!process.env.LUMEN_SWEEP_TRACE
+const DIR = process.env.CELESTORY_SAMPLES_DIR ?? ''
+const DUMP = process.env.CELESTORY_SWEEP_DUMP ?? ''
+const TRACE = !!process.env.CELESTORY_SWEEP_TRACE
 const files = DIR && existsSync(DIR) ? readdirSync(DIR).filter((f) => /\.pbix$/i.test(f)).sort() : []
 
 /**
@@ -97,11 +97,11 @@ describe.skipIf(files.length === 0)('sweep: Microsoft sample PBIX files (engine 
 })
 
 /**
- * PBIP corpus without data (LUMEN_CORPUS_DIR): synthetic sample data + engine probe. Asserts only generic
+ * PBIP corpus without data (CELESTORY_CORPUS_DIR): synthetic sample data + engine probe. Asserts only generic
  * properties (never names): every report opens, synthetic data fills the model, and the share of data-bound
- * visuals whose query fails or returns nothing stays small. LUMEN_SWEEP_DUMP writes C01.. probe files.
+ * visuals whose query fails or returns nothing stays small. CELESTORY_SWEEP_DUMP writes C01.. probe files.
  */
-const CORPUS = process.env.LUMEN_CORPUS_DIR ?? ''
+const CORPUS = process.env.CELESTORY_CORPUS_DIR ?? ''
 
 function findReports(dir: string, depth = 4): string[] {
   const out: string[] = []

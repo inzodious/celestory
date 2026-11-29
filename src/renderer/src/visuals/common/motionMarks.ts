@@ -1,5 +1,5 @@
 /**
- * Data-mark tags for Lumen's visual animations (report/motion/animator.ts). A renderer spreads one of these onto the SVG
+ * Data-mark tags for Celestory's visual animations (report/motion/animator.ts). A renderer spreads one of these onto the SVG
  * or HTML element that draws a data point; the animator then grows, reveals, sweeps, pops or counts it on entry and
  * morphs its geometry when the data changes. Untagged elements (axes, gridlines, legends) never move.
  */

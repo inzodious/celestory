@@ -2,12 +2,12 @@
  * Metadata-only model edits for `.pbix` saves (stage D, docs/developer/file-format-io.md).
  *
  * `classifyModelChanges` compares the model read from the source `.pbix` with the document's model (both as TMSL
- * JSON) and sorts every difference into one Lumen can write into the source `metadata.sqlitedb` without touching
+ * JSON) and sorts every difference into one Celestory can write into the source `metadata.sqlitedb` without touching
  * column data, or one it cannot. Only measure edits are written (add, delete, change of expression, format string,
  * description, display folder, hidden flag, data type hint, annotations): measures live only in the `Measure` table
  * (plus `Annotation` / `KPI` rows) and need no recalculation of stored data. Everything else, including
  * relationships, calculated columns and tables, hierarchies, sort-by and partitions, needs the engine to rebuild stored
- * structures; Lumen does not write those yet (no real file on disk shows how Desktop marks them for recalculation).
+ * structures; Celestory does not write those yet (no real file on disk shows how Desktop marks them for recalculation).
  */
 import type { SemanticModel } from '../../../model/types'
 import { deepEqual } from '../../../pbir/pbir'

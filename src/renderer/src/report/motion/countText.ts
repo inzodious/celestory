@@ -79,7 +79,7 @@ export function countFrom(from: string | null | undefined, to: CountText): numbe
   return f && f.prefix === to.prefix && f.suffix === to.suffix ? f.value : 0
 }
 
-/** Ease-out cubic, the curve every Lumen animation uses. */
+/** Ease-out cubic, the curve every Celestory animation uses. */
 export function easeOut(t: number): number {
   const c = Math.max(0, Math.min(1, t))
   return 1 - Math.pow(1 - c, 3)

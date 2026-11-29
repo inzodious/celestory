@@ -1,6 +1,6 @@
 /**
  * Report template gallery (Start screen ▸ Gallery and File ▸ New): one card per built-in template with its
- * preview, style and whether it is Power BI compatible or uses Lumen-only features. Clicking a card
+ * preview, style and whether it is Power BI compatible or uses Celestory-only features. Clicking a card
  * creates a new, unsaved report from the template.
  */
 import { useState } from 'react'
@@ -13,23 +13,23 @@ function previewOf(id: string): string | undefined {
   return previews[`../assets/templates/${id}.jpg`]
 }
 
-type Filter = 'all' | 'powerbi' | 'lumen'
+type Filter = 'all' | 'powerbi' | 'celestory'
 
 const FILTERS: Array<{ id: Filter; label: string }> = [
   { id: 'all', label: 'All' },
   { id: 'powerbi', label: 'Power BI compatible' },
-  { id: 'lumen', label: 'Lumen only' }
+  { id: 'celestory', label: 'Celestory only' }
 ]
 
 export function CompatBadge({ template }: { template: ReportTemplate }) {
   if (!template.compatibility) return null
-  const lumen = template.compatibility === 'lumen'
-  const title = lumen
-    ? `Uses Lumen-only features: ${(template.lumenFeatures ?? []).join('; ')}. Power BI Desktop opens it and draws those parts plainly.`
+  const celestory = template.compatibility === 'celestory'
+  const title = celestory
+    ? `Uses Celestory-only features: ${(template.celestoryFeatures ?? []).join('; ')}. Power BI Desktop opens it and draws those parts plainly.`
     : 'Uses only what Power BI Desktop renders the same way: save it as PBIP or .pbit and it opens there as is.'
   return (
-    <span className={cx('wbi-gallery__badge', lumen ? 'is-lumen' : 'is-pbi')} title={title}>
-      {lumen ? 'Lumen only' : 'Power BI compatible'}
+    <span className={cx('wbi-gallery__badge', celestory ? 'is-celestory' : 'is-pbi')} title={title}>
+      {celestory ? 'Celestory only' : 'Power BI compatible'}
     </span>
   )
 }
@@ -61,7 +61,7 @@ function Card({ template, onOpen }: { template: ReportTemplate; onOpen(): void }
   )
 }
 
-/** The template cards with an All / Power BI compatible / Lumen only filter. `onPicked` runs after a template opened. */
+/** The template cards with an All / Power BI compatible / Celestory only filter. `onPicked` runs after a template opened. */
 export function TemplateGallery({ onPicked, compact }: { onPicked?(): void; compact?: boolean }) {
   const [filter, setFilter] = useState<Filter>('all')
   const shown = REPORT_TEMPLATES.filter((t) => filter === 'all' || t.compatibility === filter)

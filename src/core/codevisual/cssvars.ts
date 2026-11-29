@@ -1,7 +1,7 @@
 /**
  * Code visual: data as CSS custom properties.
  *
- * Root (the visual's `#lumen-root` element, set by the frame runtime with `style.setProperty`):
+ * Root (the visual's `#celestory-root` element, set by the frame runtime with `style.setProperty`):
  *   --<field>: 6487996            every measure / aggregation at the grand total, unformatted (usable in calc())
  *   --<field>-text: "$6.49M"      the same value formatted, as a CSS string (for `content:`)
  *   --<field>-highlight, --<field>-highlight-text   the value under another visual's cross-highlight (when active)

@@ -122,7 +122,7 @@ export interface AppState {
   patchModelSidecar(path: string, content: string | null): void
   /**
    * UNDOABLE edit of the model's sidecar files (Model view: card positions in `diagramLayout.json`, line routing
-   * and table groups in Lumen's `diagramLayout.lumen.json`). The mutator edits a copy of the path → text map
+   * and table groups in Celestory's `diagramLayout.celestory.json`). The mutator edits a copy of the path → text map
    * (delete a key to remove the file); several files changed together are one undo step. Layout-only: the
    * engine is not rebuilt, here or when the step is undone/redone. Marks the project dirty.
    */
@@ -160,7 +160,7 @@ const produceReport = (report: ReportDocument, mutator: (r: ReportDocument) => v
  */
 export function reportMutationError(label: string, error: unknown): void {
   const message = error instanceof Error ? error.message : String(error)
-  console.error(`[Lumen] "${label}" failed; the document was not changed.`, error)
+  console.error(`[Celestory] "${label}" failed; the document was not changed.`, error)
   try {
     toast({ kind: 'error', title: `Couldn't complete "${label}"`, message: `Nothing was changed. ${message}` })
   } catch {
@@ -183,7 +183,7 @@ export type ThemeFollower = (draft: ReportDocument, theme: ResolvedTheme) => voi
 const themeFollowers: ThemeFollower[] = []
 /**
  * Register a follower: called inside `mutateReport` (on the produced report, same undo step) whenever an edit
- * changes the report theme. Lumen icons use it to re-bake icons drawn in theme colours (icons/actions.ts).
+ * changes the report theme. Celestory icons use it to re-bake icons drawn in theme colours (icons/actions.ts).
  */
 export function onReportThemeChange(fn: ThemeFollower): void {
   if (!themeFollowers.includes(fn)) themeFollowers.push(fn)
@@ -293,7 +293,7 @@ export const useApp = create<AppState>()((set, get) => ({
         mutator(draft)
       })
       if (produced === project.model) return undefined
-      // Lumen's diagram sidecar follows table renames and drops deleted tables/relationships in the same undo step
+      // Celestory's diagram sidecar follows table renames and drops deleted tables/relationships in the same undo step
       return withReconciledSidecars(project.model, produced)
     })
     if (!model) return

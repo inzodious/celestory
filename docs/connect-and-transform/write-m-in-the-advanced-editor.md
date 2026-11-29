@@ -2,7 +2,7 @@
 
 > **Applies to:** Analysts · Developers
 
-In this tutorial you write Power Query M queries by hand on the built-in sample report, paste them into the Advanced editor, and compare your preview with the results shown here. Every query and every result in this article was run in Lumen on the built-in sample.
+In this tutorial you write Power Query M queries by hand on the built-in sample report, paste them into the Advanced editor, and compare your preview with the results shown here. Every query and every result in this article was run in Celestory on the built-in sample.
 
 ## Prerequisites
 
@@ -10,7 +10,7 @@ In this tutorial you write Power Query M queries by hand on the built-in sample 
 - Basic knowledge of M: `let … in`, steps, `each`. Microsoft's [Power Query M language reference](https://learn.microsoft.com/powerquery-m/) explains the language.
 
 > [!NOTE]
-> The results come from the sample data in this version of Lumen. The dimension tables used here (`Product`, `Store`) are fixed in the sample's queries, so your numbers match unless the sample itself changes.
+> The results come from the sample data in this version of Celestory. The dimension tables used here (`Product`, `Store`) are fixed in the sample's queries, so your numbers match unless the sample itself changes.
 
 ## Open the Advanced editor
 
@@ -22,7 +22,7 @@ The Advanced editor shows the query's full M text. Its title is the query name.
 
 ![The Advanced editor showing the M text of the sample Product query, a table literal with typed columns, Display Options at the top right, the status "No syntax errors have been detected." and Done and Cancel buttons.](../images/connect-and-transform/write-m-in-the-advanced-editor-dialog.png)
 
-- **Display Options** toggles line numbers, word wrap (**Enable word wrap**) and white space; Lumen remembers your choice.
+- **Display Options** toggles line numbers, word wrap (**Enable word wrap**) and white space; Celestory remembers your choice.
 - The line under the editor says *No syntax errors have been detected.* or shows the first syntax error.
 - **Done** saves the text even when it has a syntax error, as Power Query does; the query then fails with `Expression.SyntaxError`. **Cancel** discards your edits.
 
@@ -58,7 +58,7 @@ in
 
 ![The Power Query editor after the query was entered: Query1 selected, the formula bar showing Table.FirstN(Sorted, 5), the five-row preview, and the applied steps Source, Bikes, AddedMargin, Kept, Sorted and Top5.](../images/connect-and-transform/write-m-in-the-advanced-editor-result.png)
 
-The steps `Bikes` and `AddedMargin` show a gear icon: Lumen recognizes them as **Filtered Rows** and **Custom Column** steps and can reopen their dialogs.
+The steps `Bikes` and `AddedMargin` show a gear icon: Celestory recognizes them as **Filtered Rows** and **Custom Column** steps and can reopen their dialogs.
 
 > [!TIP]
 > `Table.AddColumn` with `Currency.Type` declares the type but does not round. Without `Number.Round`, the preview shows floating-point results such as `1415.8200000000002`. The model rounds fixed decimal numbers to four decimal places when the table is loaded.
@@ -160,19 +160,19 @@ Select the `Error` cell to see its message, *We couldn't convert to Number.* Whe
 
 ## What happens when a function is missing
 
-Lumen's M engine implements most of the standard library, but not all of it. Three outcomes, each shown here as Lumen reports it:
+Celestory's M engine implements most of the standard library, but not all of it. Three outcomes, each shown here as Celestory reports it:
 
-| You call | Lumen reports |
+| You call | Celestory reports |
 |---|---|
-| A function Lumen does not know, such as `Table.FirstValue(Product)` | *Expression.Error: The name 'Table.FirstValue' wasn't recognized. Make sure it's spelled correctly.* |
-| A function Lumen knows but has not implemented, such as `Table.FuzzyJoin` | *Expression.Error: Table.FuzzyJoin is a real Power Query function, but it is not supported in Lumen yet.* |
-| A source that cannot work on Linux, such as `Web.Page` | *DataSource.Error: Web.Page isn't available in Lumen: HTML table extraction needs a browser engine. Use an API endpoint with Json.Document(Web.Contents(...)) or download the data as CSV.* |
+| A function Celestory does not know, such as `Table.FirstValue(Product)` | *Expression.Error: The name 'Table.FirstValue' wasn't recognized. Make sure it's spelled correctly.* |
+| A function Celestory knows but has not implemented, such as `Table.FuzzyJoin` | *Expression.Error: Table.FuzzyJoin is a real Power Query function, but it is not supported in Celestory yet.* |
+| A source that cannot work on Linux, such as `Web.Page` | *DataSource.Error: Web.Page isn't available in Celestory: HTML table extraction needs a browser engine. Use an API endpoint with Json.Document(Web.Contents(...)) or download the data as CSV.* |
 
 Check [M function support](../reference/m-function-support.md) before you rely on a function.
 
 ## Considerations and limitations
 
-- **Exercised for this documentation.** Steps 1 to 5 were typed into the Advanced editor of the running app on the built-in sample, and the previews matched the tables above. The error messages were produced by Lumen's M engine.
+- **Exercised for this documentation.** Steps 1 to 5 were typed into the Advanced editor of the running app on the built-in sample, and the previews matched the tables above. The error messages were produced by Celestory's M engine.
 - The editor offers M syntax highlighting, a syntax check, and completion of library functions, constants and types, keywords, step names, query names and the current table's columns.
 - `Table.Schema` returns six columns whose `TypeName`, `Kind` and `Description` values differ from Power Query's. Do not build logic on them.
 - Functions that take a culture accept `en-US`, `en-GB`, `de-DE` and `fr-FR` only; see [Data types and locale](data-types-and-locale.md).

@@ -136,7 +136,7 @@ export const githubPages: PublishTarget = {
     for (const path of existing.keys()) {
       if (own.has(path) || !path.startsWith(prefix)) continue
       const rel = path.slice(prefix.length)
-      if (rel.startsWith('assets/') || rel === 'index.html' || rel === 'report.wbi' || rel === 'lumen-publish.json') entries.push({ path, mode: '100644', type: 'blob', sha: null })
+      if (rel.startsWith('assets/') || rel === 'index.html' || rel === 'report.wbi' || rel === 'celestory-publish.json' || rel === 'lumen-publish.json') entries.push({ path, mode: '100644', type: 'blob', sha: null })
     }
 
     ctx.progress({ message: 'Committing', fraction: 0.95 })

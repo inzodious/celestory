@@ -17,11 +17,11 @@ script builds for you.
 | `scripts/capture.sh` | Headless screenshot of one route | yes, `npm run build` |
 | `scripts/sweep.sh` | Render every page of reports, record per-visual status | builds when `src/` is newer |
 | `scripts/sweep-summary.mjs` | Summarise a sweep folder | no |
-| `scripts/compare.sh` | Compare a Power BI reference with Lumen's render, visual by visual | via the sweep |
+| `scripts/compare.sh` | Compare a Power BI reference with Celestory's render, visual by visual | via the sweep |
 | `scripts/compare.mjs`, `compare-lib.mjs`, `compare-electron.mjs` | Implementation of `compare.sh` | — |
 | `e2e/run.sh` | End-to-end UI journeys | builds into `out/e2e/` |
-| `scripts/lumen.sh` | Desktop launcher | builds when sources changed |
-| `scripts/install-desktop.sh` | Menu entry and file associations | no (the entry calls `lumen.sh`) |
+| `scripts/celestory.sh` | Desktop launcher | builds when sources changed |
+| `scripts/install-desktop.sh` | Menu entry and file associations | no (the entry calls `celestory.sh`) |
 | `scripts/fonts/make-semibold.py` | Rebuild the bundled semibold font | no |
 | `scripts/icons/gen-fluent-color.mjs` | Regenerate the Fluent Color icon barrel | no |
 | `scripts/docs/check-env-vars.mjs` | Check the environment-variable reference | no |
@@ -98,7 +98,7 @@ node scripts/sweep-summary.mjs <outdir> [--all] [--cards] [--json]
 
 ## compare.sh
 
-Compares a Power BI reference (a screenshot or an Export to PDF) with Lumen's render of the same pages, visual by
+Compares a Power BI reference (a screenshot or an Export to PDF) with Celestory's render of the same pages, visual by
 visual. Detail: [COMPARE.md](../COMPARE.md); overview: [The compare tool](../developer/the-compare-tool.md).
 `compare.sh` checks that it has three arguments and runs `node scripts/compare.mjs` with them.
 
@@ -111,9 +111,9 @@ scripts/compare.sh <reference.png|.jpg|.pdf> <report> <outdir> [options]
 | `--page <p>` | Which report page a screenshot (or single-page PDF) shows; default the first page, or the only one in `--pages`. |
 | `--pages a,b` | Only compare these pages (passed to the sweep). |
 | `--sample-data`, `--private` | Passed to the sweep. |
-| `--same-data` | The reference shows the same data as Lumen: also score a perceptual pixel difference per visual. |
+| `--same-data` | The reference shows the same data as Celestory: also score a perceptual pixel difference per visual. |
 | `--crop x,y,w,h` | Page rectangle in the reference, in reference pixels; skips detection. |
-| `--lumen <dir>` | Reuse an existing sweep output folder instead of rendering. |
+| `--celestory <dir>` | Reuse an existing sweep output folder instead of rendering. |
 | `--size WxH` | Sweep window size (default `1800x1200`). |
 | `--dpi <n>` | PDF rasterisation resolution (default 144). |
 | `--calibrate-colours` (or `--calibrate-colors`) / `--no-calibrate` | Force or prevent correcting a colour cast of the reference. |
@@ -124,7 +124,7 @@ scripts/compare.sh <reference.png|.jpg|.pdf> <report> <outdir> [options]
 
 Needs `pdftoppm` (poppler-utils) for PDF references. JPEG references are decoded through Electron
 (`compare-electron.mjs decode`). Output: `<outdir>/index.html` (review page, worst first), `compare.json`,
-`summary.tsv`, `pages/`, `visuals/`, `lumen/`.
+`summary.tsv`, `pages/`, `visuals/`, `celestory/`.
 
 ### compare-lib.mjs and compare-electron.mjs
 
@@ -147,10 +147,10 @@ e2e/run.sh [--no-build] [vitest args, e.g. a file filter: e2e/run.sh report]
 | `--no-build` | Reuse the existing `out/e2e/` build. Must be the first argument. |
 | other arguments | Passed to `vitest run --config e2e/vitest.config.ts`, for example a file filter or `-t <test name>`. |
 
-Environment: `LUMEN_SAMPLES_DIR`, `LUMEN_E2E_OUT`, `LUMEN_E2E_WORKERS`, `LUMEN_E2E_APP`, `LUMEN_E2E_SHOTS`,
-`LUMEN_E2E_USE_DISPLAY` ([reference](command-line-and-environment.md#end-to-end-variables)).
+Environment: `CELESTORY_SAMPLES_DIR`, `CELESTORY_E2E_OUT`, `CELESTORY_E2E_WORKERS`, `CELESTORY_E2E_APP`, `CELESTORY_E2E_SHOTS`,
+`CELESTORY_E2E_USE_DISPLAY` ([reference](command-line-and-environment.md#end-to-end-variables)).
 
-## lumen.sh
+## celestory.sh
 
 The desktop launcher used by the menu entry. It finds a Node 20+ install (the `PATH` first, then the newest nvm,
 fnm or Volta install), rebuilds with `electron-vite build` when `out/main/index.js` is missing or older than a file
@@ -158,15 +158,15 @@ in `src/`, `package.json` or `electron.vite.config.ts`, then starts Electron. Ar
 through.
 
 ```text
-scripts/lumen.sh [file …]
+scripts/celestory.sh [file …]
 ```
 
 During a rebuild it shows a desktop notification (`notify-send`, when installed). Build output goes to
-`/tmp/lumen-build.log`; a failed build is reported with a notification and exit code 1.
+`/tmp/celestory-build.log`; a failed build is reported with a notification and exit code 1.
 
 ## install-desktop.sh
 
-Installs Lumen into the Linux desktop for the current user, without root.
+Installs Celestory into the Linux desktop for the current user, without root.
 
 ```text
 scripts/install-desktop.sh [--pin | --uninstall]
@@ -174,12 +174,12 @@ scripts/install-desktop.sh [--pin | --uninstall]
 
 It writes:
 
-- `~/.local/share/applications/lumen.desktop`, which runs `scripts/lumen.sh %F` from **this checkout**;
+- `~/.local/share/applications/celestory.desktop`, which runs `scripts/celestory.sh %F` from **this checkout**;
 - the app icon and a document icon under `~/.local/share/icons/hicolor/`;
-- MIME types `application/x-powerbi-pbix`, `-pbit`, `-pbip` and `application/x-lumen-wbi` in
-  `~/.local/share/mime/packages/lumen.xml`, each set to open with Lumen by default (`xdg-mime default`).
+- MIME types `application/x-powerbi-pbix`, `-pbit`, `-pbip` and `application/x-celestory-wbi` in
+  `~/.local/share/mime/packages/celestory.xml`, each set to open with Celestory by default (`xdg-mime default`).
 
-`--pin` also adds `lumen.desktop` to the pinned apps of the Cinnamon panel's grouped window list. `--uninstall`
+`--pin` also adds `celestory.desktop` to the pinned apps of the Cinnamon panel's grouped window list. `--uninstall`
 removes the menu entry, MIME file and icons (a panel pin stays until you unpin it). Re-run the script after moving
 or renaming the repository folder.
 

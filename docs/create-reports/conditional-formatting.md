@@ -99,10 +99,10 @@ color each column by its value.
 
 ## Which visuals draw it
 
-Lumen saves every rule in Power BI's format, but draws only some of them. When the dialog can't preview a property it
-says *Saved in Power BI format. Lumen doesn't preview conditional formatting on this property yet.*
+Celestory saves every rule in Power BI's format, but draws only some of them. When the dialog can't preview a property it
+says *Saved in Power BI format. Celestory doesn't preview conditional formatting on this property yet.*
 
-| Visual | Drawn by Lumen |
+| Visual | Drawn by Celestory |
 |---|---|
 | Table, matrix | Background color, font color, data bars, icons, web URL (cell elements) |
 | Any visual with a data color (columns, bars, slices, points) | The data color (`dataPoint.fill`) |
@@ -113,11 +113,11 @@ says *Saved in Power BI format. Lumen doesn't preview conditional formatting on 
 ## Considerations and limitations
 
 - **Percent** and **Percentile** minimum and maximum, and **Percent** rule values, are listed but disabled (*not
-  supported yet*): they need visual-level totals Lumen doesn't compute for formatting.
+  supported yet*): they need visual-level totals Celestory doesn't compute for formatting.
 - A rule written by Power BI in a form the dialog can't edit is shown with *This property uses a conditional formatting
   expression that this dialog can't edit. It's kept as is when you save.* **Replace it** starts a new rule.
 - Data bars are also drawn on the **Total** row when **Apply to** is **Values only**.
-- Rules saved by Lumen use Power BI's format; reading them in Power BI Desktop has not been verified.
+- Rules saved by Celestory use Power BI's format; reading them in Power BI Desktop has not been verified.
 
 ## Related content
 

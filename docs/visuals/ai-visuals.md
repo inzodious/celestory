@@ -2,7 +2,7 @@
 
 > **Applies to:** Creators · Analysts
 
-Power BI's AI visuals rely on Microsoft's machine-learning models and cloud services. Lumen runs offline and does not call those services: it re-implements four of these visuals with transparent rules and statistics, and each one says so. This article describes exactly what the **Decomposition tree**, **Key influencers**, **Narrative** and **Q&A** visuals do in Lumen and what they do not do.
+Power BI's AI visuals rely on Microsoft's machine-learning models and cloud services. Celestory runs offline and does not call those services: it re-implements four of these visuals with transparent rules and statistics, and each one says so. This article describes exactly what the **Decomposition tree**, **Key influencers**, **Narrative** and **Q&A** visuals do in Celestory and what they do not do.
 
 Insert them from the Visualizations pane gallery, or from **Insert > AI visuals** (**Key influencers**, **Decomposition tree**, **Q&A**).
 
@@ -26,7 +26,7 @@ The decomposition tree (`decompositionTreeVisual`) starts from a measure and let
 
 **Format options** (Visual tab): **Analysis**, **Tree**, **Data bars**, **Data labels**, **Category labels**, **Level header**.
 
-**Difference from Power BI Desktop:** Power BI hides AI splits for "complex measures"; Lumen offers them for every measure.
+**Difference from Power BI Desktop:** Power BI hides AI splits for "complex measures"; Celestory offers them for every measure.
 
 ## Key influencers
 
@@ -59,7 +59,7 @@ The **Narrative** visual (`aiNarratives`) writes a short summary of the data: tr
 - With fields in its own **Category** and **Values** wells, it can summarize those.
 - **Format options**: **Text** (font, size, color, alignment) and **Summary scope**.
 
-**Difference from Power BI Desktop:** the sentences come from fixed templates over the visuals' aggregated data, not from Copilot or a language model; the visual's footer says "Template-generated summary — Lumen does not run Copilot / AI models". Legend and small-multiple splits are not narrated. The ribbon's **Insert > AI visuals > Narrative** button is disabled ("Smart narrative isn't available in Lumen"); insert the visual from the gallery instead.
+**Difference from Power BI Desktop:** the sentences come from fixed templates over the visuals' aggregated data, not from Copilot or a language model; the visual's footer says "Template-generated summary — Celestory does not run Copilot / AI models". Legend and small-multiple splits are not narrated. The ribbon's **Insert > AI visuals > Narrative** button is disabled ("Smart narrative isn't available in Celestory"); insert the visual from the gallery instead.
 
 ## Q&A
 
@@ -69,14 +69,14 @@ The Q&A visual (`qnaVisual`) turns a typed question into a visual drawn inside t
 
 1. Insert the visual and select the box that reads **Ask a question about your data**, or one of the suggestions under **Try one of these to get started**.
 2. Type a question such as `total sales by category as column chart` and press Enter.
-3. Lumen underlines the terms it recognized in blue and the words it did not understand with a red squiggle, and shows how it read the question ("Showing results for ...").
+3. Celestory underlines the terms it recognized in blue and the words it did not understand with a red squiggle, and shows how it read the question ("Showing results for ...").
 4. When editing, select **Turn this Q&A result into a standard visual** to replace the Q&A visual with the generated visual, including its filters.
 
 The question is saved in the report. The Q&A visual has no field wells.
 
 **What it understands:** table, column and measure names (also "table column" phrases and measure names without prefixes such as "Total"), approved synonyms from the model's linguistic schema, aggregations, grouping ("by"), top and bottom *N* ("top 5 product by total cost"; "top products" without a number uses 5), sorting, value and numeric filters, and explicit visual types ("as line chart").
 
-**Difference from Power BI Desktop:** Lumen uses a small rule-based grammar instead of the Power BI Q&A service. It reads approved synonyms from the model's linguistic schema but has no Q&A setup or teaching, and it can fail on a model whose names it cannot map: it is known to fail on at least one of Microsoft's public sample reports. When it does not understand a word, it says so instead of guessing.
+**Difference from Power BI Desktop:** Celestory uses a small rule-based grammar instead of the Power BI Q&A service. It reads approved synonyms from the model's linguistic schema but has no Q&A setup or teaching, and it can fail on a model whose names it cannot map: it is known to fail on at least one of Microsoft's public sample reports. When it does not understand a word, it says so instead of guessing.
 
 ## Related content
 

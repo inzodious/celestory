@@ -237,7 +237,7 @@ export function deltaTableFromFiles(ctx: LibContext, files: DeltaFile[]): MTable
     if (add.deletionVector) {
       throw new MError(
         "DataFormat.Error",
-        "DeltaLake.Table: this table uses deletion vectors, which Lumen can't apply yet (the rows would include deleted ones). Purge them first (REORG TABLE … APPLY (PURGE), or OPTIMIZE in Fabric).",
+        "DeltaLake.Table: this table uses deletion vectors, which Celestory can't apply yet (the rows would include deleted ones). Purge them first (REORG TABLE … APPLY (PURGE), or OPTIMIZE in Fabric).",
         rel,
       );
     }

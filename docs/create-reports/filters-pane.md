@@ -9,7 +9,7 @@ pages. This article shows how to add filters, the four filter types, and how to 
 
 ## Prerequisites
 
-- A report open in Lumen, in edit mode. The steps use the built-in sample.
+- A report open in Celestory, in edit mode. The steps use the built-in sample.
 - The **Filters** pane open: **View > Filters**, or the **Filters** icon on the pane switcher at the right edge of the
   window.
 
@@ -34,7 +34,7 @@ Drill-through fields of a page are not listed here; they are set in the **Drill 
    dropped only on **Filters on this visual**, as in Power BI Desktop.
 3. A new card appears, set to *is (All)*. Expand it (select the card header or its chevron) to set the condition.
 
-Filters apply as soon as you change them; Lumen has no **Apply** button for basic filters. Advanced, Top N and
+Filters apply as soon as you change them; Celestory has no **Apply** button for basic filters. Advanced, Top N and
 relative date filters have an **Apply filter** button, as in Power BI Desktop.
 
 ## Filter types
@@ -93,7 +93,7 @@ return.
 
 ## Filters from the visual context menu
 
-Right-click a data point in a chart and select **Include** or **Exclude** to keep or remove that point. Lumen adds a
+Right-click a data point in a chart and select **Include** or **Exclude** to keep or remove that point. Celestory adds a
 visual-level filter (type *Include* or *Exclude*) to the visual. Undo (Ctrl+Z) removes it.
 
 > [!WARNING]
@@ -120,7 +120,7 @@ With no visual selected, the **Format page** tab of the **Visualizations** pane 
 ## Differences from Power BI Desktop
 
 - Basic filters apply immediately; Power BI Desktop can be set to require **Apply** (the "Add an Apply button"
-  query reduction option). Lumen has no query reduction settings.
+  query reduction option). Celestory has no query reduction settings.
 - Include / Exclude filters are not listed as separate cards (see the warning above).
 
 ## Related content

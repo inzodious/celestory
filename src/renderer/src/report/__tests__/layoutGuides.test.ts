@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { LUMEN_LAYOUT_OBJECT, readLayoutGuides, writeLayoutGuides } from '../layoutGuides'
+import { CELESTORY_LAYOUT_OBJECT, readLayoutGuides, writeLayoutGuides } from '../layoutGuides'
 
 const baseReport = () => ({
   $schema: 'https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.0.0/schema.json',
@@ -16,16 +16,16 @@ describe('layout guides in report.json', () => {
     expect(JSON.stringify(r)).toBe(before)
   })
 
-  it('round-trips non-default values as a Lumen-only report object', () => {
+  it('round-trips non-default values as a Celestory-only report object', () => {
     const r: any = baseReport()
     expect(writeLayoutGuides(r, { margin: 16, gutter: 8 })).toBe(true)
-    expect(r.objects[LUMEN_LAYOUT_OBJECT]).toEqual([{ properties: { margin: { expr: { Literal: { Value: '16D' } } }, gutter: { expr: { Literal: { Value: '8D' } } } } }])
+    expect(r.objects[CELESTORY_LAYOUT_OBJECT]).toEqual([{ properties: { margin: { expr: { Literal: { Value: '16D' } } }, gutter: { expr: { Literal: { Value: '8D' } } } } }])
     expect(readLayoutGuides(r)).toEqual({ margin: 16, gutter: 8 })
     // same values again: no change
     expect(writeLayoutGuides(r, { margin: 16, gutter: 8 })).toBe(false)
     // only the non-zero property is stored
     writeLayoutGuides(r, { margin: 0, gutter: 12 })
-    expect(Object.keys(r.objects[LUMEN_LAYOUT_OBJECT][0].properties)).toEqual(['gutter'])
+    expect(Object.keys(r.objects[CELESTORY_LAYOUT_OBJECT][0].properties)).toEqual(['gutter'])
     expect(readLayoutGuides(r)).toEqual({ margin: 0, gutter: 12 })
   })
 
@@ -45,6 +45,6 @@ describe('layout guides in report.json', () => {
   })
 
   it('ignores malformed values', () => {
-    expect(readLayoutGuides({ objects: { [LUMEN_LAYOUT_OBJECT]: [{ properties: { margin: { expr: { Literal: { Value: "'x'" } } }, gutter: {} } }] } })).toEqual({ margin: 0, gutter: 0 })
+    expect(readLayoutGuides({ objects: { [CELESTORY_LAYOUT_OBJECT]: [{ properties: { margin: { expr: { Literal: { Value: "'x'" } } }, gutter: {} } }] } })).toEqual({ margin: 0, gutter: 0 })
   })
 })

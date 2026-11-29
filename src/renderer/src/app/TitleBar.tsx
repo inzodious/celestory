@@ -1,13 +1,13 @@
 /**
  * Custom title bar for the frameless window (PBI Desktop layout): app icon, quick access toolbar
- * (Save / Undo / Redo), document name + " - Lumen", centered search box (command search over ribbon
+ * (Save / Undo / Redo), document name + " - Celestory", centered search box (command search over ribbon
  * commands), window controls.
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRedo20Regular, ArrowUndo20Regular, Dismiss20Regular, Save20Regular, Search16Regular, Subtract20Regular, Maximize20Regular, SquareMultiple20Regular } from '@fluentui/react-icons'
 import { useApp } from '../state/store'
 import { APP_NAME } from './brand'
-import { LumenLogo } from './Logo'
+import { CelestoryLogo } from './Logo'
 import { Tip } from './ui/Tooltip'
 import { Popover } from './ui/Popover'
 import { cx } from './ui/cx'
@@ -39,7 +39,7 @@ export function TitleBar() {
     <header className="wbi-titlebar" onDoubleClick={(e) => e.target === e.currentTarget && window.wbi?.window.toggleMaximize()}>
       <div className="wbi-titlebar__left">
         <span className="wbi-titlebar__logo">
-          <LumenLogo size={20} />
+          <CelestoryLogo size={20} />
         </span>
         <Tip title="Save (Ctrl+S)">
           <button type="button" className="wbi-qat" aria-label="Save" disabled={!project} onClick={() => void save()}>

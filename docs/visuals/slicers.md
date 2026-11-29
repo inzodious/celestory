@@ -2,7 +2,7 @@
 
 > **Applies to:** Creators · Analysts
 
-Slicers are visuals that filter the other visuals on the page. Lumen has the four slicer visuals of Power BI Desktop: the classic **Slicer** (`slicer`) with all its styles, the **Button slicer** (`advancedSlicerVisual`), the **List slicer** (`listSlicer`) and the **Text slicer** (`textSlicer`). This article describes each visual; to build a page of slicers step by step, see [Slicers](../create-reports/slicers.md) in the Create reports section.
+Slicers are visuals that filter the other visuals on the page. Celestory has the four slicer visuals of Power BI Desktop: the classic **Slicer** (`slicer`) with all its styles, the **Button slicer** (`advancedSlicerVisual`), the **List slicer** (`listSlicer`) and the **Text slicer** (`textSlicer`). This article describes each visual; to build a page of slicers step by step, see [Slicers](../create-reports/slicers.md) in the Create reports section.
 
 ![Slicer in tile style: Consumer, Corporate and Small Business buttons](../images/visuals/slicers-tile.png)
 
@@ -45,36 +45,36 @@ The classic **Slicer** changes its look with **Format visual > Visual > Slicer s
 
 The [format properties reference](../reference/format-properties/slicers.md) lists every property.
 
-- **Slicer**: **Slicer settings** (**Style**, **Inverted selection**), **Options** (**Orientation**, **Search**), **Selection** (**Single select**, **Multi-select with CTRL**, **Show "Select all" option**), **Slicer header**, **Values**, **Selection icon**, **Slider**, **Dropdown**, **Search box**, **Date range**, **Numeric inputs**, **Date inputs**, the date picker's **Button** and text cards, and **Lumen options**.
-- **Button slicer**: **Multi-button layout**, **Overflow**, **Shape**, **Button fill**, **Button border**, **Callout values**, **Label**, **Image**, **Accent bar**, **Selection icon**, **Shadow**, **Button padding**, **Selection**, **Lumen options**.
-- **List slicer**: **Slicer settings**, **Options**, **Selection**, **Values**, **Selection pills**, **Dropdown drawer**, **Lumen options**.
+- **Slicer**: **Slicer settings** (**Style**, **Inverted selection**), **Options** (**Orientation**, **Search**), **Selection** (**Single select**, **Multi-select with CTRL**, **Show "Select all" option**), **Slicer header**, **Values**, **Selection icon**, **Slider**, **Dropdown**, **Search box**, **Date range**, **Numeric inputs**, **Date inputs**, the date picker's **Button** and text cards, and **Celestory options**.
+- **Button slicer**: **Multi-button layout**, **Overflow**, **Shape**, **Button fill**, **Button border**, **Callout values**, **Label**, **Image**, **Accent bar**, **Selection icon**, **Shadow**, **Button padding**, **Selection**, **Celestory options**.
+- **List slicer**: **Slicer settings**, **Options**, **Selection**, **Values**, **Selection pills**, **Dropdown drawer**, **Celestory options**.
 - **Text slicer**: **Input box** (placeholder text and color, font, background, border, accent bar, padding).
 
-### Lumen options
+### Celestory options
 
-The **Lumen options** card exists only in Lumen. Its defaults reproduce Power BI; change them to:
+The **Celestory options** card exists only in Celestory. Its defaults reproduce Power BI; change them to:
 
 - **Dropdown summary**: what a closed dropdown shows: Power BI's "Multiple selections", the values ("A, B +3"), a count ("3 of 12 selected") or removable chips.
 - **Clear button in dropdown**, **Dropdown width** and **Dropdown max height**.
 - **Sort items** (model order, A to Z, Z to A, by count, or by a measure named in **Sort by measure**), **Show selected first**, **Show value counts**.
 - **Date presets** (date fields) and **Force selection**.
 
-These settings are saved in the report under a Lumen-only object (`lumenSlicer`); Power BI Desktop is designed to ignore objects it does not know, but this is not verified.
+These settings are saved in the report under a Celestory-only object (`celestorySlicer`); Power BI Desktop is designed to ignore objects it does not know, but this is not verified.
 
 ## Interactions
 
-- A slicer filters every visual on the page (and, with [sync slicers](../create-reports/sync-slicers.md), on other pages), unless the report's saved interactions say otherwise. Lumen applies interactions saved by Power BI Desktop but has no **Edit interactions** mode to change them; see [Visual interactions](../create-reports/visual-interactions.md).
+- A slicer filters every visual on the page (and, with [sync slicers](../create-reports/sync-slicers.md), on other pages), unless the report's saved interactions say otherwise. Celestory applies interactions saved by Power BI Desktop but has no **Edit interactions** mode to change them; see [Visual interactions](../create-reports/visual-interactions.md).
 - Two slicers on different columns of the same table do not filter each other's items: like Power BI, a slicer lists all values of its column, and a visual-level filter on a measure keeps only items with data.
 - Right-click a slicer for its own entries such as **Search** and **Clear selections**.
 - The selection is saved in the report when you save it.
 
 ## Differences from Power BI Desktop
 
-- The date picker's **Relative** tab layout and the start and end inputs are not shown in any published screenshot, so their layout is Lumen's.
+- The date picker's **Relative** tab layout and the start and end inputs are not shown in any published screenshot, so their layout is Celestory's.
 - A relative date with **Include today** off shifts the window by one day; the rows are the same as Power BI's, but the saved filter shape can differ.
 - With **Date presets**, quarter presets are saved as fixed date ranges, so they do not roll over to the next quarter by themselves.
 - Button slicer: the default look of the selected state and the meaning of some orientation and overflow settings are not documented and are approximations.
-- When a saved slicer selection uses a value that Lumen replaced with a sample stand-in (sample data generated for a report whose data source was not reachable), the slicer shows a **Sample stand-in** notice.
+- When a saved slicer selection uses a value that Celestory replaced with a sample stand-in (sample data generated for a report whose data source was not reachable), the slicer shows a **Sample stand-in** notice.
 
 ## Related content
 

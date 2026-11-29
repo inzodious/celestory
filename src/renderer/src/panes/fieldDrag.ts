@@ -5,7 +5,7 @@
 import type { SemanticModel } from '@core/model/types'
 import { aggregationExpr, columnExpr, measureExpr, SQ_AGG, type SQExpr } from '@core/report/sq'
 
-export const FIELD_MIME = 'application/x-lumen-field'
+export const FIELD_MIME = 'application/x-celestory-field'
 
 export type DraggedField =
   | { kind: 'column'; table: string; name: string }

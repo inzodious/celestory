@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import type { Locator } from 'playwright-core'
-import { useLumen, visualsOfType, settle, lumenEval } from './harness'
+import { useCelestory, visualsOfType, settle, celestoryEval } from './harness'
 
 /** Where the category label sits relative to the value (rendered boxes). */
 async function labelSide(vc: Locator): Promise<'above' | 'below' | 'overlap'> {
@@ -27,10 +27,10 @@ async function calloutRhythm(vc: Locator): Promise<{ above: number; between: num
 }
 
 describe('card visual', () => {
-  const lumen = useLumen({ route: { sample: '1' } })
+  const celestory = useCelestory({ route: { sample: '1' } })
 
   it('labels above the value, no generated title, position and title editable in the Format pane', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     const [name] = await visualsOfType(page, 'cardVisual')
     expect(name).toBeTruthy()
     const vc = page.locator(`.wbi-page [data-visual="${name}"]`)
@@ -45,7 +45,7 @@ describe('card visual', () => {
 
     // select the card and open its formatting
     await vc.locator('.wbi-card-label').first().click()
-    await expect.poll(() => lumenEval(page, (l) => l.useApp.getState().selectedVisuals)).toEqual([name])
+    await expect.poll(() => celestoryEval(page, (l) => l.useApp.getState().selectedVisuals)).toEqual([name])
     await page.getByRole('tab', { name: 'Format visual' }).click()
     const pivot = page.locator('.wbi-fmt__pivot')
     const fmt = page.locator('.wbi-fmt__cards')

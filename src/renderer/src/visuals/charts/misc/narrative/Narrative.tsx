@@ -6,7 +6,7 @@
  * (elements/narrativeQuery.ts), so a Narrative visual and a Power BI smart narrative over the same fields agree.
  *
  * Power BI's Narrative visual writes its summary with Copilot (or, in "Custom" mode, with the smart-narrative
- * engine). Lumen generates it from fixed templates (narrative/generate.ts): with fields in its own wells it
+ * engine). Celestory generates it from fixed templates (narrative/generate.ts): with fields in its own wells it
  * summarizes them; otherwise it summarizes the page's other visuals (`ctx.report.pageVisuals`, else the page in
  * the document store), honouring `userPrompt.useAllVisuals` / `selectedVisualsJson`. The visual states that the
  * text is template-generated. The classic "Smart narrative" is stored by Power BI as a `textbox` with dynamic
@@ -27,7 +27,7 @@ import { ICONS } from '../../icons'
 import { datasetFor, pageDatasets } from './collect'
 import { narrate, sentenceText, type Sentence } from './generate'
 
-export const NARRATIVE_NOTE = 'Template-generated summary — Lumen does not run Copilot / AI models.'
+export const NARRATIVE_NOTE = 'Template-generated summary — Celestory does not run Copilot / AI models.'
 
 /** Names of the visuals selected in `userPrompt.selectedVisualsJson` (array of names or of { name }). */
 export function selectedVisualNames(raw: string | undefined): Set<string> | undefined {

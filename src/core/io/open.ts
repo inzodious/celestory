@@ -23,7 +23,8 @@ import { readDataModel } from './pbix/datamodel/index'
 import { movePackageData, rememberPackageData } from './pbix/write/origin'
 import { planPackage, writePackage, type PackagePlan } from './pbix/write/package'
 import { pbipJson, pbipProjectFiles, readSemanticModelFiles, reportFiles, semanticModelFiles } from './pbip'
-import { LUMEN_LAYOUT_FILE } from './diagramSidecar'
+import { CELESTORY_LAYOUT_FILE } from './diagramSidecar'
+import { LEGACY_SIDECAR_SUFFIX } from '../brand'
 import { readWbi, writeWbi } from './wbi'
 import { pruneStaleIcons } from '../icons/bake'
 
@@ -45,12 +46,12 @@ function stripExt(name: string): string {
 function project(name: string, source: ProjectSource, model: SemanticModel, data: DataStore, report: ReportDocument | undefined, diagnostics: Diagnostic[]): ProjectDocument {
   const doc: ProjectDocument = { id: newId(), name, source, model, data, diagnostics, dirty: false }
   if (report) {
-    // Lumen icons whose baked image was replaced outside Lumen (e.g. in Power BI): the image wins; icons of sets
-    // Lumen no longer offers keep their picture as a plain image (docs/ICONS.md)
+    // Celestory icons whose baked image was replaced outside Celestory (e.g. in Power BI): the image wins; icons of sets
+    // Celestory no longer offers keep their picture as a plain image (docs/ICONS.md)
     const { stale, removed, removedSets, moved } = pruneStaleIcons(report)
-    if (moved) diagnostics.push({ level: 'info', message: `${moved} card icon${moved === 1 ? '' : 's'} saved by an earlier Lumen build moved to the image settings the card reads (they now show).` })
-    if (stale) diagnostics.push({ level: 'info', message: `${stale} icon${stale === 1 ? '' : 's'} replaced by another image outside Lumen now show as plain images.` })
-    if (removed) diagnostics.push({ level: 'info', message: `${removed} icon${removed === 1 ? '' : 's'} from an icon set Lumen no longer offers (${removedSets.join(', ')}) now show${removed === 1 ? 's' : ''} as ${removed === 1 ? 'a plain image' : 'plain images'}; pick a new icon to edit ${removed === 1 ? 'it' : 'them'} again.` })
+    if (moved) diagnostics.push({ level: 'info', message: `${moved} card icon${moved === 1 ? '' : 's'} saved by an earlier Celestory build moved to the image settings the card reads (they now show).` })
+    if (stale) diagnostics.push({ level: 'info', message: `${stale} icon${stale === 1 ? '' : 's'} replaced by another image outside Celestory now show as plain images.` })
+    if (removed) diagnostics.push({ level: 'info', message: `${removed} icon${removed === 1 ? '' : 's'} from an icon set Celestory no longer offers (${removedSets.join(', ')}) now show${removed === 1 ? 's' : ''} as ${removed === 1 ? 'a plain image' : 'plain images'}; pick a new icon to edit ${removed === 1 ? 'it' : 'them'} again.` })
     doc.report = report
   }
   return doc
@@ -70,7 +71,7 @@ async function openModelFolder(fs: FileSystem, dir: string, opts: OpenOptions, d
   // Test-suite guard: tests must never decode a PBIP data cache (it can hold confidential data from
   // real reports used as a parsing corpus). tests/setup.ts sets this flag for every vitest run; app runs
   // launched with WBI_BLOCK_CACHE=1 get it from the preload (src/shared/cacheGuard.ts).
-  const cacheBlocked = (globalThis as { __LUMEN_BLOCK_CACHE_ABF__?: boolean }).__LUMEN_BLOCK_CACHE_ABF__ === true
+  const cacheBlocked = (globalThis as { __CELESTORY_BLOCK_CACHE_ABF__?: boolean }).__CELESTORY_BLOCK_CACHE_ABF__ === true
   if (r.cache && cacheBlocked) diagnostics.push({ level: 'info', message: 'Data cache (.pbi/cache.abf) not read: blocked (tests / WBI_BLOCK_CACHE).' })
   if (r.cache && opts.loadData !== false && !cacheBlocked) {
     opts.onProgress?.(0.3, 'Reading data cache')
@@ -294,8 +295,9 @@ export async function saveProject(project: ProjectDocument, targetPath: string, 
     const format = opts.modelFormat ?? (project.model.extra?.['@pbipFormat'] === 'bim' ? 'bim' : 'tmdl')
     for (const rel of await walk(fs, modelDir)) {
       if (rel in m.files) continue
-      // (Lumen's diagram sidecar is removed again once nothing custom is left in the diagram)
-      if ((rel.startsWith('definition/') && rel.endsWith('.tmdl')) || (rel === 'model.bim' && format === 'tmdl') || rel === LUMEN_LAYOUT_FILE) await fs.remove(joinPath(modelDir, rel))
+      // (Celestory's diagram sidecar is removed again once nothing custom is left in the diagram; *.lumen.json sidecars
+      // from before the rename were read under their new names, so the old files go)
+      if ((rel.startsWith('definition/') && rel.endsWith('.tmdl')) || (rel === 'model.bim' && format === 'tmdl') || rel === CELESTORY_LAYOUT_FILE || rel.endsWith(LEGACY_SIDECAR_SUFFIX)) await fs.remove(joinPath(modelDir, rel))
     }
   }
   if (project.report) {

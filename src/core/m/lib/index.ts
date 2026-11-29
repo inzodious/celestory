@@ -141,7 +141,7 @@ export function createLibrary(ctx: LibContext): { entries: Map<string, Cell>; un
   const unsupported = new Map<string, string>();
   for (const name of KNOWN_UNSUPPORTED) {
     if (lib.entries.has(name)) continue;
-    unsupported.set(name, `${name} is a real Power Query function, but it is not supported in Lumen yet.`);
+    unsupported.set(name, `${name} is a real Power Query function, but it is not supported in Celestory yet.`);
   }
   return { entries: lib.entries, unsupported };
 }

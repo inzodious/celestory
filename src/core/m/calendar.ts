@@ -312,7 +312,7 @@ function specifierUnsupported(spec: string, kind: ExactKind): MError {
   const date = kind === "Time" ? "" : "d, dd, M, MM, MMM, MMMM, yy, yyyy";
   return new MError(
     "Expression.Error",
-    `${kind}.FromText: the format specifier "${spec}" is not supported in Lumen yet. Use ${date}${kind === "Time" ? time.slice(2) : time} and literal separators.`,
+    `${kind}.FromText: the format specifier "${spec}" is not supported in Celestory yet. Use ${date}${kind === "Time" ? time.slice(2) : time} and literal separators.`,
   );
 }
 
@@ -324,7 +324,7 @@ function specifierUnsupported(spec: string, kind: ExactKind): MError {
 export function parseExact(text: string, format: string, c: Culture, kind: ExactKind): number | null {
   if (format.length === 1) {
     if (format !== "d" || kind === "Time") {
-      throw new MError("Expression.Error", `${kind}.FromText: the standard format "${format}" is not supported in Lumen yet. Use a custom format such as "dd/MM/yyyy".`);
+      throw new MError("Expression.Error", `${kind}.FromText: the standard format "${format}" is not supported in Celestory yet. Use a custom format such as "dd/MM/yyyy".`);
     }
     format = c.shortDate;
   }
@@ -450,7 +450,7 @@ export function parseExact(text: string, format: string, c: Culture, kind: Exact
   if (y === undefined) {
     throw new MError(
       "Expression.Error",
-      `${kind}.FromText: a format without a year (yyyy or yy) is not supported in Lumen yet, because Power Query fills the missing parts from today's date.`,
+      `${kind}.FromText: a format without a year (yyyy or yy) is not supported in Celestory yet, because Power Query fills the missing parts from today's date.`,
     );
   }
   mo ??= 1;

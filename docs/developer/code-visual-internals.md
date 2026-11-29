@@ -14,7 +14,7 @@ native machinery, and how the code is saved. Read it before you change anything 
 | Model, template evaluator, CSS variables, protocol, storage, drill text, starter templates | `src/core/codevisual/` | Pure TypeScript (renderer, tests) |
 | Visual definition, data query, frame host, editor, insert flow | `src/renderer/src/visuals/code/` | App renderer |
 | Frame runtime and React bundle | `src/renderer/codeframe/` (`frame.ts`, `react.ts`, `frame.html`) | The sandboxed frame |
-| `lumen-frame:` scheme, CSP, navigation guard | `src/main/codeFrame.ts` | Main process |
+| `celestory-frame:` scheme, CSP, navigation guard | `src/main/codeFrame.ts` | Main process |
 | Frame build | `codeFramePlugin` in `electron.vite.config.ts` | Build |
 
 The path of one render:
@@ -26,7 +26,7 @@ The path of one render:
    in the app renderer with Sucrase (`transpile.ts`, a lazy chunk).
 3. It posts one `render` message to the frame with the HTML, the author's CSS, the variables, the theme, the
    transpiled JSX and the registered images the code references.
-4. The frame runtime (`codeframe/frame.ts`) writes the HTML or mounts the React component into `#lumen-root`, waits for
+4. The frame runtime (`codeframe/frame.ts`) writes the HTML or mounts the React component into `#celestory-root`, waits for
    a paint and answers `rendered`. The visual then releases its readiness hold (`useReadyHold`, see
    [Visual contract](visual-contract.md)), so exports and captures include it.
 
@@ -38,23 +38,23 @@ The author's code is untrusted: a report from someone else can contain any code.
   so `window.parent` / `top` are cross-origin (no DOM, no `window.wbi`, no store), and it has no storage, cookies,
   popups, forms or top navigation. The frame is not given `nodeIntegration`; there is no `require` or `process`.
 - **Privileged scheme.** A sandboxed (opaque-origin) frame cannot load `file:` or `blob:` resources, so the main
-  process registers `lumen-frame:` (standard, secure, CORS-enabled) and serves `frame.html`, `frame.js`, `react.js`
+  process registers `celestory-frame:` (standard, secure, CORS-enabled) and serves `frame.html`, `frame.js`, `react.js`
   and the font files from the build output. Only these paths and the hosts `code` and `jsx-<id>` are served.
-- **CSP on every response** (`CODE_FRAME_CSP`): `default-src 'none'`; scripts from `lumen-frame:` plus
+- **CSP on every response** (`CODE_FRAME_CSP`): `default-src 'none'`; scripts from `celestory-frame:` plus
   `'unsafe-eval'` (the transpiled JSX runs through `new Function`); inline styles; images from `data:` and `blob:`;
-  fonts from `lumen-frame:` and `data:`; `connect-src`, `media-src`, `frame-src`, `worker-src`, `object-src`,
+  fonts from `celestory-frame:` and `data:`; `connect-src`, `media-src`, `frame-src`, `worker-src`, `object-src`,
   `form-action`, `base-uri` and `manifest-src` all `'none'`. There is no network of any kind.
 - **Navigation guard.** `guardFrameNavigation()` (main process, `will-frame-navigate`) cancels any sub-frame
-  navigation to a URL outside `lumen-frame:`, `about:`, `blob:` and `data:`. The template's HTML is sanitized
+  navigation to a URL outside `celestory-frame:`, `about:`, `blob:` and `data:`. The template's HTML is sanitized
   (DOMPurify: no scripts, event handlers, `<meta>`, `<base>`, `<form>` actions or `javascript:` URLs), and the frame
   runtime prevents link and form defaults.
-- **Process isolation for JSX.** HTML-only visuals share the host `lumen-frame://code/`; a visual with JSX gets
-  `lumen-frame://jsx-<random>/`, which site isolation puts in its own renderer process. An infinite loop stalls only
+- **Process isolation for JSX.** HTML-only visuals share the host `celestory-frame://code/`; a visual with JSX gets
+  `celestory-frame://jsx-<random>/`, which site isolation puts in its own renderer process. An infinite loop stalls only
   that process.
 - **Watchdog.** `CodeFrameHost` (`frameHost.ts`) expects `rendered` within 8 s of a render and a `pong` within 4 s of
   each `ping` (sent every 4 s). Otherwise it removes the frame (ending its process) and the visual shows an error with
   **Run again**.
-- **The app's own CSP** allows `frame-src lumen-frame:` and nothing else new.
+- **The app's own CSP** allows `frame-src celestory-frame:` and nothing else new.
 
 `e2e/codevisual-security.e2e.ts` opens a hostile report (a `.wbi` built from the sample with probing code) and checks
 every route: parent DOM, `window.wbi`, the store, `require`, `process`, storage, cookies, `window.open`, workers,
@@ -63,7 +63,7 @@ and a runaway loop. A local HTTP server in the test counts requests; it must see
 
 ## Message protocol
 
-`core/codevisual/protocol.ts` defines protocol `lumen-code-visual/1` and validates both directions.
+`core/codevisual/protocol.ts` defines protocol `celestory-code-visual/1` and validates both directions.
 
 - Every frame host has a random token (`newToken()`), handed to the frame with its first render after `boot`. Frame
   messages carry the token and a strictly
@@ -78,8 +78,8 @@ and a runaway loop. A local HTTP server in the test counts requests; it must see
 
 In edit mode the canvas needs the pointer for selecting and moving the visual, so an overlay covers the frame and
 forwards clicks, moves and wheel events as `pointer` messages; the frame runtime hit-tests them, applies the
-declarative attributes, and marks the hovered chain with `data-lumen-hover` (author `:hover` rules are rewritten to
-`:is(:hover,[data-lumen-hover])`).
+declarative attributes, and marks the hovered chain with `data-celestory-hover` (author `:hover` rules are rewritten to
+`:is(:hover,[data-celestory-hover])`).
 
 ## Data and names
 
@@ -108,7 +108,7 @@ through it.
 - **Drill**: `supportsDrill` with the **Rows** role `drillable` gives the native header icons and menu entries.
   Author-initiated drills (`drill`, `drillUp`, `expand`, `nextLevel`) run `drillOps.ts`, which produces the same
   `DrillState` the header does and calls `setDrill`. `report/runtime.ts` `setDrill` also writes the state into the
-  visual's JSON (`lumenCode.drill`, text from `core/codevisual/drill.ts`) for code visuals, as one undo step, so it is
+  visual's JSON (`celestoryCode.drill`, text from `core/codevisual/drill.ts`) for code visuals, as one undo step, so it is
   saved and survives reopening. Native visuals keep drill state at runtime only.
 
 ## Storage
@@ -117,11 +117,11 @@ In memory and in `.wbi` bundles, everything is in the visual's `objects` (`core/
 
 | Object | Properties |
 |---|---|
-| `lumenCode` | `version` (`1L`), `html`, `css`, `jsx` (text literals), `params` (JSON text of the parameter definitions), `drill` (JSON text of the drill state) |
-| `lumenParams` | One property per parameter value (colours as `solid.color`) |
-| `lumenCodeFormat` | `overflow`, `defaultSort`, `rowLimit`, `rowTooltips` |
+| `celestoryCode` | `version` (`1L`), `html`, `css`, `jsx` (text literals), `params` (JSON text of the parameter definitions), `drill` (JSON text of the drill state) |
+| `celestoryParams` | One property per parameter value (colours as `solid.color`) |
+| `celestoryCodeFormat` | `overflow`, `defaultSort`, `rowLimit`, `rowTooltips` |
 
-The `visualType` is `lumenCodeVisualC0DE5A1E7B3F4E2A9D6C8B1F0E4A7D3C`, in the shape of a custom visual ID so that
+The `visualType` is `celestoryCodeVisualC0DE5A1E7B3F4E2A9D6C8B1F0E4A7D3C`, in the shape of a custom visual ID so that
 tools that look up custom visuals treat it as one.
 
 In a PBIR folder (PBIP), `externalizeCode()` (`core/codevisual/storage.ts`, called from `core/pbir/pbir.ts`) moves the
@@ -130,7 +130,7 @@ visual with a template and a stylesheet:
 
 ```text
 definition/pages/ReportSection/visuals/a1b2c3d4e5f6a7b8c9d0/
-  visual.json      "lumenCode": [{ "properties": { "version": …, "files": { "expr": { "Literal": { "Value": "'{\"html\":\"code.html\",\"css\":\"code.css\"}'" } } } } }]
+  visual.json      "celestoryCode": [{ "properties": { "version": …, "files": { "expr": { "Literal": { "Value": "'{\"html\":\"code.html\",\"css\":\"code.css\"}'" } } } } }]
   code.html        <div class="tile">{{measure1}}</div>
   code.css         .tile { font-size: clamp(20px, 22cqmin, 56px); }
 ```
@@ -159,15 +159,15 @@ The editor (CodeMirror with the HTML and CSS languages) and Sucrase are lazy chu
 | `src/core/io/__tests__/codevisual.test.ts` | PBIP files beside `visual.json`, untouched re-save, JSX removal, `.wbi` round trip |
 | `e2e/codevisual.e2e.ts` | Insert, bind, editor, undo, parameters, container queries, cross-filter both ways, drill, save and reopen, PDF export |
 | `e2e/codevisual-security.e2e.ts` | The isolation probes above and the watchdog |
-| `e2e/codevisual-docs.e2e.ts` | Both tutorials, step by step; with `LUMEN_DOCS_IMAGES=1` it writes the documentation screenshots |
-| `e2e/codevisual-shots.e2e.ts` | With `LUMEN_E2E_SHOTS=<dir>`, every template at three sizes in light and dark |
+| `e2e/codevisual-docs.e2e.ts` | Both tutorials, step by step; with `CELESTORY_DOCS_IMAGES=1` it writes the documentation screenshots |
+| `e2e/codevisual-shots.e2e.ts` | With `CELESTORY_E2E_SHOTS=<dir>`, every template at three sizes in light and dark |
 
 ## Considerations and limitations
 
 - One renderer process per JSX visual. Opening a page with a dozen code visuals takes about 0.3 to 0.7 s longer than
   the same page of cards (frame creation); cross-filter updates are as fast.
 - The frame cannot ask the host to resize the visual; size flows one way (host to frame).
-- A drill state applied from a bookmark is shown but not written to `lumenCode.drill` until the next drill action.
+- A drill state applied from a bookmark is shown but not written to `celestoryCode.drill` until the next drill action.
 - Report-page tooltips and drillthrough from a code visual's rows are not implemented.
 - No static picture is saved for Power BI Desktop.
 

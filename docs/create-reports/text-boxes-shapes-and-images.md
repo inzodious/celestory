@@ -3,13 +3,13 @@
 > **Applies to:** Creators
 
 Text boxes, shapes and images are report elements without data: titles, notes, banners, separators and logos. This
-article shows how to insert and format each of them in Lumen, and the current limits of text editing.
+article shows how to insert and format each of them in Celestory, and the current limits of text editing.
 
 ![A report page with the elements inserted from the Insert tab: a text box reading Quarterly sales review, an Information button, a blue rounded rectangle, a blue arrow shape and an image.](../images/create-reports/text-boxes-shapes-and-images-elements.png)
 
 ## Prerequisites
 
-- A report open in Lumen, in edit mode.
+- A report open in Celestory, in edit mode.
 - The **Insert** ribbon tab. Its **Elements** group has **Text box**, **Buttons**, **Shapes**, **Image** and **Icon**.
 
 ## Text boxes
@@ -29,8 +29,8 @@ article shows how to insert and format each of them in Lumen, and the current li
 
 ### Format text
 
-Lumen edits text boxes as plain text: there is no font toolbar, and the **Format visual > Visual** tab shows *This
-visual has no visual-specific formatting options.* What Lumen does keep and render:
+Celestory edits text boxes as plain text: there is no font toolbar, and the **Format visual > Visual** tab shows *This
+visual has no visual-specific formatting options.* What Celestory does keep and render:
 
 - Fonts, sizes, colors, bold, italic, underline, alignment, lists and links of text boxes made in Power BI Desktop are
   rendered as long as you don't edit them.
@@ -81,7 +81,7 @@ A shape also has an **Action** card on its **General** tab; see
 Format it on **Format visual > Visual > Image**: **Source** and **Image fit** (**Normal**, **Fit**, **Fill**). The
 **General** tab has an **Action** card, so an image can work as a button.
 
-**Insert > Image > Icon…** and **Insert > Icon** add an icon from Lumen's built-in icon libraries as an image; see
+**Insert > Image > Icon…** and **Insert > Icon** add an icon from Celestory's built-in icon libraries as an image; see
 [Icons](icons.md).
 
 ## Considerations and limitations

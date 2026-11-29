@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Compare a Power BI reference (screenshot or Export-to-PDF) with Lumen's render of the same report pages.
+// Compare a Power BI reference (screenshot or Export-to-PDF) with Celestory's render of the same report pages.
 // Run through scripts/compare.sh; see docs/COMPARE.md for what each score measures and how far to trust it.
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, rmSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
@@ -12,23 +12,23 @@ const USAGE = `usage: scripts/compare.sh <reference.png|.jpg|.pdf> <report> <out
   <reference>        a screenshot of one report page (with or without Power BI's window chrome) or a PDF from
                      Power BI's File > Export > Export to PDF (one PDF page per visible report page)
   <report>           .pbix / .pbit / .pbip / .wbi file or *.Report folder (rendered with scripts/sweep.sh)
-  <outdir>           review folder: index.html, compare.json, summary.tsv, pages/, visuals/, lumen/
+  <outdir>           review folder: index.html, compare.json, summary.tsv, pages/, visuals/, celestory/
   --page <p>         screenshot (or single-page PDF): which report page it shows (name, display name or
                      1-based index; default: the first page, or the only one in --pages)
   --pages a,b        only compare these report pages (passed to the sweep)
   --sample-data      fill tables without data with synthetic rows (sweep option)
   --private          with --sample-data: never copy names / ids from the definitions into the data
-  --same-data        the reference shows the same data as Lumen (e.g. Microsoft's sample .pbix files):
+  --same-data        the reference shows the same data as Celestory (e.g. Microsoft's sample .pbix files):
                      also score a perceptual pixel difference per visual
   --crop x,y,w,h     page rectangle inside the reference (reference pixels; skips detection). For a PDF it
                      applies to every page
-  --lumen <dir>      reuse an existing sweep output folder (the one holding report.json) instead of rendering
+  --celestory <dir>      reuse an existing sweep output folder (the one holding report.json) instead of rendering
   --size WxH         sweep window size (default 1800x1200)
   --dpi <n>          PDF rasterisation resolution (default 144)
   --calibrate-colours / --no-calibrate
                      force / prevent correcting a colour cast of the reference (measured on large uniform
                      areas) before scoring. Default: corrected when a cast is detected (processed screenshot);
-                     note that it also hides a page-wide background colour error in Lumen
+                     note that it also hides a page-wide background colour error in Celestory
   --no-local         do not align each visual's reference crop locally. By default a shift of up to 8 units
                      is taken when it clearly lines the visual's visible container border up better, else up to
                      12 units when the content correlates clearly better (borderless visuals); the shift is
@@ -58,7 +58,7 @@ function parseArgs(argv) {
       const v = val().split(',').map(Number)
       if (v.length !== 4 || v.some((n) => !Number.isFinite(n)) || v[2] <= 0 || v[3] <= 0) fail('--crop wants x,y,w,h in reference pixels')
       o.crop = { x: v[0], y: v[1], w: v[2], h: v[3] }
-    } else if (a === '--lumen') o.lumen = resolve(val())
+    } else if (a === '--celestory') o.celestory = resolve(val())
     else if (a === '--size') o.size = val()
     else if (a === '--dpi') o.dpi = Number(val())
     else if (a === '-h' || a === '--help') {
@@ -115,7 +115,7 @@ function rasterisePdf(pdf, dir, dpi) {
 }
 
 function render(o, report, out) {
-  const dir = join(out, 'lumen')
+  const dir = join(out, 'celestory')
   const args = [report, dir]
   if (o.sampleData) args.push('--sample-data')
   if (o.private) args.push('--private')
@@ -165,8 +165,8 @@ function main() {
     if (!which) fail('pdftoppm not found: install poppler-utils (Debian/Ubuntu: sudo apt install poppler-utils) to compare against a PDF, or pass a PNG screenshot')
   }
 
-  // 1. Lumen render
-  const sweepDir = findSweep(o.lumen ?? render(o, reportPath, out))
+  // 1. Celestory render
+  const sweepDir = findSweep(o.celestory ?? render(o, reportPath, out))
   const rep = JSON.parse(readFileSync(join(sweepDir, 'report.json'), 'utf8'))
   if (!rep.pages?.length) fail(`the sweep rendered no page (${rep.error ?? 'see console.log in ' + sweepDir})`)
   const pngIndex = (p) => Number(p.png?.match(/^(\d+)-/)?.[1] ?? 0) // 1-based index among all pages
@@ -183,7 +183,7 @@ function main() {
     } else {
       // Power BI exports the visible pages in tab order; hidden pages (tooltips included) are left out
       const visible = rep.pages.filter((p) => !p.hidden)
-      if (o.pages && !o.lumen) console.warn('note: with --pages the PDF pages are matched to the rendered visible pages in order; render all pages (no --pages) if the PDF has more')
+      if (o.pages && !o.celestory) console.warn('note: with --pages the PDF pages are matched to the rendered visible pages in order; render all pages (no --pages) if the PDF has more')
       if (refs.length !== visible.length) console.warn(`warning: the PDF has ${refs.length} page(s), the report ${visible.length} visible page(s) rendered; matching in order`)
       for (let i = 0; i < Math.min(refs.length, visible.length); i++) pairs.push({ page: visible[i], ref: refs[i].image, refFile: refs[i].file })
     }
@@ -198,13 +198,13 @@ function main() {
   mkdirSync(join(out, 'pages'), { recursive: true })
   rmSync(join(out, 'visuals'), { recursive: true, force: true })
   mkdirSync(join(out, 'visuals'), { recursive: true })
-  const result = { reference: refPath, report: reportPath, lumen: sweepDir, sameData: o.sameData, sampleData: !!rep.sampleData, createdAt: new Date().toISOString(), pages: [] }
+  const result = { reference: refPath, report: reportPath, celestory: sweepDir, sameData: o.sameData, sampleData: !!rep.sampleData, createdAt: new Date().toISOString(), pages: [] }
   const all = []
 
   for (const { page, ref } of pairs) {
     const idx = String(pngIndex(page) || result.pages.length + 1).padStart(2, '0')
     if (!page.png) {
-      console.warn(`page ${idx}: Lumen did not capture it, skipped`)
+      console.warn(`page ${idx}: Celestory did not capture it, skipped`)
       continue
     }
     const lumPng = decodePng(readFileSync(join(sweepDir, page.png)))
@@ -220,7 +220,7 @@ function main() {
       console.log(`page ${idx}: PDF page ${ref.width}x${ref.height} has the page's aspect ratio: used whole (pass --crop to override)`)
     } else {
       const t0 = Date.now()
-      // coarse: where does Lumen's render of the page correlate best; fine: where do the definition's
+      // coarse: where does Celestory's render of the page correlate best; fine: where do the definition's
       // container edges line up with edges in the reference
       const f = findCanvas(ref, lumPage, aspect)
       const rects = page.visuals.filter((v) => v.rect && v.state !== 'hidden').map((v) => v.rect)
@@ -244,16 +244,16 @@ function main() {
     const processed = cast.maxShift > 10
     const calibrate = o.calibrate ?? processed
     const quality = { processed, lowResolution: s < 0.6, warnings: [] }
-    const castInfo = { meanDeltaE: cast.cast, maxShift: cast.maxShift, anchors: cast.anchors.slice(0, 8).map((a) => ({ ref: hex(a.ref), lumen: hex(a.lumen), deltaE: Math.round(a.deltaE * 10) / 10, samples: a.n })), corrected: calibrate }
+    const castInfo = { meanDeltaE: cast.cast, maxShift: cast.maxShift, anchors: cast.anchors.slice(0, 8).map((a) => ({ ref: hex(a.ref), celestory: hex(a.celestory), deltaE: Math.round(a.deltaE * 10) / 10, samples: a.n })), corrected: calibrate }
     if (processed) {
-      quality.warnings.push(`The reference's colours are shifted on large uniform areas (largest ΔE ${cast.maxShift}: ${castInfo.anchors.filter((a) => a.deltaE > 10).slice(0, 3).map((a) => `${a.ref} where Lumen has ${a.lumen}`).join(', ')}). It looks processed (re-encoded, colour-managed or enhanced): colour scores count half${calibrate ? ' and the cast was corrected before scoring' : ''}; thin lines and text weight are weak evidence too.`)
+      quality.warnings.push(`The reference's colours are shifted on large uniform areas (largest ΔE ${cast.maxShift}: ${castInfo.anchors.filter((a) => a.deltaE > 10).slice(0, 3).map((a) => `${a.ref} where Celestory has ${a.celestory}`).join(', ')}). It looks processed (re-encoded, colour-managed or enhanced): colour scores count half${calibrate ? ' and the cast was corrected before scoring' : ''}; thin lines and text weight are weak evidence too.`)
     }
     if (quality.lowResolution) quality.warnings.push(`Low resolution: ${Math.round(s * 100) / 100} reference pixels per page unit (below 0.6). Lines of 1–2 units and text stroke weights are near the pixel size and their scores are weak evidence; export at the page's own size or larger.`)
     for (const w of quality.warnings) console.warn(`  warning: ${w}`)
     if (calibrate && cast.anchors.length) refN = applyColourCast(refN, cast.anchors)
     const pageImg = `pages/p${idx}-page.png`
     writeFileSync(join(out, pageImg), encodePng(sideBySide([refN, lumN], 12)))
-    // alignment check: the definition's visual rectangles drawn on the reference (and on Lumen)
+    // alignment check: the definition's visual rectangles drawn on the reference (and on Celestory)
     const overlay = (im) => {
       const c = crop(im, 0, 0, im.width, im.height)
       for (const v of page.visuals) if (v.rect && v.state !== 'hidden') strokeRect(c, v.rect.x * s, v.rect.y * s, v.rect.w * s, v.rect.h * s, [255, 0, 200, 255])
@@ -304,7 +304,7 @@ function main() {
         // the shift itself is a finding: weak when the reference is processed (warping) or aligned on content
         const d = Math.hypot(ox, oy) / s
         const sev = Math.round(Math.max(0, Math.min(1, (d - 3) / 12)) * (processed ? 0.5 : 1) * 100) / 100
-        sc.scores.position = { dx: Math.round((ox / s) * 10) / 10, dy: Math.round((oy / s) * 10) / 10, by: alignedBy, severity: sev, what: 'shift (page units) that lined the reference crop up with this visual (by its container border or its content) after the page-level fit: a position difference in Lumen, or warping of the reference; scores above are computed after the shift' }
+        sc.scores.position = { dx: Math.round((ox / s) * 10) / 10, dy: Math.round((oy / s) * 10) / 10, by: alignedBy, severity: sev, what: 'shift (page units) that lined the reference crop up with this visual (by its container border or its content) after the page-level fit: a position difference in Celestory, or warping of the reference; scores above are computed after the shift' }
         sc.total = Math.round((sc.total + sev * 0.6) * 100) / 100
         if (sev >= 0.3) sc.reasons.push('position')
       }
@@ -339,7 +339,7 @@ function writeTsv(path, all) {
     ['score', (v) => v.total], ['reasons', (v) => v.reasons.join(',')],
     ['bg_dE', (v) => g(v, 'background', 'deltaE')], ['border_dE', (v) => g(v, 'border', 'meanDeltaE')], ['palette_hue_gap', (v) => g(v, 'palette', 'hueGap')],
     ['title_ink_ratio', (v) => g(v, 'titleInk', 'ratio')], ['title_stroke_ratio', (v) => g(v, 'titleStroke', 'ratio')],
-    ['line_weight_ref', (v) => g(v, 'titleLine', 'ref', 'weight')], ['line_weight_lumen', (v) => g(v, 'titleLine', 'lumen', 'weight')], ['line_colour_dE', (v) => g(v, 'titleLine', 'colourDeltaE')], ['bottom_stroke_ratio', (v) => g(v, 'bottomRow', 'strokeRatio')],
+    ['line_weight_ref', (v) => g(v, 'titleLine', 'ref', 'weight')], ['line_weight_celestory', (v) => g(v, 'titleLine', 'celestory', 'weight')], ['line_colour_dE', (v) => g(v, 'titleLine', 'colourDeltaE')], ['bottom_stroke_ratio', (v) => g(v, 'bottomRow', 'strokeRatio')],
     ['extent_d_right', (v) => g(v, 'extent', 'delta', 'right')], ['extent_d_bottom', (v) => g(v, 'extent', 'delta', 'bottom')], ['layout_mismatch', (v) => g(v, 'layout', 'mismatch')],
     ['pixels_pct', (v) => g(v, 'pixels', 'share')]
   ]
@@ -352,14 +352,14 @@ const LABELS = { background: 'background', border: 'border band', palette: 'seri
 function fmtScore(k, v) {
   const j = (x) => (x == null ? '–' : typeof x === 'object' ? Object.entries(x).map(([a, b]) => `${a} ${b}`).join(', ') : x)
   switch (k) {
-    case 'background': return `ref <span class=sw style="background:${v.ref}"></span>${v.ref} · lumen <span class=sw style="background:${v.lumen}"></span>${v.lumen} · ΔE ${v.deltaE}`
+    case 'background': return `ref <span class=sw style="background:${v.ref}"></span>${v.ref} · celestory <span class=sw style="background:${v.celestory}"></span>${v.celestory} · ΔE ${v.deltaE}`
     case 'border': return `mean ΔE ${v.meanDeltaE}`
-    case 'palette': return `ref ${v.ref.map((c) => `<span class=sw style="background:${c}" title="${c}"></span>`).join('') || '–'} · lumen ${v.lumen.map((c) => `<span class=sw style="background:${c}" title="${c}"></span>`).join('') || '–'} · hue gap ${v.hueGap}°${v.unmatched.length ? ` · unmatched ${v.unmatched.map((u) => `${u.side} <span class=sw style="background:${u.hex}"></span>${u.share}%`).join(', ')}` : ''}`
-    case 'titleInk': return `ink ref ${v.ref ?? '–'}% · lumen ${v.lumen ?? '–'}% · ratio ${v.ratio} · top ref ${v.topRef ?? '–'} · lumen ${v.topLumen ?? '–'} units`
-    case 'titleStroke': return `ref ${v.ref} · lumen ${v.lumen} units · ratio ${v.ratio}`
-    case 'titleLine': return `ref ${v.ref ? `weight ${v.ref.weight} (~${v.ref.thickness} u) <span class=sw style="background:${v.ref.colour}"></span>${v.ref.colour}` : 'none'} · lumen ${v.lumen ? `weight ${v.lumen.weight} (~${v.lumen.thickness} u) <span class=sw style="background:${v.lumen.colour}"></span>${v.lumen.colour}` : 'none'}${v.weightRatio != null ? ` · weight ratio ${v.weightRatio}` : ''}${v.colourDeltaE != null ? ` · colour ΔE ${v.colourDeltaE}, lightness ${v.lightnessDelta > 0 ? '+' : ''}${v.lightnessDelta}` : ''}`
-    case 'bottomRow': return `ref ink ${v.ref.ink}% stroke ${v.ref.stroke ?? '–'} rule ${v.ref.rule ?? 'none'} · lumen ink ${v.lumen.ink}% stroke ${v.lumen.stroke ?? '–'} rule ${v.lumen.rule ?? 'none'}`
-    case 'extent': return v.delta ? `Lumen − ref: ${j(v.delta)}` : `ref ${v.ref} · lumen ${v.lumen}`
+    case 'palette': return `ref ${v.ref.map((c) => `<span class=sw style="background:${c}" title="${c}"></span>`).join('') || '–'} · celestory ${v.celestory.map((c) => `<span class=sw style="background:${c}" title="${c}"></span>`).join('') || '–'} · hue gap ${v.hueGap}°${v.unmatched.length ? ` · unmatched ${v.unmatched.map((u) => `${u.side} <span class=sw style="background:${u.hex}"></span>${u.share}%`).join(', ')}` : ''}`
+    case 'titleInk': return `ink ref ${v.ref ?? '–'}% · celestory ${v.celestory ?? '–'}% · ratio ${v.ratio} · top ref ${v.topRef ?? '–'} · celestory ${v.topCelestory ?? '–'} units`
+    case 'titleStroke': return `ref ${v.ref} · celestory ${v.celestory} units · ratio ${v.ratio}`
+    case 'titleLine': return `ref ${v.ref ? `weight ${v.ref.weight} (~${v.ref.thickness} u) <span class=sw style="background:${v.ref.colour}"></span>${v.ref.colour}` : 'none'} · celestory ${v.celestory ? `weight ${v.celestory.weight} (~${v.celestory.thickness} u) <span class=sw style="background:${v.celestory.colour}"></span>${v.celestory.colour}` : 'none'}${v.weightRatio != null ? ` · weight ratio ${v.weightRatio}` : ''}${v.colourDeltaE != null ? ` · colour ΔE ${v.colourDeltaE}, lightness ${v.lightnessDelta > 0 ? '+' : ''}${v.lightnessDelta}` : ''}`
+    case 'bottomRow': return `ref ink ${v.ref.ink}% stroke ${v.ref.stroke ?? '–'} rule ${v.ref.rule ?? 'none'} · celestory ink ${v.celestory.ink}% stroke ${v.celestory.stroke ?? '–'} rule ${v.celestory.rule ?? 'none'}`
+    case 'extent': return v.delta ? `Celestory − ref: ${j(v.delta)}` : `ref ${v.ref} · celestory ${v.celestory}`
     case 'layout': return `${Math.round(v.mismatch * 100)}% of occupied cells differ (${v.grid})`
     case 'position': return `shifted ${v.dx}, ${v.dy} units (aligned on ${v.by})`
     case 'pixels': return `${v.share}% of pixels differ · mean ΔE ${v.meanDeltaE}`
@@ -382,7 +382,7 @@ function html(result, all, o) {
     return what ? `<li><b>${l}</b>: ${esc(what)}</li>` : ''
   }).join('')
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lumen vs Power BI</title>
+<title>Celestory vs Power BI</title>
 <style>
 :root{--bg:#f4f4f4;--fg:#222;--card:#fff;--muted:#666;--line:#ddd;--bad:#c4314b;--warn:#c27c0e;--ok:#3a7d44}
 @media (prefers-color-scheme:dark){:root{--bg:#1d1d1d;--fg:#e8e8e8;--card:#282828;--muted:#aaa;--line:#444}}
@@ -399,8 +399,8 @@ tr.bad .sev,.total.bad{color:var(--bad)}tr.warn .sev,.total.warn{color:var(--war
 .banner{background:#fff4ce;color:#3b2f00;border:1px solid #c27c0e;border-radius:6px;padding:8px 12px;margin:8px 0}
 ul{margin:4px 0 0 18px;padding:0;font-size:12px}
 </style></head><body>
-<h1>Lumen vs Power BI</h1>
-<div class="muted">Each image: reference (left) | Lumen (right)${o.sameData ? ' | difference' : ''}, same scale, cut at the visual's rectangle from the definition. ${o.sameData ? 'Same data on both sides.' : 'The data usually differs (sample data in Lumen): the scores look at chrome, weight, colours and extent, not at values.'} Visuals worst first.</div>
+<h1>Celestory vs Power BI</h1>
+<div class="muted">Each image: reference (left) | Celestory (right)${o.sameData ? ' | difference' : ''}, same scale, cut at the visual's rectangle from the definition. ${o.sameData ? 'Same data on both sides.' : 'The data usually differs (sample data in Celestory): the scores look at chrome, weight, colours and extent, not at values.'} Visuals worst first.</div>
 ${result.pages.flatMap((p) => (p.quality?.warnings ?? []).map((w) => `<div class="banner"><b>Page ${p.index}: weak evidence.</b> ${esc(w)}</div>`)).join('\n')}
 <details><summary>What the scores measure</summary><ul>${legend}</ul><p class="muted">Severity 0–1 per score (≥ 0.3 listed as a reason); the visual's score is their weighted sum. Thresholds are heuristic — see docs/COMPARE.md.</p></details>
 ${pages}

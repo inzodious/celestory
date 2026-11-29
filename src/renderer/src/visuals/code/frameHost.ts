@@ -1,7 +1,7 @@
 /**
  * Code visual: one sandboxed frame and its message channel (host side of core/codevisual/protocol.ts).
  *
- *  - `<iframe sandbox="allow-scripts" src="lumen-frame://code/frame.html">`: an opaque origin (no app DOM, storage,
+ *  - `<iframe sandbox="allow-scripts" src="celestory-frame://code/frame.html">`: an opaque origin (no app DOM, storage,
  *    cookies, preload bridge or Node), a document served by the main process with a no-network CSP (src/main/codeFrame.ts).
  *  - Messages count only from the frame's own window with origin "null", carrying this instance's random token and a
  *    strictly increasing counter (core ReplayGuard); everything else is ignored.
@@ -11,7 +11,7 @@
  */
 import { PROTOCOL, ReplayGuard, newToken, validateFrameEnvelope, type FrameMessage, type HostMessage, type RenderMessage } from '@core/codevisual/protocol'
 
-export const FRAME_URL = 'lumen-frame://code/frame.html'
+export const FRAME_URL = 'celestory-frame://code/frame.html'
 
 /**
  * Frames that run author JavaScript get a host of their own (`jsx-<random>`): a separate site, so Chromium gives them a
@@ -21,7 +21,7 @@ export function frameUrl(isolated: boolean): string {
   if (!isolated) return FRAME_URL
   const b = new Uint8Array(8)
   crypto.getRandomValues(b)
-  return `lumen-frame://jsx-${Array.from(b, (x) => x.toString(36).padStart(2, '0')).join('').slice(0, 16)}/frame.html`
+  return `celestory-frame://jsx-${Array.from(b, (x) => x.toString(36).padStart(2, '0')).join('').slice(0, 16)}/frame.html`
 }
 /** a render must answer within this time (ms), a ping within PING_TIMEOUT */
 export const RENDER_TIMEOUT = 8000

@@ -507,7 +507,7 @@ export async function insertImage(): Promise<void> {
 /**
  * Insert ▸ Icon: pick an icon from the built-in sets and add it as an image visual, centred on the visible part of the
  * canvas (insertPlacement.ts). The icon's picture is stored as an SVG image resource (what Power BI shows) with an
- * editable Lumen reference beside it (core/icons/bake.ts).
+ * editable Celestory reference beside it (core/icons/bake.ts).
  */
 export async function insertIcon(): Promise<void> {
   const ref = await openIconPicker({ title: 'Insert icon', confirmLabel: 'Insert' })

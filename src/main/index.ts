@@ -1,3 +1,4 @@
+import '../shared/legacyEnv'
 import { app, BrowserWindow, dialog, ipcMain, shell, nativeTheme } from 'electron'
 import { dirname, join, normalize } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -13,6 +14,7 @@ import { guardFrameNavigation, handleCodeFrameScheme, registerCodeFrameScheme } 
 import { STILL_ARG } from '../shared/still'
 import { initAccess, access } from './trust'
 import { openExternalSafely } from './links'
+import { adoptLegacyProfile } from './legacyProfile'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const isDev = !!process.env['ELECTRON_RENDERER_URL']
@@ -29,23 +31,26 @@ const capturePath = process.env['WBI_CAPTURE']
 // Captures start from a clean profile (default pane layout, canvas prefs, no recents) so one capture's route options
 // (e.g. `panes=…`) don't leak into the next through localStorage. WBI_CAPTURE_PROFILE=keep reuses the real profile.
 if (capturePath && process.env['WBI_CAPTURE_PROFILE'] !== 'keep') {
-  app.setPath('userData', join(tmpdir(), `lumen-capture-${process.pid}`))
+  app.setPath('userData', join(tmpdir(), `celestory-capture-${process.pid}`))
   app.on('quit', () => void fsp.rm(app.getPath('userData'), { recursive: true, force: true }).catch(() => undefined))
 }
 const captureLog: string[] = []
 
 /**
- * End-to-end test mode (`LUMEN_E2E=1`, set by e2e/harness.ts): a throwaway profile (`LUMEN_USER_DATA` or a temp dir, so
+ * End-to-end test mode (`CELESTORY_E2E=1`, set by e2e/harness.ts): a throwaway profile (`CELESTORY_USER_DATA` or a temp dir, so
  * recents / pane layout / options never leak between runs or from the user's real profile), the window is shown
  * inactive (never steals focus) and keeps painting while unfocused, and closing never prompts (the harness owns the
  * process lifetime).
  */
-const e2eMode = !capturePath && process.env['LUMEN_E2E'] === '1'
+const e2eMode = !capturePath && process.env['CELESTORY_E2E'] === '1'
 if (e2eMode) {
-  const dir = process.env['LUMEN_USER_DATA'] || join(tmpdir(), `lumen-e2e-${process.pid}`)
+  const dir = process.env['CELESTORY_USER_DATA'] || join(tmpdir(), `celestory-e2e-${process.pid}`)
   app.setPath('userData', dir)
-  if (!process.env['LUMEN_USER_DATA']) app.on('quit', () => void fsp.rm(dir, { recursive: true, force: true }).catch(() => undefined))
+  if (!process.env['CELESTORY_USER_DATA']) app.on('quit', () => void fsp.rm(dir, { recursive: true, force: true }).catch(() => undefined))
 }
+
+// first start after the rename from Lumen: bring the old settings folder over (not for throwaway capture / e2e profiles)
+if (!capturePath && !e2eMode) adoptLegacyProfile(app.getPath('userData'))
 
 function recentFile(): string {
   return join(app.getPath('userData'), 'recent.json')
@@ -81,7 +86,7 @@ function createWindow(): void {
     frame: false,
     titleBarStyle: 'hidden',
     backgroundColor: '#F3F2F1',
-    title: 'Lumen',
+    title: 'Celestory',
     icon: join(here, '../../resources/icon.png'),
     webPreferences: {
       preload: join(here, '../preload/index.cjs'),
@@ -89,8 +94,8 @@ function createWindow(): void {
       contextIsolation: true,
       nodeIntegration: false,
       webSecurity: true,
-      // WBI_BLOCK_CACHE=1: the preload sets __LUMEN_BLOCK_CACHE_ABF__ so PBIP .pbi/cache.abf is never decoded
-      // capture / sweep / e2e: --lumen-still turns visual animations and page transitions off (shared/still.ts)
+      // WBI_BLOCK_CACHE=1: the preload sets __CELESTORY_BLOCK_CACHE_ABF__ so PBIP .pbi/cache.abf is never decoded
+      // capture / sweep / e2e: --celestory-still turns visual animations and page transitions off (shared/still.ts)
       additionalArguments: [...blockCacheArgs(process.env), ...(capturePath || sweepMode || e2eMode ? [STILL_ARG] : [])],
       // capture / sweep: keep rendering/painting while hidden (else capturePage returns a stale frame)
       ...(capturePath || sweepMode || e2eMode ? { backgroundThrottling: false } : {})
@@ -266,7 +271,7 @@ function registerAppIpc(): void {
 registerCodeFrameScheme()
 
 app.whenReady().then(async () => {
-  app.setName('Lumen')
+  app.setName('Celestory')
   // capture, sweep and end-to-end runs are started by the developer: no access prompts there
   initAccess(() => mainWindow, !!(capturePath || sweepMode || e2eMode))
   // files given on the command line and recent files were opened by the user: their folders are allowed

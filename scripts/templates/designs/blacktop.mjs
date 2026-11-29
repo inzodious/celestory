@@ -2,7 +2,7 @@
  * Blacktop: streetball summer league, in the spirit of early-2000s street basketball games. An outdoor
  * court at dusk behind a chain-link fence, a city skyline, sprayed graffiti lettering (an original tag
  * drawn from Barlow outlines), a bouncing ball, and sticker cards slapped on at angles with tape.
- * Lumen-only: the tilted stickers and spray glow use Lumen_Style, the type uses the bundled Barlow.
+ * Celestory-only: the tilted stickers and spray glow use Celestory_Style, the type uses the bundled Barlow.
  * No logos, characters or assets from any game: everything here is drawn for this template.
  */
 import { kit, themeOf, colorMap } from '../kit.mjs'
@@ -249,11 +249,11 @@ export default {
   id: 'blacktop',
   name: 'Blacktop',
   style: 'Streetball',
-  compatibility: 'lumen',
-  lumenFeatures: ['Tilted sticker cards (Lumen_Style rotation)', 'Bundled Barlow Black Italic type'],
+  compatibility: 'celestory',
+  celestoryFeatures: ['Tilted sticker cards (Celestory_Style rotation)', 'Bundled Barlow Black Italic type'],
   summary: 'Streetball at dusk: graffiti title, chain-link fence, court paint and tilted sticker cards',
   description:
-    'A summer streetball league scoreboard in an early-2000s street style: a dusk skyline behind a chain-link fence, worn court paint on cracked asphalt, an original sprayed graffiti title with drips, a bouncing ball, and stat stickers slapped on at angles with tape. Scoring leaders, crew standings, crowd hype and court heat. Lumen-only: Power BI shows the stickers straight.',
+    'A summer streetball league scoreboard in an early-2000s street style: a dusk skyline behind a chain-link fence, worn court paint on cracked asphalt, an original sprayed graffiti title with drips, a bouncing ball, and stat stickers slapped on at angles with tape. Scoring leaders, crew standings, crowd hype and court heat. Celestory-only: Power BI shows the stickers straight.',
   swatch: ['#26272B', T.orange, T.yellow, T.blue],
   theme: themeOf(T),
   measures: { table: '_Stats', list: measures },

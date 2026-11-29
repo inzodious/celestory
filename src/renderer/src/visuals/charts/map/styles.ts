@@ -1,7 +1,7 @@
 /**
  * Basemap palettes approximating the Bing / Azure Maps styles offered by Power BI.
  *
- * APPROXIMATION: Power BI renders map tiles (roads, terrain, imagery, place labels). Lumen draws
+ * APPROXIMATION: Power BI renders map tiles (roads, terrain, imagery, place labels). Celestory draws
  * vector country / US-state outlines only, colored to evoke each style; "aerial"/"satellite"
  * becomes a dark green-brown land on deep-blue water.
  */

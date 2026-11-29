@@ -59,7 +59,7 @@ Drilling also filters the other visuals of the page unless you change it: select
 ## Drill through
 
 A drill-through page is a page with one or more drill-through fields. From any visual that uses one of those fields,
-right-click a data point and pick the page: Lumen opens it filtered to that point.
+right-click a data point and pick the page: Celestory opens it filtered to that point.
 
 ### Set up a drill-through page
 
@@ -67,7 +67,7 @@ right-click a data point and pick the page: Lumen opens it filtered to that poin
 2. Select an empty area of the canvas so no visual is selected.
 3. In the **Visualizations** pane, select **Build visual**. The **Drill through** section appears below the gallery.
 4. Drag a column from the **Data** pane onto **Add drill-through fields here**, for example **Region > Country**.
-   Lumen adds a back button at the top-left of the page, as Power BI Desktop does.
+   Celestory adds a back button at the top-left of the page, as Power BI Desktop does.
 5. Add the visuals the page should show, for example a card with **Total Sales**.
 
 ![The Drill through section of the Build visual tab with Cross-report off, Keep all filters on, and Country as the drill-through field.](../images/create-reports/drill-down-and-drillthrough-well.png)
@@ -76,8 +76,8 @@ The two switches:
 
 - **Keep all filters** (on by default): the target page receives the whole filter context of the source visual
   (slicers, page and visual filters, the point's other fields). Off: only the drill-through field values.
-- **Cross-report**: saved in the page definition for Power BI's cross-report drill-through. Lumen has no
-  cross-report drill-through, so this switch has no effect in Lumen.
+- **Cross-report**: saved in the page definition for Power BI's cross-report drill-through. Celestory has no
+  cross-report drill-through, so this switch has no effect in Celestory.
 
 To remove a drill-through field, select the cross on its pill.
 
@@ -112,7 +112,7 @@ says what to select.
 ## Differences from Power BI Desktop
 
 - No cross-report drill-through; the **Cross-report** switch is only saved.
-- Power BI lists the records behind a point with **Show data point as a table**; Lumen shows the visual's data
+- Power BI lists the records behind a point with **Show data point as a table**; Celestory shows the visual's data
   restricted to the point.
 
 ## Related content

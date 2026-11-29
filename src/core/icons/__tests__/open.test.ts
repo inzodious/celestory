@@ -1,5 +1,5 @@
 /**
- * Opening a PBIP saved by an earlier build with an icon of a set Lumen no longer offers: the picture stays as a plain
+ * Opening a PBIP saved by an earlier build with an icon of a set Celestory no longer offers: the picture stays as a plain
  * image, the reference is dropped and an info diagnostic says so.
  */
 import { mkdtemp, rm } from 'node:fs/promises'
@@ -17,11 +17,11 @@ import type { ProjectDocument } from '../../project'
 
 describe('opening a report with an icon of a removed set', () => {
   it('keeps the picture as a plain image, drops the reference, reports an info diagnostic', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'lumen-icons-'))
+    const root = await mkdtemp(join(tmpdir(), 'celestory-icons-'))
     try {
       const report = emptyReport()
       const svg = '<svg xmlns="http://www.w3.org/2000/svg"><path stroke="#118DFF" d="M0 0h1"/></svg>'
-      const item = 'LumenIcon_iconpark_wallet_0123456789ab.svg'
+      const item = 'CelestoryIcon_iconpark_wallet_0123456789ab.svg'
       const path = `StaticResources/RegisteredResources/${item}`
       report.resources[path] = { path, bytes: new TextEncoder().encode(svg), mime: 'image/svg+xml' }
       report.report.resourcePackages = [{ name: 'RegisteredResources', type: 'RegisteredResources', items: [{ name: item, path: item, type: 'Image' }] }]
@@ -45,8 +45,8 @@ describe('opening a report with an icon of a removed set', () => {
       expect(readIconBindings(v)).toEqual([])
       expect(imageVisualItem(v)).toBe(item)
       expect(new TextDecoder().decode(doc.report!.resources[path].bytes)).toBe(svg)
-      const info = doc.diagnostics.filter((d) => d.level === 'info' && /icon set Lumen no longer offers/.test(d.message))
-      expect(info.map((d) => d.message)).toEqual(['1 icon from an icon set Lumen no longer offers (iconpark) now shows as a plain image; pick a new icon to edit it again.'])
+      const info = doc.diagnostics.filter((d) => d.level === 'info' && /icon set Celestory no longer offers/.test(d.message))
+      expect(info.map((d) => d.message)).toEqual(['1 icon from an icon set Celestory no longer offers (iconpark) now shows as a plain image; pick a new icon to edit it again.'])
     } finally {
       await rm(root, { recursive: true, force: true })
     }

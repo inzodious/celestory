@@ -6,7 +6,7 @@ import { buildParagraphs } from '../../elements/textboxModel'
 import { readAction } from '../../elements/actions'
 import { readImageSource } from '../../elements/Image'
 
-const ROOT = process.env.LUMEN_CORPUS_DIR ?? ''
+const ROOT = process.env.CELESTORY_CORPUS_DIR ?? ''
 
 function* visuals(dir: string): Generator<any> {
   for (const e of readdirSync(dir)) {

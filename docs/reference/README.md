@@ -2,10 +2,10 @@
 
 > **Applies to:** Creators · Analysts · Developers
 
-Tables to look things up in: what Lumen supports, which keys do what, and what the terms mean. Where a table is
+Tables to look things up in: what Celestory supports, which keys do what, and what the terms mean. Where a table is
 generated from the source code, the article names the script that produces it.
 
-## Using Lumen
+## Using Celestory
 
 | Article | What it lists |
 |---|---|
@@ -17,11 +17,11 @@ generated from the source code, the article names the script that produces it.
 | Article | What it lists |
 |---|---|
 | [File format support](file-format-support.md) | What is read, written and kept, per file format and feature |
-| [Visual support](visual-support.md) | The visual types Lumen draws and how faithfully |
+| [Visual support](visual-support.md) | The visual types Celestory draws and how faithfully |
 | [Format properties](format-properties.md) | The Format pane cards and properties per visual |
-| [DAX function support](dax-function-support.md) | The DAX functions Lumen's engine implements |
-| [M function support](m-function-support.md) | The Power Query M functions Lumen's engine implements |
-| [Connector support](connector-support.md) | The data sources Lumen can connect to |
+| [DAX function support](dax-function-support.md) | The DAX functions Celestory's engine implements |
+| [M function support](m-function-support.md) | The Power Query M functions Celestory's engine implements |
+| [Connector support](connector-support.md) | The data sources Celestory can connect to |
 | [Code visual API](code-visual-api.md) | The template language, CSS variables, attributes, JSX props and limits of the code visual |
 
 ## Generated sub-pages

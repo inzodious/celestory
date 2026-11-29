@@ -52,8 +52,8 @@ const FACTS: Record<string, Fact> = {
   sql: { m: ['Sql.Database'], auth: SQL_AUTH, folding: SQL_FOLD, cancel: 'stops', notes: SQL_NOTES, doc: 'connect-to-sql-server-and-fabric.md' },
   postgresql: { m: ['PostgreSQL.Database'], auth: 'User name and password; SSL mode', folding: SQL_FOLD, cancel: 'abandons', notes: 'Import only. Optional native SQL statement.', doc: 'connect-to-postgresql-mysql-sqlite.md' },
   mysql: { m: ['MySQL.Database'], auth: 'User name and password; SSL mode', folding: 'Column selection, row filters, sort, skip, top N, inner / left / right joins', cancel: 'abandons', notes: 'Also MariaDB. Import only.', doc: 'connect-to-postgresql-mysql-sqlite.md' },
-  sqlite: { m: ['SQLite.Database'], auth: 'None (local file)', folding: 'Column selection, row filters, sort, skip, top N, inner / left joins', cancel: 'abandons', notes: 'Lumen connector. The file is read into memory, read-only.', doc: 'connect-to-postgresql-mysql-sqlite.md' },
-  duckdb: { m: ['DuckDB.Database'], auth: 'None (local file or folder)', folding: SQL_FOLD, cancel: 'abandons', notes: 'Lumen connector. A .duckdb file (read-only) or a lakehouse folder whose Delta tables become views.', doc: 'connect-to-a-lakehouse-folder-or-duckdb.md' },
+  sqlite: { m: ['SQLite.Database'], auth: 'None (local file)', folding: 'Column selection, row filters, sort, skip, top N, inner / left joins', cancel: 'abandons', notes: 'Celestory connector. The file is read into memory, read-only.', doc: 'connect-to-postgresql-mysql-sqlite.md' },
+  duckdb: { m: ['DuckDB.Database'], auth: 'None (local file or folder)', folding: SQL_FOLD, cancel: 'abandons', notes: 'Celestory connector. A .duckdb file (read-only) or a lakehouse folder whose Delta tables become views.', doc: 'connect-to-a-lakehouse-folder-or-duckdb.md' },
   fabricsql: { m: ['Sql.Database'], auth: SQL_AUTH, folding: SQL_FOLD, cancel: 'stops', notes: SQL_NOTES, doc: 'connect-to-sql-server-and-fabric.md' },
   fabricwh: { m: ['Sql.Database'], auth: SQL_AUTH, folding: SQL_FOLD, cancel: 'stops', notes: SQL_NOTES, doc: 'connect-to-sql-server-and-fabric.md' },
   semanticmodel: { m: [], auth: '', folding: '', cancel: 'none', notes: 'Shown but not available.' },
@@ -61,8 +61,8 @@ const FACTS: Record<string, Fact> = {
   azuresql: { m: ['Sql.Database'], auth: SQL_AUTH, folding: SQL_FOLD, cancel: 'stops', notes: SQL_NOTES, doc: 'connect-to-sql-server-and-fabric.md' },
   synapse: { m: ['Sql.Database'], auth: SQL_AUTH, folding: SQL_FOLD, cancel: 'stops', notes: SQL_NOTES, doc: 'connect-to-sql-server-and-fabric.md' },
   sharepointlist: { m: [], auth: '', folding: '', cancel: 'none', notes: 'Shown but not available. SharePoint.Tables raises an error.' },
-  firestore: { m: ['Firestore.Collections', 'Firestore.Query'], auth: 'Service account key (JSON); application default credentials (gcloud); Google account (OAuth); API key; emulator', folding: 'Field filters (=, <, <=, >, >=, in, OR, not null), top N, some sorts', cancel: 'abandons', notes: 'Lumen connector. Documents become rows; nested maps are flattened.', doc: 'connect-to-firestore.md' },
-  s3: { m: ['AmazonS3.Contents'], auth: S3_AUTH, folding: 'None', cancel: 'abandons', notes: 'Lumen connector. AWS S3, MinIO, Cloudflare R2, Backblaze B2 and other S3-compatible services. Lists objects like Folder.', doc: 'connect-to-s3-storage.md' },
+  firestore: { m: ['Firestore.Collections', 'Firestore.Query'], auth: 'Service account key (JSON); application default credentials (gcloud); Google account (OAuth); API key; emulator', folding: 'Field filters (=, <, <=, >, >=, in, OR, not null), top N, some sorts', cancel: 'abandons', notes: 'Celestory connector. Documents become rows; nested maps are flattened.', doc: 'connect-to-firestore.md' },
+  s3: { m: ['AmazonS3.Contents'], auth: S3_AUTH, folding: 'None', cancel: 'abandons', notes: 'Celestory connector. AWS S3, MinIO, Cloudflare R2, Backblaze B2 and other S3-compatible services. Lists objects like Folder.', doc: 'connect-to-s3-storage.md' },
   web: { m: ['Web.Contents'], auth: WEB_AUTH, folding: 'None', cancel: 'stops', notes: 'CSV, text and JSON resources. HTML pages are not supported.', doc: 'connect-to-web-and-apis.md' },
   odata: { m: ['OData.Feed'], auth: WEB_AUTH, folding: 'None', cancel: 'stops', notes: 'OData v4 JSON; follows next links.', doc: 'connect-to-web-and-apis.md' },
   graphql: { m: ['Web.Contents', 'Json.FromValue'], auth: WEB_AUTH, folding: 'None', cancel: 'stops', notes: 'Generates a standard M query (POST).', doc: 'connect-to-web-and-apis.md' },
@@ -73,8 +73,8 @@ const FACTS: Record<string, Fact> = {
 
 const CANCEL_TEXT: Record<Cancel, string> = {
   stops: 'Yes: the request is stopped',
-  abandons: 'Partly: Lumen stops waiting; the request finishes in the background',
-  local: 'Partly: Lumen stops waiting; a file read in progress completes',
+  abandons: 'Partly: Celestory stops waiting; the request finishes in the background',
+  local: 'Partly: Celestory stops waiting; a file read in progress completes',
   none: 'Not applicable'
 }
 
@@ -94,7 +94,7 @@ it('generates the connector support reference', () => {
 
   const link = (s: (typeof sources)[number]) => (FACTS[s.id]!.doc ? `[${s.label}](../connect-and-transform/${FACTS[s.id]!.doc})` : s.label)
   let md = `<!-- Generated by scripts/docs/gen-connector-support.gen.ts. Do not edit by hand. -->\n\n# Connector support\n\n> **Applies to:** Analysts · Developers\n\n`
-  md += `Every data source listed in Lumen's **Get Data** dialog, with the Power Query M function its queries use, how it authenticates, what it folds to the source and what **Cancel** in the **Refresh** dialog does to a request that is running.\n\n`
+  md += `Every data source listed in Celestory's **Get Data** dialog, with the Power Query M function its queries use, how it authenticates, what it folds to the source and what **Cancel** in the **Refresh** dialog does to a request that is running.\n\n`
   md += `> [!NOTE]\n> This page is generated from the Get data connector list in the code (\`src/renderer/src/dialogs/getdata/GetDataDialog.tsx\`) and checked against the M engine. Regenerate it with \`npx vitest run --config scripts/docs/gen-dax-m-connector.vitest.config.ts gen-connector-support\`.\n\n`
   md += `## Connectors and authentication\n\n| Connector | Category | M function | Authentication |\n|---|---|---|---|\n`
   for (const s of sources) {
@@ -106,10 +106,10 @@ it('generates the connector support reference', () => {
     const f = FACTS[s.id]!
     md += `| ${s.label} | ${esc(f.folding) || 'Not available'} | ${CANCEL_TEXT[f.cancel]} | ${esc(f.notes)} |\n`
   }
-  md += `\n## What the columns mean\n\n- **Folding**: the Power Query steps Lumen turns into the source's own query language instead of running them in Lumen. Folding only continues while each step can be folded; see [Query folding](../connect-and-transform/query-folding.md).\n`
-  md += `- **Refresh cancel**: *Yes* means Lumen tells the source or the network stack to stop. *Partly* means the **Refresh** dialog stops at once and the table keeps its previous data, but the database query, object download or file read that was already running is not interrupted; its result is discarded. See [Refresh data](../connect-and-transform/refresh-data.md).\n`
-  md += `- **Lumen connector**: a connector Power BI Desktop does not have. A query that uses it does not refresh in Power BI Desktop.\n\n`
-  md += `## Connectors that are not exercised for this documentation\n\nThe database and cloud connectors are covered by Lumen's integration tests, which run against Docker containers (PostgreSQL, MySQL, MinIO for S3, the Firestore emulator) when \`LUMEN_IT=1\` is set. SQL Server, Azure SQL, Fabric and Synapse have no live test. The how-to articles for these connectors are written from the code and the tests and say so.\n\n`
+  md += `\n## What the columns mean\n\n- **Folding**: the Power Query steps Celestory turns into the source's own query language instead of running them in Celestory. Folding only continues while each step can be folded; see [Query folding](../connect-and-transform/query-folding.md).\n`
+  md += `- **Refresh cancel**: *Yes* means Celestory tells the source or the network stack to stop. *Partly* means the **Refresh** dialog stops at once and the table keeps its previous data, but the database query, object download or file read that was already running is not interrupted; its result is discarded. See [Refresh data](../connect-and-transform/refresh-data.md).\n`
+  md += `- **Celestory connector**: a connector Power BI Desktop does not have. A query that uses it does not refresh in Power BI Desktop.\n\n`
+  md += `## Connectors that are not exercised for this documentation\n\nThe database and cloud connectors are covered by Celestory's integration tests, which run against Docker containers (PostgreSQL, MySQL, MinIO for S3, the Firestore emulator) when \`CELESTORY_IT=1\` is set. SQL Server, Azure SQL, Fabric and Synapse have no live test. The how-to articles for these connectors are written from the code and the tests and say so.\n\n`
   md += `## Related content\n\n- [Get data overview](../connect-and-transform/get-data-overview.md)\n- [Credentials and privacy](../connect-and-transform/credentials-and-privacy.md)\n- [Query folding](../connect-and-transform/query-folding.md)\n- [M function support](m-function-support.md)\n`
   writeFileSync(join(ROOT, 'docs/reference/connector-support.md'), md)
 })

@@ -16,7 +16,7 @@ Use any of these:
 
 - **Visualizations pane**: make sure no visual is selected (select an empty area of the canvas), then select a visual
   type under **Build visual**. The gallery is shown in [Visuals](../visuals/README.md).
-- **Data pane**: with no visual selected, tick a field. Lumen creates a table for a text or date field and a clustered
+- **Data pane**: with no visual selected, tick a field. Celestory creates a table for a text or date field and a clustered
   column chart for a measure or a numeric column, with the field already in it.
 - **Ribbon**: **Insert > New visual** (a clustered column chart), **Insert > More visuals**, the **AI visuals** group,
   or the **Elements** group (text box, buttons, shapes, image, icon).
@@ -61,7 +61,7 @@ The **View** tab controls snapping:
 |---|---|---|---|
 | **Gridlines** | Page options | Shows a 16 px grid on the page. | Off |
 | **Snap to grid** | Page options | Snaps to the 16 px grid. | Off |
-| **Lock objects** | Page options | Prevents moving and resizing visuals. Not remembered after Lumen is closed. | Off |
+| **Lock objects** | Page options | Prevents moving and resizing visuals. Not remembered after Celestory is closed. | Off |
 | **Layout guides** | Layout | A page margin and a gutter between visuals that visuals snap to: **None**, **Compact (8 px margin, 8 px gutter)**, **Comfortable (16 px margin, 16 px gutter)**, **Spacious (24 px margin, 16 px gutter)**, **Wide (32 px margin, 24 px gutter)** or **Custom…**. **Show margin guides** draws the margin. Saved with the report. | None |
 | **Equal spacing** | Layout | Snaps to the same gaps as neighboring visuals and shows distance guides. | On |
 | **Match size** | Layout | While resizing, snaps to the width or height of other visuals. | On |
@@ -137,10 +137,10 @@ canvas again before pressing Ctrl+C or Ctrl+V.
 
 ## Considerations and limitations
 
-- Layout guides are stored in `report.json` (`objects.lumenLayout`) only when you set them. Power BI Desktop is
+- Layout guides are stored in `report.json` (`objects.celestoryLayout`) only when you set them. Power BI Desktop is
   designed to ignore this object; this has not been verified in Power BI Desktop.
 - Equal spacing, match size, layout guides, **Size & spacing** and the **Key object** and **Page** align references are
-  Lumen additions.
+  Celestory additions.
 - While you drag a visual, its content is not drawn; only its outline and the guides are.
 
 ## Related content
@@ -149,4 +149,4 @@ canvas again before pressing Ctrl+C or Ctrl+V.
 - [The Data pane and field wells](the-data-pane-and-field-wells.md)
 - [Format a visual](format-a-visual.md)
 - [Keyboard and context menus](keyboard-and-context-menus.md)
-- [Visuals in Lumen](../visuals/README.md)
+- [Visuals in Celestory](../visuals/README.md)

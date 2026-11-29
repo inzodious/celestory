@@ -78,7 +78,7 @@ describe('diagram layout', () => {
   })
 })
 
-const CORPUS = process.env['LUMEN_CORPUS_DIR']
+const CORPUS = process.env['CELESTORY_CORPUS_DIR']
 describe.skipIf(!CORPUS || !existsSync(CORPUS))('corpus diagram layouts', () => {
   it('parses every diagramLayout.json and round-trips positions', () => {
     const found: string[] = []

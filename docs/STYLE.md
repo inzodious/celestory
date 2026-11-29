@@ -11,13 +11,13 @@ Every statement in the documentation must hold for the code on the branch it is 
 
 - Check a feature in the code and, for anything a user sees, use it in the running app before you describe it.
   Do not describe a feature from its name, from Power BI's behaviour or from an older document.
-- Where Lumen differs from Power BI Desktop, approximates something, or lacks something a Power BI user would
+- Where Celestory differs from Power BI Desktop, approximates something, or lacks something a Power BI user would
   expect, say so in a **Differences from Power BI Desktop** or **Considerations and limitations** section of the
   article. Never leave such a section out to make a feature look complete.
 - Reference tables (visuals, DAX and M functions, connectors, file-format features, keyboard shortcuts, format
   properties) are generated from the source of truth or checked against it line by line. When a script under
   `scripts/docs/` generates a table, the article says so and names the script.
-- "Not verified" is not "false". Opening a file saved by Lumen in Power BI Desktop is not part of this project's
+- "Not verified" is not "false". Opening a file saved by Celestory in Power BI Desktop is not part of this project's
   tests. Write "designed to" and "not verified" where that applies; never present compatibility as a tested fact.
 - Do not copy text from Microsoft's documentation. Link to Microsoft Learn for Power BI concepts instead.
 - The repository is public: no client names, paths, host names, GUIDs or data from real reports, ever.
@@ -28,7 +28,7 @@ Every statement in the documentation must hold for the code on the branch it is 
 |---|---|---|
 | **Creators** | Build reports: pages, visuals, formatting, themes, interactions, export | How do I make this look right? Where is that setting? |
 | **Analysts** | Work with data and logic: connect, transform, model, DAX, check numbers | Is this number right? Which functions work? |
-| **Developers** | Extend or contribute to Lumen: architecture, contracts, engines, tests, tooling | Where does this live? How do I add one? How do I test it? |
+| **Developers** | Extend or contribute to Celestory: architecture, contracts, engines, tests, tooling | Where does this live? How do I add one? How do I test it? |
 
 They know Power BI to varying degrees. None of them has seen the code. Write for them, not for the maintainers:
 no internal history, no "we recently fixed", no references to work sessions.
@@ -74,11 +74,11 @@ focused articles to one long one.
 Every article starts with a title, the audience line and a one- or two-sentence summary:
 
 ```markdown
-# Install Lumen on Linux
+# Install Celestory on Linux
 
 > **Applies to:** Creators · Analysts · Developers
 
-This article explains how to build Lumen from source and add it to your desktop.
+This article explains how to build Celestory from source and add it to your desktop.
 ```
 
 Keep only the audiences that apply, in the order Creators · Analysts · Developers. The line is kept in
@@ -103,7 +103,7 @@ Every article ends with a **Related content** section of three to six links.
 - Sentence-case headings: "Save a report as PBIP", not "Save A Report As PBIP".
 - Define a term on first use and add it to the [glossary](reference/glossary.md).
 - No marketing language ("powerful", "seamless", "blazing").
-- Product names: "Lumen"; "Power BI Desktop" and "Power BI" for Microsoft's products. Do not use Microsoft logos.
+- Product names: "Celestory"; "Power BI Desktop" and "Power BI" for Microsoft's products. Do not use Microsoft logos.
 - Numbers in tables right-aligned only when they are compared; otherwise leave the default.
 
 ### Steps and UI labels
@@ -133,12 +133,12 @@ Use GitHub alert blockquotes. GitHub renders them; the PDF build styles them.
 
 ### Code
 
-Fence code with a language: `dax`, `powerquery`, `json`, `ts`, `bash`. Every DAX and M example must run in Lumen
-against the built-in sample report, and a result shown in an article is the real result Lumen returned.
+Fence code with a language: `dax`, `powerquery`, `json`, `ts`, `bash`. Every DAX and M example must run in Celestory
+against the built-in sample report, and a result shown in an article is the real result Celestory returned.
 
 ### Links
 
-- Relative links between articles: `[Install Lumen](../get-started/install-on-linux.md)`.
+- Relative links between articles: `[Install Celestory](../get-started/install-on-linux.md)`.
 - Link to a heading with its GitHub anchor: `file.md#considerations-and-limitations`.
 - Links to source files are relative too (`../../src/core/io/open.ts`). In the PDF they print as plain text.
 - The PDF build checks every relative link, image path and anchor in `docs/` and fails on a broken one.

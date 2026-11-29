@@ -2,7 +2,7 @@
 
 > **Applies to:** Creators · Analysts
 
-Cards show headline numbers. Lumen has the three card visuals of Power BI Desktop: the **Card** (`cardVisual`, the "new card" that can show several values and images), the **Card (legacy)** (`card`, one value) and the **Multi-row card** (`multiRowCard`).
+Cards show headline numbers. Celestory has the three card visuals of Power BI Desktop: the **Card** (`cardVisual`, the "new card" that can show several values and images), the **Card (legacy)** (`card`, one value) and the **Multi-row card** (`multiRowCard`).
 
 ![Card visual with three cards: Total Sales $6M, Margin % 46.7%, Orders 12K](../images/visuals/cards-card.png)
 
@@ -54,7 +54,7 @@ Text defaults come from the report theme's text classes: the callout value uses 
 ## Differences from Power BI Desktop
 
 - Some of the Card's default sizes are not published by Microsoft and were measured from screenshots: the category label's size, the reference labels' size, the **Narrow** and **Wide** padding presets (4 and 20 px), and how the card shares its height between the image and the text. Small differences from Power BI Desktop are possible.
-- Reference labels saved in a report render, but Lumen has no field well to add them: the Card's wells are **Value** and **Categories** only.
+- Reference labels saved in a report render, but Celestory has no field well to add them: the Card's wells are **Value** and **Categories** only.
 - A Card with a **Categories** field in a short visual can clip its values: with four categories in a visual about 220 px high, the values were cut off and the category names were drawn vertically. Give such a card enough height, or use **Multi-card layout > Max cards shown** and **Overflow** to page through the categories.
 - A large value in a narrow card is truncated with an ellipsis ("46....") instead of shrinking; widen the visual or lower the callout font size.
 

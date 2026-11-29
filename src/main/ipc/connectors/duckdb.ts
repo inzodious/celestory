@@ -313,7 +313,7 @@ async function deltaViewSql(conn: Conn, root: string, files: Walked[]): Promise<
   // group the active files by partition values (constant columns of each group)
   const groups = new Map<string, { pv: Record<string, string | null>; files: string[] }>()
   for (const [p, add] of active) {
-    if (add.deletionVector) throw new ConnectorError(`DuckDB: the Delta table '${where}' uses deletion vectors, which Lumen can't apply yet (the rows would include deleted ones). Purge them first (REORG TABLE … APPLY (PURGE), or OPTIMIZE in Fabric).`)
+    if (add.deletionVector) throw new ConnectorError(`DuckDB: the Delta table '${where}' uses deletion vectors, which Celestory can't apply yet (the rows would include deleted ones). Purge them first (REORG TABLE … APPLY (PURGE), or OPTIMIZE in Fabric).`)
     const rel = `${root}${p}`
     if (!known.has(rel)) throw new ConnectorError(`DuckDB: the data file '${p}' listed in the Delta log of '${where}' is missing.`, 'notFound')
     const pv: Record<string, string | null> = Array.isArray(add.partitionValues)

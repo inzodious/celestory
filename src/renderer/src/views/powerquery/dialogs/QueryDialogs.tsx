@@ -35,8 +35,8 @@ export function PropertiesDialog({ queryId }: { queryId: string }) {
         <TextField label="Name" value={name} onChange={setName} error={err ?? undefined} autoFocus />
         <TextField label="Description" value={description} onChange={setDescription} multiline rows={4} />
         <Checkbox label="Enable load to report" checked={canLoad && load} disabled={!canLoad} onChange={setLoad} />
-        {/* Approximation: Lumen refreshes every loaded table; the flag is shown for parity but not stored. */}
-        <Checkbox label="Include in report refresh" checked={canLoad && load && includeRefresh} disabled={!canLoad || !load} onChange={setIncludeRefresh} title="Lumen refreshes every loaded query; this setting is not stored." />
+        {/* Approximation: Celestory refreshes every loaded table; the flag is shown for parity but not stored. */}
+        <Checkbox label="Include in report refresh" checked={canLoad && load && includeRefresh} disabled={!canLoad || !load} onChange={setIncludeRefresh} title="Celestory refreshes every loaded query; this setting is not stored." />
       </div>
     </Modal>
   )

@@ -3,15 +3,15 @@
  * visual's query (approximated from its field wells: columns -> group-by, measures/aggregations -> values, with the
  * report/page/visual filters) runs within the performance budget.
  *
- * Location: LUMEN_SAMPLES_DIR (or WBI_PBIX_SAMPLES_DIR), else a sibling `pbix-samples` folder next to the repo. Skipped when absent.
+ * Location: CELESTORY_SAMPLES_DIR (or WBI_PBIX_SAMPLES_DIR), else a sibling `pbix-samples` folder next to the repo. Skipped when absent.
  * WBI_SAMPLES_VERBOSE=1 prints per-visual timings.
  */
 import { describe, expect, it } from 'vitest'
 import { files, openSample, visualRequests, VERBOSE } from './samples'
 
-// Target is 300 ms per visual (LUMEN_PERF_STRICT=1). In the full parallel suite the CPU is shared, so allow headroom
-// there; the strict budget is checked when this file runs alone or with LUMEN_PERF_STRICT set.
-const VISUAL_BUDGET_MS = process.env.LUMEN_PERF_STRICT ? 300 : 1000
+// Target is 300 ms per visual (CELESTORY_PERF_STRICT=1). In the full parallel suite the CPU is shared, so allow headroom
+// there; the strict budget is checked when this file runs alone or with CELESTORY_PERF_STRICT set.
+const VISUAL_BUDGET_MS = process.env.CELESTORY_PERF_STRICT ? 300 : 1000
 
 describe.skipIf(files.length === 0)('Microsoft sample PBIX files', () => {
   for (const file of files) {

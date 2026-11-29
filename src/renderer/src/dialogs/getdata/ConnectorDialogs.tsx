@@ -409,7 +409,7 @@ export function ShareConnectDialog({ onConnected, onBack, onCancel }: { onConnec
   const selected = shares?.find((s) => s.path === sel) ?? null
   const mount = () =>
     r.run('Mounting…', async () => {
-      if (!api) throw new Error('Mounting shares needs the Lumen desktop app.')
+      if (!api) throw new Error('Mounting shares needs the Celestory desktop app.')
       const path = await api.mount({ url: url.trim(), user: user.trim() || undefined, domain: domain.trim() || undefined, password: password || undefined, anonymous })
       const list = await api.list()
       setShares(list)
@@ -461,7 +461,7 @@ export function ShareConnectDialog({ onConnected, onBack, onCancel }: { onConnec
         </div>
       }
     >
-      <div className="wbi-dlg-help">Mounted network locations (GVfs, NFS / CIFS mounts, /mnt and /media). Pick one, then the folder to read. Queries use the share address (smb://server/share/…), which Lumen resolves to the mount.</div>
+      <div className="wbi-dlg-help">Mounted network locations (GVfs, NFS / CIFS mounts, /mnt and /media). Pick one, then the folder to read. Queries use the share address (smb://server/share/…), which Celestory resolves to the mount.</div>
       <div className="wbi-gd-shares" role="listbox">
         {shares === null ? (
           <Spinner label="Looking for shares…" />

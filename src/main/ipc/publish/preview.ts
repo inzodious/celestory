@@ -1,7 +1,7 @@
 /**
  * Page previews for a published dashboard: the assembled site is opened in a hidden window (served from memory on a
  * private loopback port), each visible page is rendered the way a visitor sees it, and a JPEG of the page goes into
- * the site as `previews/<n>.jpg`, listed in the manifest as `previews`. Lumen Server shows them on its home page.
+ * the site as `previews/<n>.jpg`, listed in the manifest as `previews`. Celestory Server shows them on its home page.
  *
  * Best effort: a preview that cannot be made never fails the publish; the site is returned without previews.
  */
@@ -72,7 +72,7 @@ export async function withPreviews(files: SiteFiles, onProgress?: (fraction: num
   try {
     const manifest = JSON.parse(new TextDecoder().decode(files[SITE_MANIFEST])) as Record<string, unknown>
     host = await serve(files)
-    const ses = session.fromPartition(`lumen-preview-${randomBytes(6).toString('hex')}`, { cache: false })
+    const ses = session.fromPartition(`celestory-preview-${randomBytes(6).toString('hex')}`, { cache: false })
     win = new BrowserWindow({ show: false, width: 1600, height: 1000, paintWhenInitiallyHidden: true, webPreferences: { session: ses, sandbox: true, backgroundThrottling: false, offscreen: true } })
     win.webContents.setFrameRate(30)
     // previews are stills: no visual animations or page transitions (renderer/src/report/motion/env.ts)

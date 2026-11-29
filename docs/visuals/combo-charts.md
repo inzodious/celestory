@@ -2,7 +2,7 @@
 
 > **Applies to:** Creators · Analysts
 
-A combo chart draws columns and lines in one visual, so you can show two measures with different scales over the same axis, such as sales and margin percentage. Lumen offers the two combo charts of Power BI Desktop.
+A combo chart draws columns and lines in one visual, so you can show two measures with different scales over the same axis, such as sales and margin percentage. Celestory offers the two combo charts of Power BI Desktop.
 
 ![Line and stacked column chart: Total Sales by month stacked by channel, with a Margin % line on a secondary axis](../images/visuals/combo-charts-line-stacked-column.png)
 

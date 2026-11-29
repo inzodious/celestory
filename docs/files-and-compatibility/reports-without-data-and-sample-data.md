@@ -2,7 +2,7 @@
 
 > **Applies to:** Creators · Analysts
 
-This article explains why a report can open in Lumen without data, what your options are, and how Lumen's
+This article explains why a report can open in Celestory without data, what your options are, and how Celestory's
 generated sample data works, including what it does to keep real names and identifiers out of the data. Read it
 when a report shows **(Blank)** everywhere or when you see the **Sample data** badge.
 
@@ -13,13 +13,13 @@ lives depends on the file:
 
 | File | Data in the file? |
 |---|---|
-| `.pbix` | Yes, in the compressed model (DirectQuery tables excepted). Lumen decodes it. |
+| `.pbix` | Yes, in the compressed model (DirectQuery tables excepted). Celestory decodes it. |
 | `.pbit` template | No, by design. |
-| PBIP project | No: a project holds definitions only. Power BI Desktop can leave a local copy of the data in `.SemanticModel/.pbi/cache.abf`; when that file is present, Lumen reads it (see [Supported file formats](supported-file-formats.md#pbip-projects)). Projects shared through Git normally do not include it. |
+| PBIP project | No: a project holds definitions only. Power BI Desktop can leave a local copy of the data in `.SemanticModel/.pbi/cache.abf`; when that file is present, Celestory reads it (see [Supported file formats](supported-file-formats.md#pbip-projects)). Projects shared through Git normally do not include it. |
 | `.wbi` bundle | Yes, the data that was loaded when it was saved. |
 | A report connected live to a service model | No local model at all. |
 
-When at least one import table has no rows, Lumen shows the **No data loaded** notice under the ribbon and the
+When at least one import table has no rows, Celestory shows the **No data loaded** notice under the ribbon and the
 status bar says **n table(s) without data**.
 
 ![The notice bar: No data loaded. This report has no cached data for 7 tables. Buttons Refresh from source, Use sample data and Dismiss](../images/files-and-compatibility/reports-without-data-notice-bar.png)
@@ -28,11 +28,11 @@ status bar says **n table(s) without data**.
 
 | Option | When to use it | Result |
 |---|---|---|
-| **Refresh from source** | You can reach the data sources from this computer (files, databases, web APIs) and have credentials | Real data, loaded by Lumen's Power Query engine. See [Connect and transform data](../connect-and-transform/README.md). |
+| **Refresh from source** | You can reach the data sources from this computer (files, databases, web APIs) and have credentials | Real data, loaded by Celestory's Power Query engine. See [Connect and transform data](../connect-and-transform/README.md). |
 | **Use sample data** | The sources are not reachable (a different network, a cloud service you cannot sign in to) and you want to work on the report's layout and formatting | Generated values that look plausible and are consistent across relationships. |
 | **Dismiss** | You only want to read the definitions, or will refresh later | Empty tables; visuals show (Blank) or "No data available". |
 
-You can change what Lumen does by default in **File > Options and settings > Options > Data Load**, under
+You can change what Celestory does by default in **File > Options and settings > Options > Data Load**, under
 **When tables have no data**: **Ask me (show a notification)** (the default), **Refresh from the data sources**, or
 **Generate sample data automatically**.
 
@@ -59,11 +59,11 @@ data to show:
 - **It is repeatable.** The same seed gives the same rows. The seed and the approximate number of fact-table rows are
   set in **Options > Data Load > Sample data** (defaults: seed 42, about 5,000 fact rows).
 
-Tables that are not filled: calculated tables (Lumen's DAX engine computes them from the generated tables),
+Tables that are not filled: calculated tables (Celestory's DAX engine computes them from the generated tables),
 calculation groups, tables without stored columns, and tables that already have data. Tables created with
 **Enter data** keep their own embedded rows; an empty one, such as a table that only holds measures, stays empty.
 
-After a run Lumen shows a message that says how many tables it filled and with which seed:
+After a run Celestory shows a message that says how many tables it filled and with which seed:
 
 ![A toast titled Sample data: Generated sample rows for 6 tables (seed 42). 1 measure table has no rows by design. All values are invented, refresh from the source for real data.](../images/files-and-compatibility/reports-without-data-toast.png)
 
@@ -77,7 +77,7 @@ Select the badge for:
 
 - **Regenerate sample data**: draws a new random seed (and stores it in Options, so you can reproduce the data) and
   generates new rows for every table that holds sample data or none. If some tables hold data loaded from a source,
-  Lumen asks whether to replace **Sample tables only** or **All tables**.
+  Celestory asks whether to replace **Sample tables only** or **All tables**.
 - **Sample data options…**: opens **Options > Data Load**.
 - **Refresh from the source…**: opens the refresh dialog to load real data.
 
@@ -85,7 +85,7 @@ Select the badge for:
 
 > [!NOTE]
 > The generator runs when you ask for sample data. Rows already generated in an open report stay as they are until
-> you select **Regenerate sample data**, also after you update Lumen.
+> you select **Regenerate sample data**, also after you update Celestory.
 
 ## Privacy: names and identifiers are not copied
 
@@ -97,7 +97,7 @@ Sample data is meant for reports whose real data you may not be allowed to see o
 - Category values, flags, thresholds and dates are reused, as described above, because filtered measures need them
   and they do not identify anyone.
 - When a filter or a saved slicer selection is pinned to a withheld value (for example a page filtered to one
-  customer's name), Lumen uses an invented **stand-in** value in memory instead, so the visuals under that filter
+  customer's name), Celestory uses an invented **stand-in** value in memory instead, so the visuals under that filter
   still show data. Such slicers are marked **Sample stand-in**. A formula that compares to the withheld value stays
   blank. The confirmation message names the columns concerned and the number of values, never the values.
 

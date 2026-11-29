@@ -18,7 +18,7 @@ In this tutorial, you:
 
 ## Prerequisites
 
-- Lumen installed and running, with the built-in sample open: **File > New > Sample report**.
+- Celestory installed and running, with the built-in sample open: **File > New > Sample report**.
 - Basic HTML and CSS.
 
 ## Step 1: insert a code visual

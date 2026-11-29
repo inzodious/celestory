@@ -1,18 +1,18 @@
 /** Editing: select a visual, change its title text and color in the Format pane, Undo / Redo. */
 import { describe, expect, it } from 'vitest'
 import type { Page } from 'playwright-core'
-import { useLumen, visualByTitle, visualStatuses, settle, lumenEval, rendererErrors } from './harness'
+import { useCelestory, visualByTitle, visualStatuses, settle, celestoryEval, rendererErrors } from './harness'
 
 describe('format pane', () => {
-  const lumen = useLumen({ route: { sample: '1' } })
+  const celestory = useCelestory({ route: { sample: '1' } })
 
   it('changes a visual title and color; Undo restores, Redo re-applies', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     const name = await visualByTitle(page, 'Sales by category')
     const vc = page.locator(`.wbi-page [data-visual="${name}"]`)
     // select by clicking the title (clicking a data point would also cross-filter)
     await vc.locator('.wbi-vc-titles').click()
-    await expect(lumenEval(page, (l) => l.useApp.getState().selectedVisuals)).resolves.toEqual([name])
+    await expect(celestoryEval(page, (l) => l.useApp.getState().selectedVisuals)).resolves.toEqual([name])
     await page.getByRole('tab', { name: 'Format visual' }).click()
     await page.locator('.wbi-fmt__pivot').getByRole('tab', { name: 'General' }).click()
     const fmt = page.locator('.wbi-fmt__cards')
@@ -91,12 +91,12 @@ async function clippedControls(page: Page): Promise<string[]> {
 }
 
 describe('format pane controls', () => {
-  const lumen = useLumen({ route: { sample: '1' } })
+  const celestory = useCelestory({ route: { sample: '1' } })
 
   it('shows effective values for an unset shape border and keeps every control inside the pane, at the default and the narrowest width', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     const shape = (await visualStatuses(page)).find((v) => v.type === 'shape')!
-    await lumenEval(page, (l, n) => l.useApp.getState().selectVisuals([n]), shape.name)
+    await celestoryEval(page, (l, n) => l.useApp.getState().selectVisuals([n]), shape.name)
     await page.getByRole('tab', { name: 'Format visual' }).click()
     await page.locator('.wbi-fmt__pivot').getByRole('tab', { name: 'Visual' }).click()
     const cards = page.locator('.wbi-fmt__cards')
@@ -110,7 +110,7 @@ describe('format pane controls', () => {
     expect(await border.locator('[data-prop="lineColor"] .wbi-color-btn__swatch.is-empty').count()).toBe(0)
     await expect(border.locator('[data-prop="transparency"] [role="spinbutton"]').inputValue()).resolves.toBe('0')
     // the spin arrows step the value (one undo step for a burst), ↑/↓ keys too; clearing the box resets to the default
-    const depth = () => lumenEval(page, (l) => l.useApp.getState().undoStack.length)
+    const depth = () => celestoryEval(page, (l) => l.useApp.getState().undoStack.length)
     const d0 = await depth()
     await border.locator('[data-prop="weight"]').getByRole('button', { name: 'Increase Width' }).click()
     await border.locator('[data-prop="weight"]').getByRole('button', { name: 'Increase Width' }).click()
@@ -118,7 +118,7 @@ describe('format pane controls', () => {
     await width.press('ArrowDown')
     await expect(width.inputValue()).resolves.toBe('2')
     expect(await depth()).toBe(d0 + 1)
-    await expect(lumenEval(page, (l, n) => l.useApp.getState().project!.report!.pages.flatMap((p) => p.visuals).find((v) => v.name === n)!.json.visual.objects.outline[0].properties.weight.expr.Literal.Value, shape.name)).resolves.toBe('2D')
+    await expect(celestoryEval(page, (l, n) => l.useApp.getState().project!.report!.pages.flatMap((p) => p.visuals).find((v) => v.name === n)!.json.visual.objects.outline[0].properties.weight.expr.Literal.Value, shape.name)).resolves.toBe('2D')
     await width.fill('')
     await width.press('Enter')
     await expect(width.inputValue()).resolves.toBe('1')
@@ -135,7 +135,7 @@ describe('format pane controls', () => {
 
     // General tab of a chart (title text, fonts, B/I/U, alignment, colors + fx, sliders, shadow…)
     const chart = await visualByTitle(page, 'Sales by year and channel')
-    await lumenEval(page, (l, n) => l.useApp.getState().selectVisuals([n]), chart)
+    await celestoryEval(page, (l, n) => l.useApp.getState().selectVisuals([n]), chart)
     await page.locator('.wbi-fmt__pivot').getByRole('tab', { name: 'General' }).click()
     await expandAllCards(page)
     expect(await clippedControls(page)).toEqual([])
@@ -152,14 +152,14 @@ describe('format pane controls', () => {
     await expect(title.getByRole('group', { name: 'Font style' }).getByRole('button').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')))).resolves.toEqual(['Bold', 'Italic', 'Underline'])
 
     // narrowest width the pane allows: still nothing clipped (sliders shrink, font size wraps under the family)
-    await lumenEval(page, (l) => l.useShell.getState().setPane('visualizations', { width: 100 }))
+    await celestoryEval(page, (l) => l.useShell.getState().setPane('visualizations', { width: 100 }))
     await expect.poll(() => pane.evaluate((p) => Math.round(p.getBoundingClientRect().width))).toBe(180)
     expect(await clippedControls(page)).toEqual([])
-    await lumenEval(page, (l, n) => l.useApp.getState().selectVisuals([n]), shape.name)
+    await celestoryEval(page, (l, n) => l.useApp.getState().selectVisuals([n]), shape.name)
     await page.locator('.wbi-fmt__pivot').getByRole('tab', { name: 'Visual' }).click()
     await expandAllCards(page)
     expect(await clippedControls(page)).toEqual([])
-    await lumenEval(page, (l, w) => l.useShell.getState().setPane('visualizations', { width: w }), defaultWidth)
+    await celestoryEval(page, (l, w) => l.useShell.getState().setPane('visualizations', { width: w }), defaultWidth)
   })
 })
 
@@ -169,7 +169,7 @@ describe('format pane controls', () => {
 
 /** Remove every Visual-tab formatting of a visual (setup: an "empty definition", fields kept). */
 async function clearVisualFormatting(page: Page, name: string): Promise<void> {
-  await lumenEval(page, (l, n) =>
+  await celestoryEval(page, (l, n) =>
     l.useApp.getState().mutateReport('Clear formatting', (r) => {
       for (const p of r.pages) for (const v of p.visuals) if (v.name === n) delete v.json.visual.objects
     }), name)
@@ -192,10 +192,10 @@ async function automaticControls(page: Page): Promise<string[]> {
 }
 
 describe('format pane: Visual tab defaults of data visuals', () => {
-  const lumen = useLumen({ route: { sample: '1' } })
+  const celestory = useCelestory({ route: { sample: '1' } })
 
   it('card, column chart, table and slicer show the values they draw with when nothing is set; Reset returns to them', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     const statuses = await visualStatuses(page)
     const pick = (type: string) => statuses.find((v) => v.type === type)!.name
     const cardsEl = page.locator('.wbi-fmt__cards')
@@ -205,12 +205,12 @@ describe('format pane: Visual tab defaults of data visuals', () => {
     const dropdownText = (title: string, prop: string) => card(title).locator(`[data-prop="${prop}"] .wbi-dropdown__value`).first().innerText()
     const open = async (name: string) => {
       await clearVisualFormatting(page, name)
-      await lumenEval(page, (l, n) => l.useApp.getState().selectVisuals([n]), name)
+      await celestoryEval(page, (l, n) => l.useApp.getState().selectVisuals([n]), name)
       await page.getByRole('tab', { name: 'Format visual' }).click()
       await page.locator('.wbi-fmt__pivot').getByRole('tab', { name: 'Visual' }).click()
       await expandAllCards(page)
     }
-    const theme = await lumenEval(page, (l) => {
+    const theme = await celestoryEval(page, (l) => {
       const t = l.useApp.getState().theme
       return { callout: t.textClasses.callout ?? {}, title: t.textClasses.title ?? {}, label: t.textClasses.label ?? {}, foreground: t.foreground, data0: t.dataColors[0] }
     })
@@ -243,7 +243,7 @@ describe('format pane: Visual tab defaults of data visuals', () => {
     await expect(blur.inputValue()).resolves.toBe('11')
     await card('Card shadow').getByRole('button', { name: 'Reset Blur' }).click()
     await expect(blur.inputValue()).resolves.toBe('10')
-    await expect(lumenEval(page, (l, n) => l.useApp.getState().project!.report!.pages.flatMap((p) => p.visuals).find((v) => v.name === n)!.json.visual.objects?.shadowCustom ?? null, pick('cardVisual'))).resolves.toBeNull()
+    await expect(celestoryEval(page, (l, n) => l.useApp.getState().project!.report!.pages.flatMap((p) => p.visuals).find((v) => v.name === n)!.json.visual.objects?.shadowCustom ?? null, pick('cardVisual'))).resolves.toBeNull()
 
     // ---- clustered column chart: theme title class on the axis titles, label position, total color…
     await open(pick('clusteredColumnChart'))

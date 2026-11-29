@@ -182,7 +182,7 @@ export function RangeSlicer(p: RangeProps) {
   )
 }
 
-/** Date preset chips under a Between date slicer (Lumen extra `lumenSlicer.datePresets`). */
+/** Date preset chips under a Between date slicer (Celestory extra `celestorySlicer.datePresets`). */
 function RangePresets({ ctx, fmt, field, filter }: { ctx: VisualHostContext; fmt: SlicerFormat; field: SQExpr; filter: SQFilter | undefined }) {
   const active = detectDatePreset(filter, field)
   const f = { ...fmt.items.font, size: Math.max(7, fmt.items.font.size - 1) }

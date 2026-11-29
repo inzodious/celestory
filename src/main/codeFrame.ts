@@ -2,23 +2,23 @@
  * Code visual frames (main process side).
  *
  * The author's code of a code visual runs in an `<iframe sandbox="allow-scripts">` (opaque origin: no access to the
- * app's DOM, storage, the preload bridge or Node). Its document and scripts come from the privileged `lumen-frame:`
+ * app's DOM, storage, the preload bridge or Node). Its document and scripts come from the privileged `celestory-frame:`
  * scheme registered here, because a sandboxed frame may not load `file:` resources; every response carries a strict
  * Content-Security-Policy: no network of any kind (connect / img / font / media / frame / form / worker), scripts only
  * from this scheme plus `unsafe-eval` for the author's transpiled JSX, inline styles only.
  *
- * Frames with author JavaScript (JSX) are served from a host of their own (`lumen-frame://jsx-<id>/`), which Chromium's
+ * Frames with author JavaScript (JSX) are served from a host of their own (`celestory-frame://jsx-<id>/`), which Chromium's
  * site isolation puts in a separate renderer process: a runaway script freezes only that frame, and removing the frame
  * ends the process.
  *
- * `guardFrameNavigation` additionally cancels any navigation of a sub-frame away from `lumen-frame:` / `about:` /
+ * `guardFrameNavigation` additionally cancels any navigation of a sub-frame away from `celestory-frame:` / `about:` /
  * `blob:` / `data:` (a frame navigating itself to a URL would otherwise reach the network).
  */
 import { protocol, type WebContents } from 'electron'
 import { readFile } from 'node:fs/promises'
 import { join, normalize } from 'node:path'
 
-export const CODE_FRAME_SCHEME = 'lumen-frame'
+export const CODE_FRAME_SCHEME = 'celestory-frame'
 
 export const CODE_FRAME_CSP = [
   "default-src 'none'",
@@ -84,7 +84,7 @@ export function handleCodeFrameScheme(rendererDir: string): void {
   })
 }
 
-const FRAME_OK = /^(lumen-frame:|about:|blob:|data:)/i
+const FRAME_OK = /^(celestory-frame:|about:|blob:|data:)/i
 
 /** Cancel navigations of sub-frames to anything but the code-frame scheme and local documents. */
 export function guardFrameNavigation(wc: WebContents): void {

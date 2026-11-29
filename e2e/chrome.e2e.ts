@@ -4,7 +4,7 @@
  * at the padding edge with Power BI's spacing below it, and a divider respects the padding.
  */
 import { describe, expect, it } from 'vitest'
-import { useLumen, visualByTitle, lumenEval, settle } from './harness'
+import { useCelestory, visualByTitle, celestoryEval, settle } from './harness'
 
 interface Geometry {
   scale: number
@@ -17,10 +17,10 @@ interface Geometry {
 }
 
 describe('visual container chrome', () => {
-  const lumen = useLumen({ route: { sample: '1' } })
+  const celestory = useCelestory({ route: { sample: '1' } })
 
   const measure = (name: string): Promise<Geometry> =>
-    lumen().page.evaluate((n) => {
+    celestory().page.evaluate((n) => {
       const vc = document.querySelector<HTMLElement>(`.wbi-page [data-visual="${n}"]`)!
       const box = vc.querySelector<HTMLElement>('.wbi-vc-box')!
       const title = vc.querySelector<HTMLElement>('.wbi-vc-titles > div')!
@@ -57,7 +57,7 @@ describe('visual container chrome', () => {
     }, name)
 
   it('title: semibold face that is really loaded, at the padding edge, 5 px above the content', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     const name = await visualByTitle(page, 'Sales by category')
     const g = await measure(name)
     // "'Segoe UI Semibold', wf_segoe-ui_semibold, helvetica, arial, sans-serif" → the Semibold face at weight 600
@@ -77,9 +77,9 @@ describe('visual container chrome', () => {
   })
 
   it('divider: one spacing below the title, inside the padding, one spacing above the content', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     const name = await visualByTitle(page, 'Sales by category')
-    await lumenEval(
+    await celestoryEval(
       page,
       (l, n) =>
         l.useApp.getState().mutateReport('Add divider', (r) => {
@@ -104,7 +104,7 @@ describe('visual container chrome', () => {
     expect(g.content.top).toBeCloseTo(d.top + 3 + 5, 0)
   })
   it('semibold text is visibly between regular and bold (the bundled Segoe UI stand-in faces)', async () => {
-    const { page } = lumen()
+    const { page } = celestory()
     const ink = await page.evaluate(async () => {
       const text = 'Rating Distribution by Question'
       const out: Record<string, number> = {}
@@ -129,7 +129,7 @@ describe('visual container chrome', () => {
     expect(regular).toBeLessThan(semibold)
     expect(semibold).toBeLessThan(bold)
     // Power BI's Segoe UI Semibold reads clearly lighter than Bold. By ink, Selawik's own Semibold sits at ≈ 0.64 of the
-    // regular → bold range (it read as bold next to bold text); the derived face Lumen bundles sits at ≈ 0.3
+    // regular → bold range (it read as bold next to bold text); the derived face Celestory bundles sits at ≈ 0.3
     const t = (semibold - regular) / (bold - regular)
     expect(t).toBeGreaterThan(0.15)
     expect(t).toBeLessThan(0.5)

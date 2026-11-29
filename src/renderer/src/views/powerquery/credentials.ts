@@ -16,7 +16,7 @@ import { credentialKeysOf, dataSourceKey, dataSourceLabel, type DataSourceRef } 
 import { useShell } from '../../app/shellState'
 
 /** Credentials stored by older builds (auth kind / user per SQL source, secrets in memory only). */
-const LEGACY_KEY = 'lumen.pq.credentials'
+const LEGACY_KEY = 'celestory.pq.credentials'
 
 const infos = new Map<string, CredentialInfo>()
 const listeners = new Set<() => void>()
@@ -102,7 +102,7 @@ export function credentialOf(source: DataSourceRef): CredentialInfo | undefined 
 
 export async function saveCredential(input: CredentialInput): Promise<CredentialInfo> {
   const a = api()
-  if (!a) throw new Error('Credentials can only be stored in the Lumen desktop app.')
+  if (!a) throw new Error('Credentials can only be stored in the Celestory desktop app.')
   const info = await a.set(input)
   infos.set(info.key, info)
   emit()
@@ -123,7 +123,7 @@ export async function clearAllCredentials(): Promise<void> {
 
 export async function signInCredential(key: string): Promise<CredentialInfo> {
   const a = api()
-  if (!a) throw new Error('Sign-in needs the Lumen desktop app.')
+  if (!a) throw new Error('Sign-in needs the Celestory desktop app.')
   const info = await a.signIn(key)
   infos.set(info.key, info)
   emit()

@@ -2,11 +2,11 @@
 
 > **Applies to:** Creators · Analysts
 
-Row-level security (RLS) restricts the rows a user can see with roles: each role has DAX filters on some tables, and members of the role see only the rows those filters keep. In Lumen you can define roles and their filters, save them with the model for the Power BI service, and test a role with **View as**. Read the limitations below before you rely on **View as** in this version.
+Row-level security (RLS) restricts the rows a user can see with roles: each role has DAX filters on some tables, and members of the role see only the rows those filters keep. In Celestory you can define roles and their filters, save them with the model for the Power BI service, and test a role with **View as**. Read the limitations below before you rely on **View as** in this version.
 
 ## Prerequisites
 
-- A report or model open in Lumen. Role membership is managed in the Power BI service, not in the model.
+- A report or model open in Celestory. Role membership is managed in the Power BI service, not in the model.
 
 ## Create a role
 
@@ -59,24 +59,24 @@ In total, `$2,354,887` of the sample's `$6,487,996`.
 A yellow bar, **Now viewing as: *role***, appears above the canvas in Report, Table and Model view. Select **Stop viewing** to end it. When you select several roles, a row is visible if any of them allows it, as in Power BI.
 
 > [!WARNING]
-> In this version **View as** does not reliably change what you see. With the `Europe` role above, Lumen's engine computes the restricted total ($2,354,887) for single values, but the report visuals on the sample's **Overview** page kept showing the unrestricted figures (for example $6M total sales and every country, including the United States), and queries in DAX query view also ignore the role. Do not use **View as** to sign off a security design; check the filters with `CALCULATETABLE` queries as shown above, and test in the Power BI service.
+> In this version **View as** does not reliably change what you see. With the `Europe` role above, Celestory's engine computes the restricted total ($2,354,887) for single values, but the report visuals on the sample's **Overview** page kept showing the unrestricted figures (for example $6M total sales and every country, including the United States), and queries in DAX query view also ignore the role. Do not use **View as** to sign off a security design; check the filters with `CALCULATETABLE` queries as shown above, and test in the Power BI service.
 
 ![Report view while viewing as Europe: the yellow "Now viewing as: Europe" bar is shown, but the Sales by country chart still lists the United States](../images/model-data/row-level-security-viewing-as.png)
 
 ## Differences from Power BI Desktop
 
 - **Other user** (simulating a user name for `USERPRINCIPALNAME()`) is not available.
-- Roles have no members in Lumen; you assign members in the Power BI service.
+- Roles have no members in Celestory; you assign members in the Power BI service.
 - **Manage roles** and **View as** are on the **Modeling** tab of Report view only.
 
 ## Considerations and limitations
 
 - **View as** is not applied consistently in this version (see the warning above).
-- Role filters are saved in the model (TMDL roles) when you save a PBIP project or a `.wbi` bundle. Renaming a table or column in Lumen updates the role filters that refer to it.
+- Role filters are saved in the model (TMDL roles) when you save a PBIP project or a `.wbi` bundle. Renaming a table or column in Celestory updates the role filters that refer to it.
 
 ## Related content
 
 - [Create and edit relationships](create-and-edit-relationships.md)
-- [Evaluation context in Lumen](../dax/evaluation-context-in-lumen.md)
+- [Evaluation context in Celestory](../dax/evaluation-context-in-celestory.md)
 - [DAX query view](../dax/dax-query-view.md)
 - [Microsoft Learn: Row-level security with Power BI](https://learn.microsoft.com/fabric/security/service-admin-row-level-security)

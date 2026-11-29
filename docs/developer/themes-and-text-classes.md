@@ -3,7 +3,7 @@
 > **Applies to:** Developers
 
 This article explains how a report theme is found, merged and resolved, how visuals read theme colours,
-`visualStyles` and text classes, and how Lumen writes a theme into a report. Read it before you change a visual's
+`visualStyles` and text classes, and how Celestory writes a theme into a report. Read it before you change a visual's
 default colours or fonts, or the theme commands.
 
 ## Where a report's theme lives
@@ -47,7 +47,7 @@ export function resolveTheme(base?: any, custom?: any): ResolvedTheme {
 }
 ```
 
-- When there is no base theme JSON, `DEFAULT_BASE_THEME` applies: Lumen's copy of Power BI's `CY24SU10` base
+- When there is no base theme JSON, `DEFAULT_BASE_THEME` applies: Celestory's copy of Power BI's `CY24SU10` base
   theme, `src/core/report/themes/CY24SU10.json`.
 - Objects merge recursively, so a custom theme overrides single keys of `visualStyles` and `textClasses`.
 - `visualStyles` property-bag arrays merge per `$id`: the bag without `$id` (the default) merges with the custom
@@ -80,7 +80,7 @@ Helpers in `src/core/report/theme.ts`:
 ## `visualStyles`: theme defaults for formatting properties
 
 A theme's `visualStyles` give default values for Format pane properties:
-`visualStyles[visualType][styleName][object] = [ { prop: value, ... } ]`. Lumen reads them only through the
+`visualStyles[visualType][styleName][object] = [ { prop: value, ... } ]`. Celestory reads them only through the
 property resolver (`rawProp` in `src/core/report/props.ts`), after explicit formatting and before the renderer's
 default:
 
@@ -98,7 +98,7 @@ The base theme uses this for, among others, dotted gridlines and axis titles on 
 *Text classes* are a theme's named font defaults (face, size in points, colour, and optionally bold and italic).
 The base theme defines four:
 
-| Class | CY24SU10 value | Used for (in Lumen) |
+| Class | CY24SU10 value | Used for (in Celestory) |
 |---|---|---|
 | `callout` | DIN 45pt `#252423` | card and KPI values, gauge callout |
 | `title` | DIN 12pt `#252423` | visual titles (container chrome), chart axis titles |
@@ -106,7 +106,7 @@ The base theme defines four:
 | `label` | Segoe UI 10pt `#252423` | chart labels (through derived classes), table and matrix text, text box defaults, card labels |
 
 Power BI also defines *derived* classes computed from these four (for example `lightLabel`, `smallLightLabel`,
-`largeLightLabel`, `boldLabel`). A theme may define them explicitly; otherwise Lumen derives the ones it uses in
+`largeLightLabel`, `boldLabel`). A theme may define them explicitly; otherwise Celestory derives the ones it uses in
 the reader that needs them.
 
 The readers:
@@ -159,7 +159,7 @@ values by a few units per channel. The **Customize current theme** dialog is
 ## Considerations and limitations
 
 - Only the `'*'` style name of `visualStyles` is read; named styles under a visual type are ignored.
-- Lumen ships one base theme, `CY24SU10`. A report whose base theme file is missing and whose name is not a
+- Celestory ships one base theme, `CY24SU10`. A report whose base theme file is missing and whose name is not a
   built-in theme renders with `CY24SU10` and gets a diagnostic.
 - Saved reports reference the base theme without writing its JSON file or `reportVersionAtImport`; see
   [Saving and round-trip](saving-and-round-trip.md#schema-validation-status).

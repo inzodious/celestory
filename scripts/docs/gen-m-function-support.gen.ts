@@ -10,8 +10,8 @@
  *  - Implemented: the library binds it to a working function.
  *  - Recognized, not available: the library binds it, but calling it raises an error that explains what to use
  *    instead (sources that need Windows drivers, a Microsoft service sign-in or a browser engine).
- *  - Not implemented: in Microsoft's list, not bound by Lumen (a query that calls it fails with
- *    "The name '…' wasn't recognized" or, for names Lumen knows about, "… is not supported in Lumen yet").
+ *  - Not implemented: in Microsoft's list, not bound by Celestory (a query that calls it fails with
+ *    "The name '…' wasn't recognized" or, for names Celestory knows about, "… is not supported in Celestory yet").
  */
 import { it } from 'vitest'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -33,7 +33,7 @@ interface MsList {
 
 /** Functions whose calls the data fetcher refuses (src/core/data/fetcher.ts), with the reason shown to the user. */
 const HOST_REFUSED: Record<string, { request: string; note: string }> = {
-  'Lakehouse.Contents': { request: "case 'lakehouse-contents'", note: 'Needs the Fabric workspace API, which Lumen does not call. Use the lakehouse SQL analytics endpoint with Sql.Database, or the Lakehouse folder (Delta) connector on a local copy.' },
+  'Lakehouse.Contents': { request: "case 'lakehouse-contents'", note: 'Needs the Fabric workspace API, which Celestory does not call. Use the lakehouse SQL analytics endpoint with Sql.Database, or the Lakehouse folder (Delta) connector on a local copy.' },
   'Lakehouse.Tables': { request: "case 'lakehouse-contents'", note: 'Same as Lakehouse.Contents.' },
   'Fabric.Warehouse': { request: "case 'lakehouse-contents'", note: 'Same as Lakehouse.Contents: use the warehouse SQL endpoint with Sql.Database.' },
   'SharePoint.Files': { request: "case 'sharepoint-files'", note: 'Needs SharePoint sign-in. Sync or download the library and use Folder.Files on the local folder (same columns).' },
@@ -85,7 +85,7 @@ it('generates the M function support reference', () => {
     if (stubs.has(name)) return { name, status: 'Recognized, not available', note: stubs.get(name)!.replace(/^./, (c) => c.toUpperCase()) }
     if (HOST_REFUSED[name]) return { name, status: 'Recognized, not available', note: HOST_REFUSED[name]!.note }
     if (fns.has(name)) return { name, status: 'Implemented', note: NOTES[name] ?? '' }
-    if (unsupported.has(name)) return { name, status: 'Not implemented', note: 'Lumen recognizes the name and reports that it is not supported yet.' }
+    if (unsupported.has(name)) return { name, status: 'Not implemented', note: 'Celestory recognizes the name and reports that it is not supported yet.' }
     return { name, status: 'Not implemented', note: '' }
   }
 
@@ -106,9 +106,9 @@ it('generates the M function support reference', () => {
 
   // index
   let md = header('Power Query M function support')
-  md += `This reference lists, for every function in Microsoft's Power Query M function list, whether Lumen's M engine implements it. Use it before you paste a query from Power BI Desktop or write one in the Advanced editor.\n\n`
-  md += `> [!NOTE]\n> This page is generated from Lumen's M standard library (\`src/core/m/lib\`) and compared with Microsoft's published function list, retrieved from ${ms.source.replace('/toc.json', '/')} on ${ms.retrievedAt}. Functions Microsoft adds after that date are not listed. Regenerate with \`npx vitest run --config scripts/docs/gen-dax-m-connector.vitest.config.ts gen-m-function-support\`.\n\n`
-  md += `## Status values\n\n| Status | Meaning |\n|---|---|\n| Implemented | The function works in Lumen. A note says where it differs from Power Query. |\n| Recognized, not available | Lumen knows the function, but calling it raises an error that says what to use instead (Windows drivers, Microsoft service sign-in or a browser engine are not available). |\n| Not implemented | Calling the function fails. |\n\n`
+  md += `This reference lists, for every function in Microsoft's Power Query M function list, whether Celestory's M engine implements it. Use it before you paste a query from Power BI Desktop or write one in the Advanced editor.\n\n`
+  md += `> [!NOTE]\n> This page is generated from Celestory's M standard library (\`src/core/m/lib\`) and compared with Microsoft's published function list, retrieved from ${ms.source.replace('/toc.json', '/')} on ${ms.retrievedAt}. Functions Microsoft adds after that date are not listed. Regenerate with \`npx vitest run --config scripts/docs/gen-dax-m-connector.vitest.config.ts gen-m-function-support\`.\n\n`
+  md += `## Status values\n\n| Status | Meaning |\n|---|---|\n| Implemented | The function works in Celestory. A note says where it differs from Power Query. |\n| Recognized, not available | Celestory knows the function, but calling it raises an error that says what to use instead (Windows drivers, Microsoft service sign-in or a browser engine are not available). |\n| Not implemented | Calling the function fails. |\n\n`
   md += `Functions that take a culture (for example \`Number.FromText\`, \`Date.ToText\`) support \`en-US\`, \`en-GB\`, \`de-DE\` and \`fr-FR\`; \`Culture.Current\` is \`en-US\`. Any other culture raises an error.\n\n`
   let ti = 0
   let tm = 0
@@ -120,12 +120,12 @@ it('generates the M function support reference', () => {
     tm += rows.length
     md += `| [${c}](m-functions/${slug(c)}.md) | ${n('Implemented')} | ${n('Recognized, not available')} | ${n('Not implemented')} |\n`
   }
-  md += `\nIn total Lumen implements ${ti} of the ${tm} functions in Microsoft's list.\n\n`
+  md += `\nIn total Celestory implements ${ti} of the ${tm} functions in Microsoft's list.\n\n`
   const own = new Library({ call: () => null, host: noHost(), localOffsetMinutes: 0 })
   installConnectors(own)
-  md += `## Functions not in Microsoft's list\n\nLumen also binds these names. Functions marked *Lumen connector* are Lumen's own (\`src/core/m/lib/connectors.ts\`): Power BI Desktop does not have them, so a query that uses them does not refresh there. The others are Power Query functions that Microsoft's function reference does not list.\n\n`
+  md += `## Functions not in Microsoft's list\n\nCelestory also binds these names. Functions marked *Celestory connector* are Celestory's own (\`src/core/m/lib/connectors.ts\`): Power BI Desktop does not have them, so a query that uses them does not refresh there. The others are Power Query functions that Microsoft's function reference does not list.\n\n`
   md += `| Function | Origin | Status |\n|---|---|---|\n`
-  for (const n of extras) md += `| \`${n}\` | ${own.entries.has(n) ? 'Lumen connector' : 'Power Query'} | ${status(n).status} |\n`
+  for (const n of extras) md += `| \`${n}\` | ${own.entries.has(n) ? 'Celestory connector' : 'Power Query'} | ${status(n).status} |\n`
   md += '\n'
   if (literals.length) md += `Literal constructors such as ${literals.map((l) => `\`${l}\``).join(', ')} are also available.\n\n`
   md += `The library also defines ${constants.length} constants and enumeration values (for example \`Day.Monday\`, \`JoinKind.LeftOuter\`, \`Int64.Type\`).\n\n`
@@ -135,7 +135,7 @@ it('generates the M function support reference', () => {
   for (const c of cats) {
     const rows = byCat.get(c)!.sort((a, b) => a.name.localeCompare(b.name))
     let p = header(`${c} functions (M)`)
-    p += `Support for Power Query M ${c.toLowerCase()} functions in Lumen. Generated from the M standard library and Microsoft's function list (retrieved ${ms.retrievedAt}); see [M function support](../m-function-support.md) for the status values.\n\n`
+    p += `Support for Power Query M ${c.toLowerCase()} functions in Celestory. Generated from the M standard library and Microsoft's function list (retrieved ${ms.retrievedAt}); see [M function support](../m-function-support.md) for the status values.\n\n`
     p += `| Function | Status | Notes |\n|---|---|---|\n`
     for (const r of rows) p += `| \`${r.name}\` | ${r.status} | ${esc(r.note)} |\n`
     p += `\n## Related content\n\n- [M function support](../m-function-support.md)\n- [Write M in the Advanced editor](../../connect-and-transform/write-m-in-the-advanced-editor.md)\n`

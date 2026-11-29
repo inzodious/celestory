@@ -642,8 +642,8 @@ function MapCanvas({ data, fmt, kind, width, height, ctx }: { data: CategoricalD
   const caption = shape ? (notes.length ? notes.join(' · ') : '') : ['Approximate basemap', ...notes].join(' · ')
   const captionTip = [
     shape
-      ? 'Lumen draws shape maps from built-in US state (Albers USA) and world country outlines.'
-      : 'Lumen draws maps without Bing / Azure Maps tiles: the basemap is country and US state outlines colored like the selected map style, and locations are geocoded offline (countries, US states, regions, cities, US ZIP codes by 3-digit prefix).',
+      ? 'Celestory draws shape maps from built-in US state (Albers USA) and world country outlines.'
+      : 'Celestory draws maps without Bing / Azure Maps tiles: the basemap is country and US state outlines colored like the selected map style, and locations are geocoded offline (countries, US states, regions, cities, US ZIP codes by 3-digit prefix).',
     unlocated ? `${unlocated} location(s) could not be found in the built-in gazetteer and are not shown.` : '',
     shapeless ? `${shapeless} location(s) have no built-in boundary (only countries, US states and continents can be filled).` : ''
   ]

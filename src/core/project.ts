@@ -12,7 +12,7 @@ export type ProjectSourceKind =
   | 'semantic-model-folder' // a *.SemanticModel folder (TMDL or model.bim) without report
   | 'pbix' // Power BI Desktop file (zip)
   | 'pbit' // template (zip, no data)
-  | 'wbi' // Lumen project bundle (zip of PBIP + cached data)
+  | 'wbi' // Celestory project bundle (zip of PBIP + cached data)
   | 'new'
 
 export interface ProjectSource {

@@ -9,7 +9,7 @@ to find the slow visuals of a page and to copy the DAX query a visual runs.
 
 ## Prerequisites
 
-- A report open in Lumen. The steps use the built-in sample.
+- A report open in Celestory. The steps use the built-in sample.
 
 ## Record
 
@@ -30,7 +30,7 @@ Select a row to expand it:
 
 | Line | Meaning |
 |---|---|
-| **DAX query** | Time spent running the visual's query in Lumen's DAX engine. Missing for visuals without a query (text boxes, shapes). |
+| **DAX query** | Time spent running the visual's query in Celestory's DAX engine. Missing for visuals without a query (text boxes, shapes). |
 | **Visual display** | Time spent drawing the visual. |
 | **Other** | The rest of the time until the next paint: waiting for the other visuals of the page to render, layout and painting. |
 
@@ -53,17 +53,17 @@ Expand a visual's row and select **Copy query**. The clipboard receives the quer
 
 ## Considerations and limitations
 
-- Durations are measured inside Lumen: the DAX query time is Lumen's engine, not Analysis Services. They show which
-  visuals are slow in Lumen and are not a prediction of Power BI timings.
+- Durations are measured inside Celestory: the DAX query time is Celestory's engine, not Analysis Services. They show which
+  visuals are slow in Celestory and are not a prediction of Power BI timings.
 - The **Performance analyzer** button on the **Optimize** tab and the pane toggle on **View** open the same pane.
 - Recording stays on across page changes until you select **Stop**.
 
 ## Differences from Power BI Desktop
 
 - There is no link that opens a visual's query in the DAX query view; copy the query and paste it.
-- The split into **DAX query**, **Visual display** and **Other** is an approximation of Power BI's categories: Lumen's
+- The split into **DAX query**, **Visual display** and **Other** is an approximation of Power BI's categories: Celestory's
   engine runs inside the app, so there is no network or queueing time. Cached queries show about 0 ms, as in Power BI.
-- Power BI Desktop's *Direct query* and *Evaluated parameters* lines don't apply to Lumen and are not shown.
+- Power BI Desktop's *Direct query* and *Evaluated parameters* lines don't apply to Celestory and are not shown.
 
 ## Related content
 

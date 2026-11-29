@@ -10,7 +10,7 @@
  * parameters loads only its rolling window, and — once it has data — only the incremental window
  * (the last N days / months / quarters / years), keeping the older rows it already has, as the Power BI
  * service does with partitions. (Power BI Desktop itself ignores the policy and loads the parameters'
- * values; Lumen applies it so large sources refresh quickly. Pass `incremental: false` to reload all.)
+ * values; Celestory applies it so large sources refresh quickly. Pass `incremental: false` to reload all.)
  */
 import type { ProjectDocument } from '../project'
 import type { ColumnDef, DataType, SemanticModel, TableDef } from '../model/types'
@@ -23,7 +23,7 @@ import { Lazy, MBinary, MDate, MDateTime, MDateTimeZone, MDuration, MTable, MTim
 import { mPartitionIndex, queryMap } from './queries'
 import { createFetcher, privacyPlan, sourcesOfQuery, type RefreshHost } from './fetcher'
 import { PREVIEW_ROW_LIMIT, QuerySession, type QueryPreview } from './preview'
-import { LEGACY_SAMPLE_ANNOTATION, SAMPLE_ANNOTATION } from './sample-model'
+import { LEGACY_SAMPLE_ANNOTATIONS, SAMPLE_ANNOTATION } from './sample-model'
 
 export type { RefreshHost } from './fetcher'
 
@@ -346,7 +346,7 @@ export async function refreshProject(project: ProjectDocument, host: RefreshHost
       }
       const prev = project.data.tables.get(name)
       // Sample tables declare only their schema in M: keep their generated rows.
-      if ((table.annotations?.[SAMPLE_ANNOTATION] === 'true' || table.annotations?.[LEGACY_SAMPLE_ANNOTATION] === 'true') && loaded.data.rowCount === 0 && prev && prev.rowCount > 0) {
+      if ([SAMPLE_ANNOTATION, ...LEGACY_SAMPLE_ANNOTATIONS].some((a) => table.annotations?.[a] === 'true') && loaded.data.rowCount === 0 && prev && prev.rowCount > 0) {
         project.data.status.set(name, { state: 'loaded', source: 'import', rowCount: prev.rowCount })
         out.tables.push({ table: name, ok: true, rows: prev.rowCount, ms: Date.now() - t0, skipped: 'sample data kept' })
         opts.onProgress?.(name, 'done', `${prev.rowCount.toLocaleString()} sample rows kept`)

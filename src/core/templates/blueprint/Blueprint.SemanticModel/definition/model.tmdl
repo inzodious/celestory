@@ -14,7 +14,7 @@ annotation PBI_QueryOrder = ["_measures_kpi","_measures_format"]
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
-annotation Lumen_Template = blueprint
+annotation Celestory_Template = blueprint
 
 ref table _measures_kpi
 ref table _measures_format

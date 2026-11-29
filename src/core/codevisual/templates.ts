@@ -27,7 +27,7 @@ const ACCENT: ParamDef = { name: 'accent', label: 'Accent colour', type: 'color'
 const TITLE: ParamDef = { name: 'title', label: 'Title', type: 'text', default: '' }
 
 /* shared tokens: every template reads the theme through these, with Power BI's defaults as fallbacks */
-const TOKENS = `#lumen-root {
+const TOKENS = `#celestory-root {
   --fg: var(--theme-foreground, #252423);
   --muted: var(--theme-foreground-secondary, #605E5C);
   --faint: var(--theme-foreground-tertiary, #B3B0AD);
@@ -245,7 +245,7 @@ export const BAR_LIST: StarterTemplate = {
 .bl__fill { width: calc(max(var(--pct-of-max), 0) * 100%); }
 .bl__hl { width: calc(max(var(--highlight-pct-of-max, 0), 0) * 100%); }
 /* cross-highlight from another visual: the whole bar faint, the highlighted part solid (like Power BI) */
-#lumen-root[data-has-highlight="true"] .bl__fill { opacity: .3; }
+#celestory-root[data-has-highlight="true"] .bl__fill { opacity: .3; }
 .bl__value { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 /* this visual's own selection */
 .bl__row[data-selected="false"] { opacity: .4; }
@@ -348,7 +348,7 @@ export const SCORECARD: StarterTemplate = {
   </tbody>
 </table>`,
   css: `${TOKENS}
-#lumen-root { overflow: auto; }
+#celestory-root { overflow: auto; }
 .sc { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; color: var(--fg); font-variant-numeric: tabular-nums; }
 .sc th {
   position: sticky; top: 0; z-index: 1;

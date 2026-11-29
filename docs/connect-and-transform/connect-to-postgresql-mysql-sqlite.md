@@ -2,10 +2,10 @@
 
 > **Applies to:** Analysts
 
-Import tables and views from PostgreSQL (including compatible services such as Supabase, Neon and Timescale), MySQL and MariaDB, and SQLite database files. Lumen talks to these databases with its own drivers; nothing has to be installed.
+Import tables and views from PostgreSQL (including compatible services such as Supabase, Neon and Timescale), MySQL and MariaDB, and SQLite database files. Celestory talks to these databases with its own drivers; nothing has to be installed.
 
 > [!NOTE]
-> **Not exercised against a live server for this documentation.** PostgreSQL and MySQL are covered by Lumen's integration tests against Docker containers (`LUMEN_IT=1 npx vitest run src/main/ipc/connectors`), which were not run for this article; SQLite is covered by unit tests. This article is written from the code (`src/renderer/src/dialogs/getdata/ConnectorDialogs.tsx`, `src/main/ipc/connectors/pg.ts`, `mysql.ts`, `sqlite.ts`, `src/core/m/lib/connectors.ts`) and those tests.
+> **Not exercised against a live server for this documentation.** PostgreSQL and MySQL are covered by Celestory's integration tests against Docker containers (`CELESTORY_IT=1 npx vitest run src/main/ipc/connectors`), which were not run for this article; SQLite is covered by unit tests. This article is written from the code (`src/renderer/src/dialogs/getdata/ConnectorDialogs.tsx`, `src/main/ipc/connectors/pg.ts`, `mysql.ts`, `sqlite.ts`, `src/core/m/lib/connectors.ts`) and those tests.
 
 ## Prerequisites
 
@@ -47,7 +47,7 @@ in
 2. Pick the database file.
 3. In the **Navigator**, select tables and views, then **Load** or **Transform data**.
 
-The query uses `SQLite.Database("<path>")`, a Lumen connector that Power BI Desktop does not have.
+The query uses `SQLite.Database("<path>")`, a Celestory connector that Power BI Desktop does not have.
 
 ## How values are converted
 
@@ -78,15 +78,15 @@ Steps applied directly to a table read fold into one `SELECT`: choosing or remov
 
 - Import only; there is no DirectQuery mode for these sources.
 - A query that returns more than 5,000,000 rows fails with *The query returned more than 5,000,000 rows (the row limit).*
-- The SQLite file is read into memory and opened read-only; statements run on a private copy, so a SQL statement can never change the file. Lumen reloads the copy when the file's size or modification time changes.
-- Cancelling a refresh does not stop a PostgreSQL, MySQL or SQLite query that is already running: Lumen stops waiting at once and discards its result, and the database finishes the query. See [Refresh data](refresh-data.md).
+- The SQLite file is read into memory and opened read-only; statements run on a private copy, so a SQL statement can never change the file. Celestory reloads the copy when the file's size or modification time changes.
+- Cancelling a refresh does not stop a PostgreSQL, MySQL or SQLite query that is already running: Celestory stops waiting at once and discards its result, and the database finishes the query. See [Refresh data](refresh-data.md).
 - `Value.NativeQuery(Source, "…", [name = value])` works on these sources; `@name` parameters are substituted as SQL literals of the database's dialect.
 
 ## Differences from Power BI Desktop
 
-- Lumen includes its own database drivers; nothing extra is installed.
+- Celestory includes its own database drivers; nothing extra is installed.
 - `SQLite.Database` does not exist in Power BI Desktop; a report that uses it does not refresh there.
-- Power BI Desktop offers DirectQuery for PostgreSQL; Lumen does not.
+- Power BI Desktop offers DirectQuery for PostgreSQL; Celestory does not.
 
 ## Related content
 

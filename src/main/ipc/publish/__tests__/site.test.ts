@@ -6,7 +6,7 @@ import { unzipSync } from 'fflate'
 import { assembleSite, checkFolder, isSafeRelative, writeSiteFolder, zipSite } from '../site'
 
 function viewer(): string {
-  const dir = mkdtempSync(join(tmpdir(), 'lumen-viewer-'))
+  const dir = mkdtempSync(join(tmpdir(), 'celestory-viewer-'))
   mkdirSync(join(dir, 'assets'))
   writeFileSync(join(dir, 'index.html'), '<!doctype html>')
   writeFileSync(join(dir, 'assets', 'index-abc.js'), 'console.log(1)')
@@ -15,9 +15,9 @@ function viewer(): string {
 
 describe('published site', () => {
   it('adds the publish files to the viewer', async () => {
-    const files = await assembleSite(viewer(), { 'lumen-publish.json': '{}', 'report.wbi': new Uint8Array([1, 2, 3]) })
-    expect(Object.keys(files).sort()).toEqual(['assets/index-abc.js', 'index.html', 'lumen-publish.json', 'report.wbi'])
-    expect(new TextDecoder().decode(files['lumen-publish.json'])).toBe('{}')
+    const files = await assembleSite(viewer(), { 'celestory-publish.json': '{}', 'report.wbi': new Uint8Array([1, 2, 3]) })
+    expect(Object.keys(files).sort()).toEqual(['assets/index-abc.js', 'celestory-publish.json', 'index.html', 'report.wbi'])
+    expect(new TextDecoder().decode(files['celestory-publish.json'])).toBe('{}')
   })
 
   it('refuses file names that leave the site', async () => {
@@ -28,8 +28,8 @@ describe('published site', () => {
   })
 
   it('writes into an empty folder, replaces an earlier publish and asks before a folder with other files', async () => {
-    const site = await assembleSite(viewer(), { 'lumen-publish.json': '{}', 'report.wbi': 'x' })
-    const root = mkdtempSync(join(tmpdir(), 'lumen-site-'))
+    const site = await assembleSite(viewer(), { 'celestory-publish.json': '{}', 'report.wbi': 'x' })
+    const root = mkdtempSync(join(tmpdir(), 'celestory-site-'))
     const target = join(root, 'out')
     expect(await checkFolder(target)).toBe('empty')
     await writeSiteFolder(target, site)

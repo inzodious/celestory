@@ -12,12 +12,12 @@ artwork and one or more pages of empty visuals that draw sample data until you g
 - On the start screen, select **Gallery**.
 - Or select **File > New**; the gallery is under **Gallery**.
 
-![The gallery on the start screen: template cards with previews, style and a Power BI compatible or Lumen only badge.](../images/create-reports/start-from-a-template-gallery.png)
+![The gallery on the start screen: template cards with previews, style and a Power BI compatible or Celestory only badge.](../images/create-reports/start-from-a-template-gallery.png)
 
 Select a card to create a new, unsaved report from it. The visuals show their sample data right away. **Save** asks
 where to put the report, as for any new report.
 
-The chips above the cards filter the list: **All**, **Power BI compatible** and **Lumen only**.
+The chips above the cards filter the list: **All**, **Power BI compatible** and **Celestory only**.
 
 ## The templates
 
@@ -26,25 +26,25 @@ The chips above the cards filter the list: **All**, **Power BI compatible** and 
 | Boardroom | Professional: ivory paper, navy and brass, serif headings, a ruled statement row | Quarterly finance, two pages | Compatible |
 | Monolith | Modern: bento grid, giant light numerals, black and electric-lime tiles | Product usage and revenue | Compatible |
 | Doodle | Cartoon: sticker cards with ink outlines and hard shadows, a waving mascot | Ice-cream shop sales | Compatible |
-| Orbital | Futuristic: deep space, a HUD ring around the headline, frosted-glass panels | Satellite mission telemetry | Lumen only |
+| Orbital | Futuristic: deep space, a HUD ring around the headline, frosted-glass panels | Satellite mission telemetry | Celestory only |
 | Atomic | Mid-century: boomerangs, starbursts, a vinyl record that is the donut chart | Record shop sales | Compatible |
-| Blacktop | Streetball: graffiti title, chain-link fence, court paint, tilted sticker cards | Summer league stats | Lumen only |
+| Blacktop | Streetball: graffiti title, chain-link fence, court paint, tilted sticker cards | Summer league stats | Celestory only |
 | Broadsheet | Editorial: a newspaper front page with masthead, lead chart and sidebar | Transit ridership | Compatible |
 | Contour | Nature: mountain panorama, topographic lines, a trail through waypoint KPIs | Parks and wildlife | Compatible |
 | Blueprint | Technical: an engineering drawing sheet with a title block and a CAD gear | Plant OEE | Compatible |
-| Aurora | Glass: soft pastel light, aurora ribbons, frosted panels | Music streaming | Lumen only |
-| Regolith | Industrial sci-fi: a command rail with page navigator, copper and teal glow panels | Space mining operations | Lumen only |
+| Aurora | Glass: soft pastel light, aurora ribbons, frosted panels | Music streaming | Celestory only |
+| Regolith | Industrial sci-fi: a command rail with page navigator, copper and teal glow panels | Space mining operations | Celestory only |
 
 **Power BI compatible** templates use only what Power BI Desktop draws the same way: its visuals, container
 formatting (rounded corners, borders, drop shadows), theme fonts from the Power BI font list and SVG pictures. Save one
-as a PBIP project and it opens in Power BI Desktop as it looks in Lumen.
+as a PBIP project and it opens in Power BI Desktop as it looks in Celestory.
 
-**Lumen only** templates also use effects that Power BI has no setting for:
+**Celestory only** templates also use effects that Power BI has no setting for:
 
 - **Container effects**: frosted glass (a blur of what is behind the visual), gradient fills, an outer glow and
-  rotation. They are stored in the visual's `Lumen_Style` annotation; see
-  [Working with PBIP projects](../files-and-compatibility/working-with-pbip-projects.md#files-and-properties-lumen-adds).
-- **Fonts bundled with Lumen**: Barlow, Roboto Condensed and Open Sans, which Power BI's font list does not offer.
+  rotation. They are stored in the visual's `Celestory_Style` annotation; see
+  [Working with PBIP projects](../files-and-compatibility/working-with-pbip-projects.md#files-and-properties-celestory-adds).
+- **Fonts bundled with Celestory**: Barlow, Roboto Condensed and Open Sans, which Power BI's font list does not offer.
 
 Power BI Desktop still opens these reports: it ignores the annotation, draws each container with its ordinary
 background, border and shadow, straight and without blur, and substitutes its default font for the bundled ones.
@@ -70,6 +70,6 @@ Text boxes such as headlines and footers are placeholders: double-click one to e
 
 The templates are generated: `node scripts/templates/build.mjs` writes `src/core/templates/<id>/` from the designs in
 `scripts/templates/designs/`. A design still describes its visuals with fields and sample tables; the build stores each
-visual's fields in its `Lumen_SampleData` annotation, the tables in `sampleData.lumen.json` and leaves the visual
-itself empty, and `scripts/templates/previews.sh` renders the gallery thumbnails with Lumen itself.
+visual's fields in its `Celestory_SampleData` annotation, the tables in `sampleData.celestory.json` and leaves the visual
+itself empty, and `scripts/templates/previews.sh` renders the gallery thumbnails with Celestory itself.
 Lettering drawn as vector art (Blacktop's title) is outlined from Barlow by `scripts/templates/outline.py`.

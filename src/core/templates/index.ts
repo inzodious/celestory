@@ -25,10 +25,10 @@ export interface ReportTemplate {
   style?: string
   /**
    * 'powerbi': uses only what Power BI Desktop can open and render the same way (saved as PBIP or .pbit it opens there as is).
-   * 'lumen': uses Lumen-only features (listed in `lumenFeatures`); Power BI Desktop opens it but draws those parts plainly.
+   * 'celestory': uses Celestory-only features (listed in `celestoryFeatures`); Power BI Desktop opens it but draws those parts plainly.
    */
-  compatibility?: 'powerbi' | 'lumen'
-  lumenFeatures?: string[]
+  compatibility?: 'powerbi' | 'celestory'
+  celestoryFeatures?: string[]
   /** a few colors for the gallery card when there is no preview picture */
   swatch?: string[]
 }

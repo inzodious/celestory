@@ -1,5 +1,5 @@
 /**
- * A published site on disk: the built viewer (out/viewer) plus the publish files (lumen-publish.json, report.wbi).
+ * A published site on disk: the built viewer (out/viewer) plus the publish files (celestory-publish.json, report.wbi).
  * Node only, no Electron imports, so the publish targets and their tests share it.
  */
 import { promises as fsp } from 'node:fs'
@@ -8,7 +8,8 @@ import { zipSync } from 'fflate'
 
 export type SiteFiles = Record<string, Uint8Array>
 
-export const SITE_MANIFEST = 'lumen-publish.json'
+export const SITE_MANIFEST = 'celestory-publish.json'
+export const LEGACY_SITE_MANIFEST = 'lumen-publish.json'
 
 async function walk(dir: string, root = dir, out: string[] = []): Promise<string[]> {
   for (const e of await fsp.readdir(dir, { withFileTypes: true })) {
@@ -23,7 +24,7 @@ async function walk(dir: string, root = dir, out: string[] = []): Promise<string
 export async function assembleSite(viewerDir: string, publishFiles: Record<string, Uint8Array | string>): Promise<SiteFiles> {
   const files: SiteFiles = {}
   for (const rel of await walk(viewerDir)) files[rel] = new Uint8Array(await fsp.readFile(join(viewerDir, rel)))
-  if (!files['index.html']) throw new Error('The dashboard viewer is incomplete (index.html missing). Rebuild Lumen.')
+  if (!files['index.html']) throw new Error('The dashboard viewer is incomplete (index.html missing). Rebuild Celestory.')
   for (const [rel, c] of Object.entries(publishFiles)) {
     if (!isSafeRelative(rel)) throw new Error(`Invalid file name in publish set: ${rel}`)
     files[rel] = typeof c === 'string' ? new TextEncoder().encode(c) : c
@@ -50,7 +51,8 @@ export async function checkFolder(dir: string): Promise<FolderCheck> {
     return 'empty'
   }
   if (!names.length) return 'empty'
-  return names.includes(SITE_MANIFEST) ? 'published' : 'other'
+  // lumen-publish.json: a dashboard published by Lumen, Celestory's former name
+  return names.includes(SITE_MANIFEST) || names.includes(LEGACY_SITE_MANIFEST) ? 'published' : 'other'
 }
 
 /**

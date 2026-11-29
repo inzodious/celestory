@@ -7,13 +7,13 @@ size and background, and how to make a page a tooltip or drill-through page.
 
 ## Prerequisites
 
-- A report open in Lumen in edit mode. The steps use the built-in sample: select **File > New > Sample report**, or
+- A report open in Celestory in edit mode. The steps use the built-in sample: select **File > New > Sample report**, or
   **Try a sample** on the start screen.
 
 ## Add a page
 
 1. Select **+** (**New page**) at the end of the page tabs, or select **Insert > New page**.
-2. Lumen adds an empty page named *Page N* right after the current page and opens it.
+2. Celestory adds an empty page named *Page N* right after the current page and opens it.
 
 The new page takes the size and page view of the page you were on.
 
@@ -21,7 +21,7 @@ The new page takes the size and page view of the page you were on.
 
 1. Right-click the page tab and select **Duplicate page**, or open the page and select **Insert > New page >
    Duplicate page**.
-2. Lumen adds a copy named *Duplicate of* followed by the page name right after the original and opens it. A second
+2. Celestory adds a copy named *Duplicate of* followed by the page name right after the original and opens it. A second
    copy of the same page is numbered: *Duplicate of Overview (1)*.
 
 The copy has the same visuals, groups, page settings, page filters, visual interactions and mobile layout as the

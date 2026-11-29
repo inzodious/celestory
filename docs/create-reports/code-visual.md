@@ -9,7 +9,7 @@ code, make it selectable and drillable, and add parameters for report authors.
 
 ## Prerequisites
 
-- A report open in Lumen, for example the built-in sample (**File > New > Sample report**).
+- A report open in Celestory, for example the built-in sample (**File > New > Sample report**).
 - Some HTML and CSS. JSX is optional.
 
 ## Insert a code visual
@@ -83,7 +83,7 @@ Add `data-select` to the element that represents a row inside `{{#each rows}}`:
 ```
 
 A click now selects the row and cross-filters or cross-highlights the other visuals on the page; **Ctrl+click** adds
-rows, and a click on empty space clears the selection. Style the state with attributes Lumen sets:
+rows, and a click on empty space clears the selection. Style the state with attributes Celestory sets:
 
 ```css
 [data-has-selection="true"] .row[data-selected="false"] { opacity: .4; }   /* this visual's selection */

@@ -1,11 +1,11 @@
 /**
- * Lumen-only gradient fills for color formatting properties.
+ * Celestory-only gradient fills for color formatting properties.
  *
  * Power BI's static color properties hold one solid color (`{ solid: { color } }`); its only gradient is the
- * data-driven conditional formatting rule (FillRule `linearGradient2|3`), which Lumen already reads and writes as-is.
- * A gradient *fill* (a color that changes across the shape) has no PBIR equivalent, so Lumen stores it beside the
+ * data-driven conditional formatting rule (FillRule `linearGradient2|3`), which Celestory already reads and writes as-is.
+ * A gradient *fill* (a color that changes across the shape) has no PBIR equivalent, so Celestory stores it beside the
  * property, in the owner's `annotations` (visual.json / page.json: `{ name, value }` strings that Power BI Desktop
- * preserves and ignores) under the name `Lumen_Fill`:
+ * preserves and ignores) under the name `Celestory_Fill`:
  *
  *   [{ "object": "background", "prop": "color", "container": true,
  *      "fallback": "#5A7BFF",                                    // the solid color written to the property itself
@@ -20,7 +20,7 @@ import { entryGroupKey } from './entries'
 import type { Selector } from './props'
 import { parseHex, toHex } from './theme'
 
-export const LUMEN_FILL_ANNOTATION = 'Lumen_Fill'
+export const CELESTORY_FILL_ANNOTATION = 'Celestory_Fill'
 
 export interface GradientStop {
   color: string
@@ -59,7 +59,7 @@ const MAX_STOPS = 8
  */
 const PAGE_SUPPORTED = new Set(['background.color', 'outspace.color'])
 
-/** Does Lumen draw this color property with a gradient fill? */
+/** Does Celestory draw this color property with a gradient fill? */
 export function gradientSupported(visualType: string, object: string, prop: string, _container = false): boolean {
   if (visualType === 'page') return PAGE_SUPPORTED.has(`${object}.${prop}`)
   return true
@@ -94,7 +94,7 @@ function annotationList(owner: any): any[] | undefined {
 
 /** The gradient fills stored on a visual.json / page.json (sanitised; invalid entries dropped). */
 export function readFills(owner: any): FillEntry[] {
-  const a = annotationList(owner)?.find((x: any) => x && x.name === LUMEN_FILL_ANNOTATION)
+  const a = annotationList(owner)?.find((x: any) => x && x.name === CELESTORY_FILL_ANNOTATION)
   if (!a) return []
   let list: any
   try {
@@ -151,10 +151,10 @@ export function writeFill(owner: any, loc: FillLocation, value: { gradient: Grad
       ]
     : rest
   const list = annotationList(owner) ?? []
-  const others = list.filter((x: any) => !(x && x.name === LUMEN_FILL_ANNOTATION))
+  const others = list.filter((x: any) => !(x && x.name === CELESTORY_FILL_ANNOTATION))
   if (next.length) {
-    const entry = { name: LUMEN_FILL_ANNOTATION, value: JSON.stringify(next) }
-    const i = list.findIndex((x: any) => x && x.name === LUMEN_FILL_ANNOTATION)
+    const entry = { name: CELESTORY_FILL_ANNOTATION, value: JSON.stringify(next) }
+    const i = list.findIndex((x: any) => x && x.name === CELESTORY_FILL_ANNOTATION)
     if (i >= 0) list[i] = entry
     else list.push(entry)
     owner.annotations = list
@@ -250,5 +250,5 @@ export function gradientId(g: GradientFill, transparency = 0): string {
   const s = JSON.stringify([g.kind, g.angle, g.stops, transparency])
   let h = 5381
   for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0
-  return `lumen-gf-${(h >>> 0).toString(36)}`
+  return `celestory-gf-${(h >>> 0).toString(36)}`
 }

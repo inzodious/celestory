@@ -5,7 +5,7 @@
  * `setObjectProp`).
  *
  * `selector: { id: 'default' }` names the default instance. Current Power BI writes it for the new card's (and other
- * new-format visuals') "all" formatting, older reports and Lumen leave the selector out, and every reader treats the
+ * new-format visuals') "all" formatting, older reports and Celestory leave the selector out, and every reader treats the
  * two alike (props.ts `matchSelector`, cards/cardProps.ts), taking the FIRST such entry in array order that holds the
  * property. A writer that matched selectors exactly would put an edit of a `{ id: 'default' }` report into a new
  * selector-less entry behind it, which no reader reaches for a property the first entry already holds: the edit

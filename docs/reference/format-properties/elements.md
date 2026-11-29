@@ -143,7 +143,7 @@ PBIR object `imageScaling`.
 
 | Property | PBIR name | Type | Default |
 |---|---|---|---|
-| Source | `lumenIconSource` | Icon |  |
+| Source | `celestoryIconSource` | Icon |  |
 | Image fit | `imageScalingType` | List: Normal, Fit, Fill |  |
 
 ### General tab (visual-specific)

@@ -133,7 +133,7 @@ describe('publish bundle', () => {
     const p = project()
     const b = buildPublishBundle(p, { now: new Date('2026-11-23T12:00:00Z') })
     const manifest = JSON.parse(b.files[PUBLISH_MANIFEST] as string) as PublishManifest
-    expect(manifest).toMatchObject({ format: 'lumen-publish', title: 'Retail', name: 'Retail', publishedAt: '2026-11-23T12:00:00.000Z', bundle: PUBLISH_BUNDLE })
+    expect(manifest).toMatchObject({ format: 'celestory-publish', title: 'Retail', name: 'Retail', publishedAt: '2026-11-23T12:00:00.000Z', bundle: PUBLISH_BUNDLE })
     expect(manifest.pages).toEqual([{ name: 'ReportSection', displayName: 'Overview' }])
     expect(b.summary).toMatchObject({ tables: 3, rows: 6, columns: 10, columnsLeftOut: 3, queriesRemoved: 4 })
 

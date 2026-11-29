@@ -1,9 +1,9 @@
 /**
  * Regolith: deep-space mining operations. Basalt-dark command deck with a cratered asteroid on the horizon and a
  * molten copper glow, a navigation rail on the left (page navigator, filters), panels with a copper edge glow
- * (Lumen_Style), Barlow and Roboto Condensed (fonts bundled with Lumen). Lumen-only: Power BI shows the panels as
+ * (Celestory_Style), Barlow and Roboto Condensed (fonts bundled with Celestory). Celestory-only: Power BI shows the panels as
  * plain dark boxes. The live dashboard built from it (scripts/dashboards/designs/regolith.mjs) shows off every
- * Lumen page transition.
+ * Celestory page transition.
  */
 import { kit, themeOf } from '../kit.mjs'
 import { as, c, col, m, rng } from '../lib.mjs'
@@ -111,7 +111,7 @@ export const logo = svg(
 )
 
 // ---------------------------------------------------------------- page kit
-/** A panel: dark plate with a copper edge glow (Lumen_Style); Power BI shows the plate and its border. */
+/** A panel: dark plate with a copper edge glow (Celestory_Style); Power BI shows the plate and its border. */
 export function panel(accent = T.copper) {
   return {
     box: { background: { color: c(T.panel), transparency: 6 }, border: { color: c('#2A313C'), width: 1, radius: 12 }, padding: 12 },
@@ -138,7 +138,7 @@ export function tile(k, name, x, y, w, label, value, note, accent, motion) {
   ])
 }
 
-/** Lumen hover effect of the KPI tiles (core/report/motion.ts): they grow a little under the pointer. */
+/** Celestory hover effect of the KPI tiles (core/report/motion.ts): they grow a little under the pointer. */
 export const TILE_HOVER = { hover: 'enlarge', hoverAmount: 6 }
 
 /** Chart panels rise a little with a shadow under the pointer. */
@@ -165,7 +165,7 @@ export function chrome(k, { title, kicker, filters = [], period, extra = [], nav
   ]
 }
 
-/** The rail stays fixed while pages transition (Lumen visual motion `pinned`). */
+/** The rail stays fixed while pages transition (Celestory visual motion `pinned`). */
 export const PIN = { pinned: true }
 
 /** Slicer look for the rail. */
@@ -217,11 +217,11 @@ export default {
   id: 'regolith',
   name: 'Regolith',
   style: 'Industrial sci-fi',
-  compatibility: 'lumen',
-  lumenFeatures: ['Panels with a copper edge glow (Lumen_Style)', 'Bundled Barlow and Roboto Condensed fonts', 'Page navigator rail'],
+  compatibility: 'celestory',
+  celestoryFeatures: ['Panels with a copper edge glow (Celestory_Style)', 'Bundled Barlow and Roboto Condensed fonts', 'Page navigator rail'],
   summary: 'Deep-space mining command deck: a navigation rail, copper-glow panels and an asteroid on the horizon',
   description:
-    'Mining operations on a basalt-dark command deck: a left rail with a page navigator and filters, KPI tiles with a copper edge glow, an extraction trend, a celestial-body donut and a site leaderboard over a cratered asteroid and a molten horizon. Uses Lumen-only effects; in Power BI the panels show as plain dark boxes.',
+    'Mining operations on a basalt-dark command deck: a left rail with a page navigator and filters, KPI tiles with a copper edge glow, an extraction trend, a celestial-body donut and a site leaderboard over a cratered asteroid and a molten horizon. Uses Celestory-only effects; in Power BI the panels show as plain dark boxes.',
   swatch: [T.bg, T.copper, T.teal, T.gold],
   theme: themeOf(T),
   measures: { table: '_Ops', list: measures },

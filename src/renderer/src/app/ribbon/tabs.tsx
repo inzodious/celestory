@@ -266,14 +266,14 @@ function InsertTab() {
           label="Code visual"
           icon={L(CodeRegular)}
           onClick={() => insertVisual(CODE_VISUAL_TYPE)}
-          tooltip="A visual you write in HTML, CSS and optionally JSX, fed by field wells. Lumen only: Power BI Desktop can't display it."
+          tooltip="A visual you write in HTML, CSS and optionally JSX, fed by field wells. Celestory only: Power BI Desktop can't display it."
         />
       </RibbonGroup>
       <RibbonGroup label="AI visuals">
         <RibbonButton label="Key influencers" icon={L(LightbulbRegular)} onClick={() => insertVisual('keyDriversVisual')} />
         <RibbonButton label="Decomposition tree" icon={L(BranchForkRegular)} onClick={() => insertVisual('decompositionTreeVisual')} />
         <RibbonButton label="Q&A" icon={L(QuestionCircleRegular)} onClick={() => insertVisual('qnaVisual')} />
-        <RibbonButton label="Narrative" icon={L(SparkleRegular)} onClick={() => insertVisual('scriptVisual')} disabled tooltip="Smart narrative isn't available in Lumen." />
+        <RibbonButton label="Narrative" icon={L(SparkleRegular)} onClick={() => insertVisual('scriptVisual')} disabled tooltip="Smart narrative isn't available in Celestory." />
       </RibbonGroup>
       <RibbonGroup label="Elements">
         <RibbonButton label="Text box" icon={L(TextFieldRegular)} onClick={insertTextBox} />
@@ -536,7 +536,7 @@ function LayoutGuidesGroup() {
         label="Layout guides"
         icon={L(LayoutColumnTwoRegular)}
         disabled={!hasReport}
-        tooltip="Page margin and gutter: visuals snap to them while moving and resizing (Lumen; saved with the report, ignored by Power BI Desktop)."
+        tooltip="Page margin and gutter: visuals snap to them while moving and resizing (Celestory; saved with the report, ignored by Power BI Desktop)."
         menu={() => [
           ...LAYOUT_PRESETS.map((p) => ({ label: p.label, checked: current?.id === p.id, onClick: () => setLayoutGuides(p.layout) })),
           { label: current ? 'Custom…' : `Custom (${layout.margin} px, ${layout.gutter} px)…`, checked: !current, onClick: () => void custom() },

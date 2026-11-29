@@ -1,8 +1,8 @@
 {
-  "name": "lumen-bi",
-  "productName": "Lumen",
+  "name": "celestory",
+  "productName": "Celestory",
   "version": "0.1.0",
-  "description": "Lumen: a desktop workbench for reports and semantic models in the Power BI formats (PBIX, PBIT, PBIP with PBIR and TMDL), with its own DAX and Power Query engines, modeling, export and web dashboard publishing.",
+  "description": "Celestory: a desktop workbench for reports and semantic models in the Power BI formats (PBIX, PBIT, PBIP with PBIR and TMDL), with its own DAX and Power Query engines, modeling, export and web dashboard publishing.",
   "main": "./out/main/index.js",
   "type": "module",
   "license": "MIT",
@@ -87,8 +87,8 @@
     "tedious": "^20.3.9"
   },
   "build": {
-    "appId": "dev.lumen.app",
-    "productName": "Lumen",
+    "appId": "dev.celestory.app",
+    "productName": "Celestory",
     "directories": {
       "output": "dist",
       "buildResources": "resources"
@@ -131,8 +131,8 @@
       },
       {
         "ext": "wbi",
-        "name": "Lumen bundle",
-        "mimeType": "application/x-lumen-bundle",
+        "name": "Celestory bundle",
+        "mimeType": "application/x-celestory-bundle",
         "role": "Editor"
       }
     ],
@@ -143,11 +143,11 @@
       ],
       "icon": "resources/icon.png",
       "category": "Office",
-      "executableName": "lumen",
+      "executableName": "celestory",
       "synopsis": "Report and semantic model workbench, compatible with Power BI files",
       "desktop": {
         "entry": {
-          "StartupWMClass": "Lumen"
+          "StartupWMClass": "Celestory"
         }
       }
     },
@@ -163,18 +163,18 @@
         "portable"
       ],
       "icon": "resources/icon.png",
-      "executableName": "Lumen"
+      "executableName": "Celestory"
     },
     "nsis": {
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "shortcutName": "Lumen",
-      "artifactName": "Lumen-Setup-${version}.${ext}"
+      "shortcutName": "Celestory",
+      "artifactName": "Celestory-Setup-${version}.${ext}"
     },
     "portable": {
-      "artifactName": "Lumen-${version}-portable.${ext}"
+      "artifactName": "Celestory-${version}-portable.${ext}"
     },
     "asarUnpack": [
       "**/*.wasm"

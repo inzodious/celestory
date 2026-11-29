@@ -1,5 +1,5 @@
 /**
- * Stage E: a DataModel written entirely by Lumen, read back by Lumen's reader (model and data identical).
+ * Stage E: a DataModel written entirely by Celestory, read back by Celestory's reader (model and data identical).
  * A reader written by the same hands accepting the file proves the writer is self-consistent, not that Power BI
  * accepts it; the reproduction tests (reproduce.test.ts) compare the writer with real files.
  */

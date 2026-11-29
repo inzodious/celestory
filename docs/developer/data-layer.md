@@ -79,7 +79,7 @@ ends with `dataChanged()`.
 
 > [!IMPORTANT]
 > Decoding of PBIP `.pbi/cache.abf` files is blocked in every test run (`tests/setup.ts` sets
-> `__LUMEN_BLOCK_CACHE_ABF__`) and in app runs started with `WBI_BLOCK_CACHE=1` (passed to the preload, see
+> `__CELESTORY_BLOCK_CACHE_ABF__`) and in app runs started with `WBI_BLOCK_CACHE=1` (passed to the preload, see
 > `src/shared/cacheGuard.ts`). A blocked cache leaves the tables empty and adds an info diagnostic. Keep it that way:
 > a cache can hold confidential data from real reports.
 
@@ -111,7 +111,7 @@ decoding is covered in [file-format-io.md](file-format-io.md).
    `sourceColumn` and coerces values to the column types (`coerceValue`). Cells that evaluate to an error load as
    blank and are counted in `errorCells`.
 7. **Store.** The table's `TableData` and status are replaced. Tables of the built-in sample (annotation
-   `Lumen_Sample`, or the older `WrapperBI_Sample`) whose query returns no rows keep their generated rows.
+   `Celestory_Sample`, or the older `WrapperBI_Sample`) whose query returns no rows keep their generated rows.
 
 The function mutates `project.data` and returns a `RefreshResult` with one entry per table (`ok`, `rows`, `error`,
 `ms`, `errorCells`, `skipped`, `incremental`). It never rebuilds the engine; the caller does. In the app the caller
@@ -178,7 +178,7 @@ screen's sample and by headless captures (`#/?sample=1`). It is deterministic: s
 | File | Contents |
 |---|---|
 | `sample-data.ts` | Row generator for a fictional bike and outdoor retailer, 2023 to 2025: growth, seasonality, weekday pattern, skewed popularity, a promotion with deeper discounts |
-| `sample-model.ts` | The star schema (`Sales` fact; `Date`, `Product`, `Store`, `Customer`; `Region` snowflaked from `Customer`), the `_Measures` table, M partitions, the `Lumen_Sample` annotation |
+| `sample-model.ts` | The star schema (`Sales` fact; `Date`, `Product`, `Store`, `Customer`; `Region` snowflaked from `Customer`), the `_Measures` table, M partitions, the `Celestory_Sample` annotation |
 | `sample-report.ts` | Three 1280 x 720 PBIR pages: "Overview", "Products", "Customers & Regions" |
 
 Small dimensions embed their rows in their M partition and the Date table computes its calendar, so refreshing them
@@ -302,7 +302,7 @@ withheld literal stays blank, and the sample-data notice says so.
 - **Status of cache data.** Tables read from a PBIP `cache.abf` are recorded with source `pbix`; the `cache` value
   of `TableLoadStatus` is currently not set by any loader.
 - **Incremental refresh differs from Power BI Desktop.** Power BI Desktop ignores the refresh policy and loads the
-  parameters' values; Lumen applies the policy like the Power BI service, so large sources refresh quickly. This is
+  parameters' values; Celestory applies the policy like the Power BI service, so large sources refresh quickly. This is
   stated in the `refresh.ts` header comment.
 - **Unsupported sources.** `Lakehouse.Contents` / `Fabric.Warehouse` / `Lakehouse.Tables` (they need the Fabric
   workspace API) and `SharePoint.Files` / `SharePoint.Contents` raise an error that suggests an alternative.

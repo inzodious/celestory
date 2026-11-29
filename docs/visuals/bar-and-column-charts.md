@@ -2,7 +2,7 @@
 
 > **Applies to:** Creators · Analysts
 
-Bar and column charts compare a measure across the values of a category. This article covers the six types Lumen offers: clustered, stacked and 100% stacked, each as columns (vertical) or bars (horizontal).
+Bar and column charts compare a measure across the values of a category. This article covers the six types Celestory offers: clustered, stacked and 100% stacked, each as columns (vertical) or bars (horizontal).
 
 ![Clustered column chart of Total Sales by region, one column per channel](../images/visuals/bar-and-column-charts-clustered-column.png)
 

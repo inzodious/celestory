@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in Lumen doesn't work, or shows different numbers or visuals from Power BI Desktop.
+description: Something in Celestory doesn't work, or shows different numbers or visuals from Power BI Desktop.
 labels: [bug]
 body:
   - type: markdown
@@ -12,7 +12,7 @@ body:
     id: what
     attributes:
       label: What happened
-      description: What you did, what you expected, and what Lumen did instead.
+      description: What you did, what you expected, and what Celestory did instead.
     validations:
       required: true
   - type: textarea
@@ -33,7 +33,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Lumen version or commit
+      label: Celestory version or commit
       placeholder: e.g. main at 9e21f62
     validations:
       required: true

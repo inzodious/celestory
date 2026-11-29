@@ -17,9 +17,9 @@ Load CSV and JSON resources from a URL, OData v4 feeds, GraphQL APIs and paged R
 
 ![The From Web dialog with Basic selected, Advanced disabled, a URL field and the note that CSV, text and JSON resources are supported.](../images/connect-and-transform/connect-to-web-and-apis-web.png)
 
-Lumen decides how to read the response from its content type and the URL's extension: JSON (`application/json`, `.json`), CSV or text (`text/csv`, `text/plain`, `.csv`, `.txt`, `.tsv`). Otherwise it looks at the first characters. An HTML page fails with *HTML pages (Web.Page tables) are not supported yet. Point the URL at a CSV or JSON resource.*
+Celestory decides how to read the response from its content type and the URL's extension: JSON (`application/json`, `.json`), CSV or text (`text/csv`, `text/plain`, `.csv`, `.txt`, `.tsv`). Otherwise it looks at the first characters. An HTML page fails with *HTML pages (Web.Page tables) are not supported yet. Point the URL at a CSV or JSON resource.*
 
-For a JSON array of records, the query Lumen generated in a test against a local server was (host name replaced):
+For a JSON array of records, the query Celestory generated in a test against a local server was (host name replaced):
 
 ```powerquery
 let
@@ -37,7 +37,7 @@ in
 3. Optional: select **Credentials (API key, bearer, OAuth 2.0)…** to set credentials for the URL first.
 4. Select **OK**. For a service document, the Navigator lists its entity sets; for a feed URL, it shows that feed.
 
-The query uses `OData.Feed`. Lumen follows `@odata.nextLink` to read every page. Only OData v4 JSON responses are read (*OData: The response has no 'value' array (only OData v4 JSON feeds are supported).*). Nothing is folded into the feed's query options; filters run in Lumen after the whole feed is read.
+The query uses `OData.Feed`. Celestory follows `@odata.nextLink` to read every page. Only OData v4 JSON responses are read (*OData: The response has no 'value' array (only OData v4 JSON feeds are supported).*). Nothing is folded into the feed's query options; filters run in Celestory after the whole feed is read.
 
 ## GraphQL API
 
@@ -48,7 +48,7 @@ The query uses `OData.Feed`. Lumen follows `@odata.nextLink` to read every page.
    - **Variables (JSON, optional)**: a JSON object; the dialog reports *The variables are not valid JSON.* when it does not parse.
    - **Rows at**: the path of the list of rows in the response, for example `data.items`.
 3. Optional: **Credentials (API key, bearer, OAuth 2.0)…**.
-4. Select **OK**. Lumen runs the query once to check it, then shows the Navigator.
+4. Select **OK**. Celestory runs the query once to check it, then shows the Navigator.
 
 The generated query sends a `POST` with `Json.FromValue` and raises GraphQL errors as M errors (`Error.Record("GraphQL", …)`). For cursor-based paging, edit the query in the Power Query editor with `List.Generate`.
 
@@ -71,7 +71,7 @@ The generated query sends a `POST` with `Json.FromValue` and raises GraphQL erro
 
 ![The REST API (paged) dialog with URL, Rows at (optional), Pagination drop-down, a Credentials link and a note that it generates the Power Query pattern with List.Generate over Web.Contents.](../images/connect-and-transform/connect-to-web-and-apis-rest.png)
 
-The query is the usual Power Query pattern, not a special function. With **Next-page link in the response**, against a local test server that returned 23 records in pages of 10, Lumen generated this query, loaded 23 rows, and refreshed them without error:
+The query is the usual Power Query pattern, not a special function. With **Next-page link in the response**, against a local test server that returned 23 records in pages of 10, Celestory generated this query, loaded 23 rows, and refreshed them without error:
 
 ```powerquery
 let
@@ -83,11 +83,11 @@ in
 ```
 
 > [!WARNING]
-> Known issue: with **Page number parameter** and the default **Page parameter** `page`, or **Offset / limit parameters** and the default **Offset parameter** `offset`, the generated query fails with *A cyclic reference was encountered during evaluation.* The template names the function's argument like the query parameter (`(page as number) => … [Query = [page = Text.From(page)]]`), and inside the record `page` then refers to the field itself, as M's scoping rules say. Reproduced in Lumen for this article. Because the dialog fails before the Navigator opens, there is no query to fix. Workaround: choose **Next-page link in the response** when the API returns one, or write the query yourself in a blank query and give the argument another name, for example `GetPage = (n as number) => Json.Document(Web.Contents("https://api.example.com/v1/orders", [Query = [page = Text.From(n)]]))`.
+> Known issue: with **Page number parameter** and the default **Page parameter** `page`, or **Offset / limit parameters** and the default **Offset parameter** `offset`, the generated query fails with *A cyclic reference was encountered during evaluation.* The template names the function's argument like the query parameter (`(page as number) => … [Query = [page = Text.From(page)]]`), and inside the record `page` then refers to the field itself, as M's scoping rules say. Reproduced in Celestory for this article. Because the dialog fails before the Navigator opens, there is no query to fix. Workaround: choose **Next-page link in the response** when the API returns one, or write the query yourself in a blank query and give the argument another name, for example `GetPage = (n as number) => Json.Document(Web.Contents("https://api.example.com/v1/orders", [Query = [page = Text.From(n)]]))`.
 
 ## How requests are sent
 
-- Requests run in Lumen's main process, not in the page, so cross-origin rules do not apply.
+- Requests run in Celestory's main process, not in the page, so cross-origin rules do not apply.
 - Stored credentials are applied by URL prefix: credentials saved for `https://api.example.com` apply to every URL under it. See [Credentials and privacy](credentials-and-privacy.md).
 - `Web.Contents` options read by the code: `Query`, `RelativePath`, `Headers`, `Content` (a body makes the request a `POST`) and `ManualStatusHandling`.
 - A request times out after 120 seconds unless the code that calls it sets another limit (the Web connector's first read uses 60 seconds).
@@ -96,13 +96,13 @@ in
 
 - **Exercised against a local test server for this documentation**: Web (JSON) and REST API with **Next-page link in the response** (load and refresh), and the failure described in the warning above. OData and GraphQL are described from the code (`src/renderer/src/dialogs/getdata/mnav.ts`, `src/core/m/lib/sources.ts`) and were not run against a server.
 - HTML pages (`Web.Page`) and `Web.BrowserContents` are not supported.
-- Nothing is folded for web sources: every filter runs in Lumen after the data is downloaded.
+- Nothing is folded for web sources: every filter runs in Celestory after the data is downloaded.
 - Cancelling a refresh aborts the HTTP request that is running.
 
 ## Differences from Power BI Desktop
 
-- Power BI Desktop's **From Web** dialog can extract tables from HTML pages and has an **Advanced** mode with URL parts and headers. Lumen reads CSV and JSON only, and the **Advanced** option is disabled; add headers in M with `Web.Contents(url, [Headers = [...]])`.
-- **GraphQL API** and **REST API (paged)** are Lumen dialogs that write standard M; Power BI Desktop has no equivalent dialog, but the generated queries use only standard functions.
+- Power BI Desktop's **From Web** dialog can extract tables from HTML pages and has an **Advanced** mode with URL parts and headers. Celestory reads CSV and JSON only, and the **Advanced** option is disabled; add headers in M with `Web.Contents(url, [Headers = [...]])`.
+- **GraphQL API** and **REST API (paged)** are Celestory dialogs that write standard M; Power BI Desktop has no equivalent dialog, but the generated queries use only standard functions.
 
 ## Related content
 

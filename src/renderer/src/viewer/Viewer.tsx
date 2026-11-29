@@ -40,7 +40,7 @@ function downloadVisualData(req: ExportVisualDataRequest): void {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
-/** `?embed=1`: shown inside another site's iframe (Lumen Server embedding), so only the report, without the header. */
+/** `?embed=1`: shown inside another site's iframe (Celestory Server embedding), so only the report, without the header. */
 export const embedded =
   typeof location !== "undefined" &&
   new URLSearchParams(location.search).get("embed") === "1";

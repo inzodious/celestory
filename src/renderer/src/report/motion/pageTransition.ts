@@ -1,5 +1,5 @@
 /**
- * Page transitions (Lumen extension: Power BI has none), drill-through zoom and bookmark morphs.
+ * Page transitions (Celestory extension: Power BI has none), drill-through zoom and bookmark morphs.
  *
  * A page canvas mounts once per page. fade, slide, rise and zoom are entrances of the new page. The other transitions
  * also move the page that leaves: the moment the active page changes (a store subscription runs before React commits),

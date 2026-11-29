@@ -13,4 +13,4 @@ The audiences:
 
 - **Creators** build reports: pages, visuals, formatting, themes, interactions, export.
 - **Analysts** work with data and logic: connect, transform, model, DAX, check numbers.
-- **Developers** extend or contribute to Lumen: architecture, contracts, engines, tests, tooling.
+- **Developers** extend or contribute to Celestory: architecture, contracts, engines, tests, tooling.

@@ -10,7 +10,7 @@
  *   - categorical axis: categoryMin/Max are 0-based category indices (inclusive), categorySize the
  *     number of categories when saved (indices are rescaled when the count changes);
  *   - value axis: valueMin/Max are axis values, valueSize the full axis span.
- * Lumen-written files round-trip exactly; files from PBI read correctly when PBI uses the same reading.
+ * Celestory-written files round-trip exactly; files from PBI read correctly when PBI uses the same reading.
  */
 import { decodeValue } from '@core/report/props'
 import { setObjectProp } from '@core/report/props'

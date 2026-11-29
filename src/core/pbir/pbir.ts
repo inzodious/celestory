@@ -22,6 +22,7 @@ import { makeResource } from './resources'
 import { withBaseThemeResource } from './themeResources'
 import { PBIR_VERSION, SCHEMA } from './schemas'
 import { externalizeCode, internalizeCode } from '../codevisual/storage'
+import { migrateLegacyNames } from '../brand'
 
 export type FileMap = Record<string, Uint8Array>
 export type OutFileMap = Record<string, Uint8Array | string>
@@ -170,6 +171,18 @@ export function readPbirFiles(files: FileMap, origin: ReportDocument['origin'] =
     if (p.startsWith('StaticResources/')) doc.resources[p] = makeResource(p, bytes)
     else doc.extraFiles[p] = bytes
   }
+  // reports saved by Lumen (Celestory's former name) carry Lumen_* annotations and lumen* objects
+  migrateLegacyNames(doc.report)
+  migrateLegacyNames(doc.reportExtensions)
+  migrateLegacyNames(doc.bookmarksMeta)
+  for (const page of doc.pages) {
+    migrateLegacyNames(page.json)
+    for (const v of page.visuals) {
+      migrateLegacyNames(v.json)
+      if (v.mobile) migrateLegacyNames(v.mobile)
+    }
+  }
+  for (const b of doc.bookmarks) migrateLegacyNames(b.json)
   // code visuals: code.html / code.css / code.jsx beside visual.json go back into the visual's JSON
   internalizeCode(doc.pages, doc.extraFiles, diagnostics)
   doc.theme = resolveThemes(doc, diagnostics)

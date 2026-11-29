@@ -1,8 +1,8 @@
 /**
- * The public side of Lumen Server: the gallery (/), collections (/collections, /c/<tag>), a dashboard's details page
+ * The public side of Celestory Server: the gallery (/), collections (/collections, /c/<tag>), a dashboard's details page
  * (/dashboards/<slug>) and the password page, all in the shared shell (ui.mjs).
  *
- * Previews are the JPEGs Lumen renders while publishing (site/previews/<n>.jpg, listed in lumen-publish.json as
+ * Previews are the JPEGs Celestory renders while publishing (site/previews/<n>.jpg, listed in celestory-publish.json as
  * `previews`). Moving the pointer across a card flips through its pages. A dashboard that is not public never shows its
  * preview to someone who may not open it: its card shows a generated cover, and the real preview is only requested
  * from /d/<slug>/previews/… (401 without access) and shown if it loads.
@@ -196,8 +196,8 @@ const GALLERY_SCRIPT = `
   const q = document.getElementById('q'), sort = document.getElementById('sort'), count = document.getElementById('count'), none = document.querySelector('.none')
   let mode = 'all'
   const store = (k, v) => { try { v === undefined ? (v = localStorage.getItem(k)) : localStorage.setItem(k, v) } catch {} return v }
-  const setView = (v) => { grid.classList.toggle('list', v === 'list'); for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', String(b.dataset.view === v)); store('lumen.view', v) }
-  setView(store('lumen.view') || 'grid')
+  const setView = (v) => { grid.classList.toggle('list', v === 'list'); for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', String(b.dataset.view === v)); store('celestory.view', v) }
+  setView(store('celestory.view') || 'grid')
   for (const b of document.querySelectorAll('[data-view]')) b.addEventListener('click', () => setView(b.dataset.view))
   const apply = () => {
     const term = (q.value || '').trim().toLowerCase(), key = sort.value
@@ -245,7 +245,7 @@ function spotlight(featured) {
 
 function galleryBody(dashboards, { tag = '' } = {}) {
   if (!dashboards.length)
-    return `<div class="empty"><div class="ill">${ICON.dash}</div><h2>${tag ? 'No dashboards in this collection' : 'No dashboards yet'}</h2><p>${tag ? 'Tags are set per dashboard in the admin console.' : 'Publish one from Lumen: File › Publish › Add destination › Lumen Server. It shows up here with a preview of every page.'}</p>${tag ? '<a class="btn ghost" href="/">All dashboards</a>' : ''}</div>`
+    return `<div class="empty"><div class="ill">${ICON.dash}</div><h2>${tag ? 'No dashboards in this collection' : 'No dashboards yet'}</h2><p>${tag ? 'Tags are set per dashboard in the admin console.' : 'Publish one from Celestory: File › Publish › Add destination › Celestory Server. It shows up here with a preview of every page.'}</p>${tag ? '<a class="btn ghost" href="/">All dashboards</a>' : ''}</div>`
   const locked = dashboards.some((d) => d.access !== 'public')
   return `<div class="toolbar" role="search">
 <label class="filter">${ICON.search}<input id="q" type="search" placeholder="Filter by name, page or tag" aria-label="Filter dashboards" autocomplete="off"></label>

@@ -2,7 +2,7 @@
 
 > **Applies to:** Developers
 
-This article explains how Lumen measures performance: the Performance analyzer pane that report authors see, how
+This article explains how Celestory measures performance: the Performance analyzer pane that report authors see, how
 its timings are produced inside the renderer, the query budget that keeps the app responsive, and the tests that
 guard the engine's speed. Read it when you investigate a slow visual or change the engine or the canvas.
 
@@ -69,7 +69,7 @@ with a "User Action" event per action and a "Visual Container Lifecycle" event p
 
 ### Differences from Power BI Desktop
 
-- Lumen's engine runs in the renderer process, so there is no network, queueing or Analysis Services time: the
+- Celestory's engine runs in the renderer process, so there is no network, queueing or Analysis Services time: the
   DAX query figure is pure evaluation time, and "Other" means waiting on the shared React commit and painting.
 - Repeated identical queries are answered from an LRU cache (`src/renderer/src/report/cachedEngine.ts`, 600
   entries per engine instance). Cache hits are timed too and show as roughly 0 ms queries, which matches Power BI's
@@ -93,16 +93,16 @@ warning, instead of freezing the window. Tables and matrices also request 500-ro
 | Test | Default run | Opt-in |
 |---|---|---|
 | `src/core/engine/__tests__/perf.test.ts` | `summarize` with 2 group-bys from 2 dimensions and 3 measures over a 200,000-row fact must finish in under 3,000 ms | `WBI_PERF=1` adds the 1,000,000-row target: under 1,500 ms |
-| `src/core/engine/__tests__/samples.test.ts` | skipped without `LUMEN_SAMPLES_DIR`; with it, every visual query of every Microsoft sample must finish within 1,000 ms | `LUMEN_PERF_STRICT=1` tightens the budget to 300 ms per visual |
-| `src/core/engine/__tests__/optimizations.test.ts` | about 500 groups by 7 typical measures in under 900 ms (target 300 ms); the query budget returns `truncated` with a "time budget" warning | `LUMEN_PERF_VERBOSE=1` prints the time |
+| `src/core/engine/__tests__/samples.test.ts` | skipped without `CELESTORY_SAMPLES_DIR`; with it, every visual query of every Microsoft sample must finish within 1,000 ms | `CELESTORY_PERF_STRICT=1` tightens the budget to 300 ms per visual |
+| `src/core/engine/__tests__/optimizations.test.ts` | about 500 groups by 7 typical measures in under 900 ms (target 300 ms); the query budget returns `truncated` with a "time budget" warning | `CELESTORY_PERF_VERBOSE=1` prints the time |
 | `src/core/dax/tabular/__tests__/fusion-treatas.test.ts` | relative check: the fused path must take less than half the time of the plain one | none |
 
 The 300 ms target is the real goal. The full suite runs files in parallel and shares the CPU, so the default budget
 leaves headroom; check the strict budget with the samples file alone:
 
 ```bash
-LUMEN_SAMPLES_DIR=~/pbix-samples LUMEN_PERF_STRICT=1 npx vitest run src/core/engine/__tests__/samples.test.ts
-WBI_SAMPLES_VERBOSE=1 LUMEN_SAMPLES_DIR=~/pbix-samples npx vitest run src/core/engine/__tests__/samples.test.ts   # per-visual times
+CELESTORY_SAMPLES_DIR=~/pbix-samples CELESTORY_PERF_STRICT=1 npx vitest run src/core/engine/__tests__/samples.test.ts
+WBI_SAMPLES_VERBOSE=1 CELESTORY_SAMPLES_DIR=~/pbix-samples npx vitest run src/core/engine/__tests__/samples.test.ts   # per-visual times
 WBI_PERF=1 npx vitest run src/core/engine/__tests__/perf.test.ts
 ```
 
@@ -116,14 +116,14 @@ On a 20-thread development machine, the `WBI_PERF=1` run printed `summarize over
 3. For display time, profile the renderer with the developer tools (F12, Performance tab); see
    [Debugging](debugging.md).
 4. For a whole report set, the sweep records each visual's engine probe time in `report.json`
-   (see [The sweep](the-sweep.md)); `LUMEN_SWEEP_TRACE=1` logs each visual as the engine-level sweep test probes it.
+   (see [The sweep](the-sweep.md)); `CELESTORY_SWEEP_TRACE=1` logs each visual as the engine-level sweep test probes it.
 5. When you fix it, add a test that would have caught it, and keep timing assertions generous or relative so they
    do not fail on a slower machine.
 
 ## Considerations and limitations
 
 - Timings depend on the machine and on what else is running; compare runs on the same machine only.
-- The analyzer measures Lumen's engine, not your data source: refresh time from a database is not included.
+- The analyzer measures Celestory's engine, not your data source: refresh time from a database is not included.
 - Absolute time thresholds in the default test run are deliberately loose; a regression of less than a few times
   the normal duration can pass them.
 

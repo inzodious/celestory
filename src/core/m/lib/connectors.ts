@@ -3,7 +3,7 @@
  *
  *   PostgreSQL.Database(server, database, [Query, JsonAsRecords])   — navigation, native queries, folding
  *   MySQL.Database(server, database, [Query, JsonAsRecords])        — MySQL / MariaDB
- *   SQLite.Database(path, [Query])                                  — Lumen extension (sql.js in the main process)
+ *   SQLite.Database(path, [Query])                                  — Celestory extension (sql.js in the main process)
  *   DuckDB.Database(path, [Query])                                  — a .duckdb file or a lakehouse folder (DuckDB-WASM in the main process)
  *   Firestore.Collections(projectId, [Database, Parent, EmulatorHost, NestedMaps, Metadata])
  *   Firestore.Query(projectId, collectionId, [Parent, AllDescendants, Where, OrderBy, Limit, …])

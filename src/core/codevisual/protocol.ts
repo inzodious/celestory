@@ -17,7 +17,7 @@
  */
 import type { CodeData, ThemeInfo } from './types'
 
-export const PROTOCOL = 'lumen-code-visual/1'
+export const PROTOCOL = 'celestory-code-visual/1'
 
 /** limits for frame → host messages */
 export const MAX_FRAME_MESSAGE_CHARS = 64 * 1024

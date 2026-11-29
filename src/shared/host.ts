@@ -232,7 +232,7 @@ export type MenuCommand =
 // ---------------------------------------------------------------------------------------------
 // Publishing dashboards (src/main/ipc/publish, src/renderer/src/publish)
 
-/** The publish files (lumen-publish.json, report.wbi; src/core/publish) and where they go; the viewer is added by main. */
+/** The publish files (celestory-publish.json, report.wbi; src/core/publish) and where they go; the viewer is added by main. */
 export interface PublishFilesRequest {
   /** target folder (folder) or file (zip) */
   path: string
@@ -243,7 +243,7 @@ export type PublishResult =
   | { ok: true; location: string; files: number; bytes: number; url?: string }
   | { ok: false; reason: 'not-empty' | 'no-viewer' | 'failed'; message: string }
 
-export type PublishDestinationKind = 'github-pages' | 'netlify' | 'cloudflare-pages' | 's3' | 'lumen-server'
+export type PublishDestinationKind = 'github-pages' | 'netlify' | 'cloudflare-pages' | 's3' | 'celestory-server'
 
 /** A saved place to publish to (Publish dialog ▸ Add destination); secrets stay in the main process. */
 export interface PublishDestination {
@@ -270,11 +270,11 @@ export interface PublishDestinationInput {
 export interface PublishDeployRequest {
   destinationId: string
   /** where the dashboard goes inside the destination: a folder (GitHub Pages, S3), a site or project name (Netlify,
-   *  Cloudflare Pages) or a slug (Lumen Server) */
+   *  Cloudflare Pages) or a slug (Celestory Server) */
   site: string
   title: string
   files: Record<string, Uint8Array | string>
-  /** Lumen Server only: who may open the dashboard (absent: keep what the server has, public for a new one) */
+  /** Celestory Server only: who may open the dashboard (absent: keep what the server has, public for a new one) */
   access?: { mode: 'public' | 'password' | 'users'; password?: string }
 }
 
@@ -301,7 +301,7 @@ export interface WbiHost {
     openExternal(url: string): Promise<void>
     showItemInFolder(path: string): Promise<void>
     setTitle(title: string): Promise<void>
-    /** paths passed on the command line (lumen file.pbix) */
+    /** paths passed on the command line (celestory file.pbix) */
     getLaunchFiles(): Promise<string[]>
   }
   window: {
@@ -368,8 +368,8 @@ export interface WbiHost {
       /** sign-in / access check against the destination; `site` checks that one site too */
       test(id: string, site?: string): Promise<{ ok: boolean; message: string }>
     }
-    /** Lumen Server "Sign in with Google": opens the browser and resolves with a publishing key for the destination */
-    connectLumenServer?(url: string): Promise<{ ok: boolean; key?: string; email?: string; message?: string }>
+    /** Celestory Server "Sign in with Google": opens the browser and resolves with a publishing key for the destination */
+    connectCelestoryServer?(url: string): Promise<{ ok: boolean; key?: string; email?: string; message?: string }>
     /** upload to a saved destination; `url` of the result is where the dashboard is live */
     deploy(req: PublishDeployRequest): Promise<PublishResult>
     onProgress(cb: (p: PublishProgress) => void): () => void

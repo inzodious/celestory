@@ -1,6 +1,6 @@
 /**
  * Right-hand pane area: the open panes side by side (PBI order: Filters, Visualizations, Data,
- * then Bookmarks / Selection / Animation (Lumen) / Sync slicers / Performance analyzer) plus the pane switcher strip
+ * then Bookmarks / Selection / Animation (Celestory) / Sync slicers / Performance analyzer) plus the pane switcher strip
  * on the far right. Which panes exist depends on the view (Table / Model views show only Data).
  */
 import type { ReactElement } from 'react'

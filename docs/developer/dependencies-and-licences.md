@@ -2,10 +2,10 @@
 
 > **Applies to:** Developers
 
-This article lists Lumen's npm dependencies with their licences, explains what the important ones are used for,
+This article lists Celestory's npm dependencies with their licences, explains what the important ones are used for,
 and points to the notices for bundled assets and ported code. Read it before you add a package or ship a build.
 
-Lumen itself is released under the MIT licence (`LICENSE`). Power BI is a trademark of Microsoft; Lumen is an
+Celestory itself is released under the MIT licence (`LICENSE`). Power BI is a trademark of Microsoft; Celestory is an
 independent project and is not affiliated with or endorsed by Microsoft.
 
 ## What the main dependencies do

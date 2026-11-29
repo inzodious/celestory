@@ -1,11 +1,11 @@
 /**
  * The sample dataset behind sample visuals (see spec.ts): a small model with its rows, kept beside the semantic
- * model as the Lumen-only file `sampleData.lumen.json` (in `SemanticModel.sidecarFiles`, like the diagram sidecar).
- * It never becomes part of the report's model: Lumen builds a separate engine from it for sample visuals only, so
+ * model as the Celestory-only file `sampleData.celestory.json` (in `SemanticModel.sidecarFiles`, like the diagram sidecar).
+ * It never becomes part of the report's model: Celestory builds a separate engine from it for sample visuals only, so
  * the Data pane, saved TMDL, refresh and Power BI Desktop never see it.
  *
  *   {
- *     "$lumen": "sampleData", "version": 1,
+ *     "$celestory": "sampleData", "version": 1,
  *     "tables": [{ "name": "Streams", "columns": [{ "name": "Month", "type": "string", "sortBy": "MonthNo" }, …], "rows": [["Jan", 1, …], …] }],
  *     "measures": [{ "table": "_Pulse", "name": "Streams", "expression": "SUM(Streams[Streams])", "format": "#,0" }],
  *     "relationships": [{ "from": "Sales.ProductKey", "to": "Product.ProductKey" }]
@@ -17,7 +17,7 @@ import type { ColumnDef, DataType, SemanticModel, TableDef } from '../model/type
 import { emptyModel } from '../model/types'
 import { emptyDataStore, makeDate, type DataStore, type Scalar, type TableData } from '../model/data'
 
-export const SAMPLE_DATA_FILE = 'sampleData.lumen.json'
+export const SAMPLE_DATA_FILE = 'sampleData.celestory.json'
 
 export type SampleColumnType = 'string' | 'int64' | 'double' | 'dateTime' | 'boolean'
 
@@ -45,7 +45,7 @@ export interface SampleMeasure {
 }
 
 export interface SampleDataset {
-  $lumen: 'sampleData'
+  $celestory: 'sampleData'
   version: 1
   tables: SampleTable[]
   measures: SampleMeasure[]
@@ -54,12 +54,12 @@ export interface SampleDataset {
 
 const TYPES = new Set<SampleColumnType>(['string', 'int64', 'double', 'dateTime', 'boolean'])
 
-/** Parse `sampleData.lumen.json`; undefined when it is missing or not a sample dataset. */
+/** Parse `sampleData.celestory.json`; undefined when it is missing or not a sample dataset. */
 export function parseSampleDataset(text: string | undefined): SampleDataset | undefined {
   if (!text) return undefined
   try {
     const o = JSON.parse(text)
-    if (!o || o.$lumen !== 'sampleData' || !Array.isArray(o.tables)) return undefined
+    if (!o || o.$celestory !== 'sampleData' || !Array.isArray(o.tables)) return undefined
     const tables: SampleTable[] = []
     for (const t of o.tables) {
       if (!t || typeof t.name !== 'string' || !Array.isArray(t.columns) || !Array.isArray(t.rows)) continue
@@ -71,7 +71,7 @@ export function parseSampleDataset(text: string | undefined): SampleDataset | un
       (m: any) => m && typeof m.table === 'string' && typeof m.name === 'string' && typeof m.expression === 'string'
     )
     const relationships = (Array.isArray(o.relationships) ? o.relationships : []).filter((r: any) => r && typeof r.from === 'string' && typeof r.to === 'string')
-    return { $lumen: 'sampleData', version: 1, tables, measures, relationships }
+    return { $celestory: 'sampleData', version: 1, tables, measures, relationships }
   } catch {
     return undefined
   }

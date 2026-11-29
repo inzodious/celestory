@@ -2,7 +2,7 @@
 
 > **Applies to:** Creators · Analysts · Developers
 
-This reference lists, feature by feature, what Lumen reads from each file format, what it writes, and what it keeps
+This reference lists, feature by feature, what Celestory reads from each file format, what it writes, and what it keeps
 without interpreting it. It was checked against the readers and writers in `src/core/io/`, `src/core/pbir/` and
 `src/core/tmdl/`. For an overview, read [Supported file formats](../files-and-compatibility/supported-file-formats.md).
 
@@ -10,9 +10,9 @@ without interpreting it. It was checked against the readers and writers in `src/
 
 | Value | Meaning |
 |---|---|
-| **Read** | Lumen reads it and uses it |
-| **Read, write** | Lumen reads it, uses it, and writes it (changed when you edit it) |
-| **Kept** | Lumen does not interpret it but carries it to the output unchanged |
+| **Read** | Celestory reads it and uses it |
+| **Read, write** | Celestory reads it, uses it, and writes it (changed when you edit it) |
+| **Kept** | Celestory does not interpret it but carries it to the output unchanged |
 | **Not read** | Ignored on open, not in the output |
 | **n/a** | The format cannot hold it |
 
@@ -39,7 +39,7 @@ column for definitions; the difference is data.
 | Q&A linguistic schema | Not read | n/a | n/a |
 | Report `.platform` | n/a | Kept; created when missing | Kept; created when missing |
 | Report `.pbi/` per-user files | n/a | Not read; left on disk | n/a |
-| Lumen layout guides (`lumenLayout`), Lumen slicer options (`lumenSlicer`), `Lumen_Icon` annotations | n/a | Read, write (only when used) | Read, write |
+| Celestory layout guides (`celestoryLayout`), Celestory slicer options (`celestorySlicer`), `Celestory_Icon` annotations | n/a | Read, write (only when used) | Read, write |
 
 ## Semantic model
 
@@ -56,10 +56,10 @@ column for definitions; the difference is data.
 | Shared expressions and parameters | Read | Read | Read, write | Read, write | Read, write |
 | Annotations | Read | Read | Read, write | Read, write | Read, write |
 | Format strings, display folders, descriptions | Read | Read | Read, write | Read, write | Read, write |
-| Model properties Lumen does not model | Kept where the reader can carry them | Kept | Kept | Kept | Kept |
+| Model properties Celestory does not model | Kept where the reader can carry them | Kept | Kept | Kept | Kept |
 | TMDL formatting of unchanged objects | n/a | n/a | Kept (written from the source lines) | n/a | Kept |
 | Model view layout (`diagramLayout.json`) | Read | n/a | Read, write | Read, write | Read, write |
-| Lumen diagram extras (`diagramLayout.lumen.json`) | n/a | n/a | Read, write (only when used) | Read, write | Read, write |
+| Celestory diagram extras (`diagramLayout.celestory.json`) | n/a | n/a | Read, write (only when used) | Read, write | Read, write |
 | Saved DAX queries (`DAXQueries/**`) | Kept | Kept | Kept | Kept | Kept |
 | `definition.pbism`, model `.platform` | n/a | n/a | Kept; created when missing | Kept; created when missing | Kept |
 | `.pbi/editorSettings.json` | n/a | n/a | Kept | Kept | Kept |
@@ -99,8 +99,8 @@ Not verified in Power BI Desktop. Checked against `src/core/io/pbix/write/`.
 | Power Query package (`DataMashup`), Q&A schema, saved DAX queries, `Connections` | Not written | Kept |
 | Data source permissions (`SecurityBindings`) | Not written | Not written |
 
-Any other `.pbix` (a PBIP project after a refresh, a model built in Lumen, a `.pbix` whose data or model changed) is
-written with **data written by Lumen**: the model, all loaded data, attribute hierarchies, user hierarchies and
+Any other `.pbix` (a PBIP project after a refresh, a model built in Celestory, a `.pbix` whose data or model changed) is
+written with **data written by Celestory**: the model, all loaded data, attribute hierarchies, user hierarchies and
 relationship indexes, in a data model built from scratch. Refused, with the reason in the Save dialog: DirectQuery,
 dual and Direct Lake tables; several partitions in one table; incremental refresh; tables without loaded data; binary
 columns; auto date/time; KPIs and detail rows; many-to-many and one-to-one relationships; perspectives; translations;
@@ -108,19 +108,19 @@ DAX user-defined functions. `Power Query package (DataMashup)`, Q&A schema and s
 
 ## Considerations and limitations
 
-- "Read, write" means Lumen writes the feature in the format Power BI uses. Whether Power BI Desktop accepts every
+- "Read, write" means Celestory writes the feature in the format Power BI uses. Whether Power BI Desktop accepts every
   written feature is designed for but not verified; see
   [Round-trip with Power BI Desktop](../files-and-compatibility/round-trip-with-power-bi-desktop.md).
 - A model read from `.pbix` is written as TMDL; a model read from `model.bim` is written as `model.bim`.
 - When the model is written as TMDL, `definition.pbism` is set to version 4.2 if it declared an older version, since
   TMDL needs version 4.0 or later.
-- This table describes file content. Whether Lumen **evaluates or draws** a feature it reads is covered elsewhere:
+- This table describes file content. Whether Celestory **evaluates or draws** a feature it reads is covered elsewhere:
   [Visual support](visual-support.md), [DAX function support](dax-function-support.md),
   [M function support](m-function-support.md), [Connector support](connector-support.md).
 
 ## Related content
 
 - [Supported file formats](../files-and-compatibility/supported-file-formats.md)
-- [How Lumen reads PBIX files](../files-and-compatibility/how-lumen-reads-pbix.md)
+- [How Celestory reads PBIX files](../files-and-compatibility/how-celestory-reads-pbix.md)
 - [Working with PBIP projects](../files-and-compatibility/working-with-pbip-projects.md)
 - [The .wbi bundle](../files-and-compatibility/the-wbi-bundle.md)

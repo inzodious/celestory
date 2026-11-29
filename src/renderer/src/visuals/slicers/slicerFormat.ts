@@ -54,7 +54,7 @@ export interface SlicerFormat {
   picker: PickerFormat
   /** PBI `query.sortDefinition` of the slicer (More options › Sort ascending / descending) */
   sort?: 'asc' | 'desc'
-  /** Lumen-only extras (object `lumenSlicer`; PBI ignores unknown objects). Defaults keep PBI's behavior. */
+  /** Celestory-only extras (object `celestorySlicer`; PBI ignores unknown objects). Defaults keep PBI's behavior. */
   ext: SlicerExtras
 }
 
@@ -319,9 +319,9 @@ function sortOf(visualJson: any): 'asc' | 'desc' | undefined {
   return s.direction === 'Descending' || s.direction === 2 ? 'desc' : 'asc'
 }
 
-/** Lumen-only slicer options (object `lumenSlicer`). */
+/** Celestory-only slicer options (object `celestorySlicer`). */
 export function readExtras(pc: PropContext): SlicerExtras {
-  const g = <T,>(name: string, d: T): T => getProp<T>(pc, 'lumenSlicer', name, d)
+  const g = <T,>(name: string, d: T): T => getProp<T>(pc, 'celestorySlicer', name, d)
   const num = (name: string, d: number) => {
     const v = Number(g<any>(name, d))
     return Number.isFinite(v) ? Math.max(0, v) : d
@@ -381,24 +381,24 @@ export function outlineCss(outline: number, color: string, weight = 1): CSSPrope
   }
 }
 
-/** Object name of the Lumen-only slicer options. */
-export const LUMEN_SLICER_OBJECT = 'lumenSlicer'
+/** Object name of the Celestory-only slicer options. */
+export const CELESTORY_SLICER_OBJECT = 'celestorySlicer'
 
 /**
- * Keep untouched reports byte-identical for PBI Desktop: drop `lumenSlicer` properties whose value equals
+ * Keep untouched reports byte-identical for PBI Desktop: drop `celestorySlicer` properties whose value equals
  * the default (PBI behavior) and remove the object when nothing is left. Call after every write to the
  * object (format pane) and before saving. Mutates `visualJson`; returns true when something changed.
  */
-export function normalizeLumenSlicer(visualJson: any): boolean {
+export function normalizeCelestorySlicer(visualJson: any): boolean {
   const objs = visualJson?.visual?.objects
-  const entries: any[] | undefined = objs?.[LUMEN_SLICER_OBJECT]
+  const entries: any[] | undefined = objs?.[CELESTORY_SLICER_OBJECT]
   if (!entries) return false
   let changed = false
   const defaults = DEFAULT_EXTRAS as unknown as Record<string, unknown>
   for (const e of entries) {
     for (const [k, raw] of Object.entries<any>(e?.properties ?? {})) {
       const lit = raw?.expr?.Literal?.Value
-      const v = typeof lit === 'string' ? decodeLumenLiteral(lit) : undefined
+      const v = typeof lit === 'string' ? decodeCelestoryLiteral(lit) : undefined
       const isDefault = k === 'sortMeasure' ? v === undefined || v === '' : k in defaults ? v === defaults[k] : false
       if (isDefault || !(k in defaults || k === 'sortMeasure')) {
         delete e.properties[k]
@@ -408,12 +408,12 @@ export function normalizeLumenSlicer(visualJson: any): boolean {
   }
   const kept = entries.filter((e) => e?.properties && Object.keys(e.properties).length)
   if (kept.length !== entries.length) changed = true
-  if (kept.length) objs[LUMEN_SLICER_OBJECT] = kept
-  else delete objs[LUMEN_SLICER_OBJECT]
+  if (kept.length) objs[CELESTORY_SLICER_OBJECT] = kept
+  else delete objs[CELESTORY_SLICER_OBJECT]
   return changed
 }
 
-function decodeLumenLiteral(s: string): string | number | boolean | undefined {
+function decodeCelestoryLiteral(s: string): string | number | boolean | undefined {
   if (s === 'true' || s === 'false') return s === 'true'
   const q = /^'(.*)'$/s.exec(s)
   if (q) return q[1].replace(/''/g, "'")

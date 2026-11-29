@@ -1,6 +1,6 @@
 /**
  * TMDL round-trip over a local corpus of PBIP semantic models.
- * The corpus location comes only from LUMEN_CORPUS_DIR (skipped when unset); assertions are generic.
+ * The corpus location comes only from CELESTORY_CORPUS_DIR (skipped when unset); assertions are generic.
  */
 import { describe, expect, it } from 'vitest'
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
@@ -8,7 +8,7 @@ import { join, relative } from 'node:path'
 import { readTmdlFiles } from '../read'
 import { writeTmdlFiles } from '../write'
 
-const CORPUS = process.env.LUMEN_CORPUS_DIR
+const CORPUS = process.env.CELESTORY_CORPUS_DIR
 
 function findDirs(root: string, suffix: string): string[] {
   const out: string[] = []

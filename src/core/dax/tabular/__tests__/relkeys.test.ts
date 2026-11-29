@@ -56,7 +56,7 @@ describe('text vs number relationship keys', () => {
   })
 })
 
-const SAMPLES = process.env.LUMEN_SAMPLES_DIR ?? ''
+const SAMPLES = process.env.CELESTORY_SAMPLES_DIR ?? ''
 const CP = join(SAMPLES, 'Customer Profitability Sample PBIX.pbix')
 describe.skipIf(!SAMPLES || !existsSync(CP))('PBIX relationship indexes (Microsoft sample)', () => {
   it('the text Fact[Product Key] -> whole-number Product[Product Key] matches are read from the file', async () => {

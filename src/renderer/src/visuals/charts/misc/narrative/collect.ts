@@ -2,7 +2,7 @@
  * Narrative inputs: turn visuals (their field wells) into NarrDatasets with engine.summarize.
  *
  * Each visual contributes its first category field (axis / rows / group) and up to three measures, grouped by
- * the category only (legend / small-multiple splits are not narrated — Lumen approximation). Tables, matrices,
+ * the category only (legend / small-multiple splits are not narrated — Celestory approximation). Tables, matrices,
  * slicers, text, shapes, buttons and the AI visuals are skipped, as in Power BI.
  */
 import type { SQFilter } from '@core/report/sq'

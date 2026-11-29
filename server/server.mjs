@@ -1,13 +1,13 @@
 /**
- * Lumen Server: hosts dashboards published from Lumen (File ▸ Publish ▸ Lumen Server).
+ * Celestory Server: hosts dashboards published from Celestory (File ▸ Publish ▸ Celestory Server).
  *
- *   GET  /                          list of dashboards (LUMEN_SERVER_LISTING=off hides it)
+ *   GET  /                          list of dashboards (CELESTORY_SERVER_LISTING=off hides it)
  *   GET  /d/<slug>/…                a dashboard; password-protected ones ask for the password first
  *   POST /d/<slug>/login            password form
  *   GET  /api/health                { ok, name, version } (no sign-in)
  *   GET  /api/me                    who a Bearer token or key belongs to
  *   GET  /api/dashboards            list (Bearer: the server token, or a key from Google sign-in, see auth.mjs)
- *   PUT  /api/dashboards/<slug>     upload: the site as a zip; x-lumen-access: public | password | users, x-lumen-password
+ *   PUT  /api/dashboards/<slug>     upload: the site as a zip; x-celestory-access: public | password | users, x-celestory-password
  *   DELETE /api/dashboards/<slug>   remove
  *
  * Storage: <data>/dashboards/<slug>/site/* and meta.json; <data>/secret.key signs the password cookies. No database,
@@ -76,7 +76,7 @@ export function parseCookies(header) {
 
 /** The page shell shared by the listing and the password form. */
 export function page(title, body) {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="Lumen Server"><title>${esc(title)}</title><style>
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="Celestory Server"><title>${esc(title)}</title><style>
 :root{--fg:#252423;--fg3:#605e5c;--bg:#f3f2f1;--card:#fff;--line:#e1dfdd;--accent:#117865}
 @media (prefers-color-scheme:dark){:root{--fg:#f3f2f1;--fg3:#c8c6c4;--bg:#1b1a19;--card:#252423;--line:#3b3a39;--accent:#4fb7a4}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 'Segoe UI','Selawik','Open Sans',system-ui,sans-serif}
@@ -112,7 +112,7 @@ export function clientAddress(req, trustProxy = 'auto') {
   return String(forwarded ?? '').trim() || remote
 }
 
-export function createLumenServer(opts) {
+export function createCelestoryServer(opts) {
   const dataDir = opts.dataDir
   const token = opts.token
   const maxBytes = opts.maxBytes ?? 200 * 1024 * 1024
@@ -121,14 +121,14 @@ export function createLumenServer(opts) {
   const now = opts.now ?? (() => Date.now())
   const trustProxy = opts.trustProxy ?? 'auto'
   const google = opts.google ?? {}
-  if (token && String(token).length < 16) throw new Error('LUMEN_SERVER_TOKEN must be at least 16 characters.')
+  if (token && String(token).length < 16) throw new Error('CELESTORY_SERVER_TOKEN must be at least 16 characters.')
   if (!token && !(google.clientId && google.clientSecret && google.publicUrl))
-    throw new Error('Set up Google sign-in (LUMEN_SERVER_GOOGLE_CLIENT_ID, LUMEN_SERVER_GOOGLE_CLIENT_SECRET, LUMEN_SERVER_PUBLIC_URL) or LUMEN_SERVER_TOKEN.')
+    throw new Error('Set up Google sign-in (CELESTORY_SERVER_GOOGLE_CLIENT_ID, CELESTORY_SERVER_GOOGLE_CLIENT_SECRET, CELESTORY_SERVER_PUBLIC_URL) or CELESTORY_SERVER_TOKEN.')
   const root = join(dataDir, 'dashboards')
   try {
     mkdirSync(root, { recursive: true })
   } catch (e) {
-    if (e?.code === 'EACCES') throw new Error(`Lumen Server cannot write to ${dataDir}. Give the user it runs as write access to that folder.`)
+    if (e?.code === 'EACCES') throw new Error(`Celestory Server cannot write to ${dataDir}. Give the user it runs as write access to that folder.`)
     throw e
   }
   const secretFile = join(dataDir, 'secret.key')
@@ -146,7 +146,7 @@ export function createLumenServer(opts) {
       tagline: saved.tagline ?? '',
       accent: /^#[0-9a-f]{6}$/i.test(saved.accent ?? '') ? saved.accent : '',
       listing: saved.listing ?? listing,
-      theme: THEMES[saved.theme] ? saved.theme : 'lumen',
+      theme: THEMES[saved.theme] ? saved.theme : 'celestory',
       defaultAccess: ['public', 'users'].includes(saved.defaultAccess) ? saved.defaultAccess : auth.enabled ? 'users' : 'public'
     }
   }
@@ -206,7 +206,8 @@ export function createLumenServer(opts) {
   // password cookies: expiry + HMAC over slug, expiry and the password hash (a new password signs everyone out)
   const sign = (slug, access, exp) => createHmac('sha256', secret).update(`${slug}|${exp}|${access.hash}`).digest('base64url')
   function cookieOk(req, slug, access) {
-    const v = parseCookies(req.headers.cookie)[`lumen_${slug}`]
+    const cookies = parseCookies(req.headers.cookie)
+    const v = cookies[`celestory_${slug}`] ?? cookies[`lumen_${slug}`]
     if (!v) return false
     const [exp, mac] = v.split('.')
     return Number(exp) > now() && safeEqual(mac ?? '', sign(slug, access, exp))
@@ -243,20 +244,23 @@ export function createLumenServer(opts) {
     } catch (e) {
       return json(res, e?.status ?? 400, { error: e?.message ?? String(e) })
     }
-    if (!files.has('index.html') || !files.has('lumen-publish.json')) return json(res, 400, { error: 'The upload is not a published Lumen dashboard (index.html or lumen-publish.json missing).' })
+    // lumen-publish.json: sites published by Lumen, Celestory's former name
+    const manifestFile = files.has('celestory-publish.json') ? 'celestory-publish.json' : files.has('lumen-publish.json') ? 'lumen-publish.json' : null
+    if (!files.has('index.html') || !manifestFile) return json(res, 400, { error: 'The upload is not a published Celestory dashboard (index.html or celestory-publish.json missing).' })
     let manifest
     try {
-      manifest = JSON.parse(files.get('lumen-publish.json').toString('utf8'))
+      manifest = JSON.parse(files.get(manifestFile).toString('utf8'))
     } catch {
-      return json(res, 400, { error: 'lumen-publish.json is not valid JSON.' })
+      return json(res, 400, { error: 'celestory-publish.json is not valid JSON.' })
     }
     const prev = await readMeta(slug)
-    const mode = String(req.headers['x-lumen-access'] ?? prev?.access?.mode ?? siteSettings().defaultAccess)
-    if (mode !== 'public' && mode !== 'password' && mode !== 'users') return json(res, 400, { error: 'x-lumen-access must be public, password or users.' })
+    const header = (name) => req.headers[`x-celestory-${name}`] ?? req.headers[`x-lumen-${name}`]
+    const mode = String(header('access') ?? prev?.access?.mode ?? siteSettings().defaultAccess)
+    if (mode !== 'public' && mode !== 'password' && mode !== 'users') return json(res, 400, { error: 'x-celestory-access must be public, password or users.' })
     if (mode === 'users' && !auth.enabled) return json(res, 400, { error: 'Google sign-in is not set up on this server, so a dashboard cannot be limited to approved accounts.' })
     let access = { mode: mode === 'users' ? 'users' : 'public' }
     if (mode === 'password') {
-      const pw = req.headers['x-lumen-password'] ? Buffer.from(String(req.headers['x-lumen-password']), 'base64').toString('utf8') : ''
+      const pw = header('password') ? Buffer.from(String(header('password')), 'base64').toString('utf8') : ''
       if (pw) access = { mode: 'password', ...hashPassword(pw) }
       else if (prev?.access?.mode === 'password' && prev.access.hash) access = prev.access
       else return json(res, 400, { error: 'Give a password for a password-protected dashboard.' })
@@ -301,8 +305,8 @@ export function createLumenServer(opts) {
     const site = siteSettings()
     const accent = /^#[0-9a-f]{6}$/i.test(site.accent) ? site.accent : THEMES[site.theme]?.accent ?? '#117865'
     const a = (href, label, extra = '') => `<a href="${href}"${extra}>${label}</a>`
-    return `<style>html,body{height:100%}#root{height:calc(100% - 44px)!important}#lumen-bar{height:44px;display:flex;align-items:center;gap:6px;padding:0 10px;background:#111315;color:#e9e7e4;font:500 13px/1 'Segoe UI',system-ui,sans-serif;border-bottom:1px solid #ffffff14;box-sizing:border-box}#lumen-bar a{color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:7px;white-space:nowrap}#lumen-bar a:hover{background:#ffffff14}#lumen-bar svg{width:16px;height:16px;fill:currentColor}#lumen-bar .lb-home{font-weight:700}#lumen-bar .lb-home i{width:22px;height:22px;border-radius:6px;background:${accent};display:grid;place-items:center}#lumen-bar .lb-home i svg{width:13px;height:13px;fill:#fff}#lumen-bar .lb-sep{opacity:.35}#lumen-bar .lb-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;color:#fff;font-weight:600;padding:0 4px}#lumen-bar .lb-sp{flex:1}@media (max-width:640px){#lumen-bar .lb-hide{display:none}}</style>
-<nav id="lumen-bar" aria-label="Lumen Server">${a('/', `<i>${ICON.logo}</i><span class="lb-hide">${uiEsc(site.title)}</span>`, ' class="lb-home" title="All dashboards"')}<span class="lb-sep">/</span>${d.tags[0] ? `${a(`/c/${encodeURIComponent(d.tags[0].toLowerCase())}`, uiEsc(d.tags[0]), ' class="lb-hide"')}<span class="lb-sep lb-hide">/</span>` : ''}<span class="lb-t">${uiEsc(d.title)}</span><span class="lb-sp"></span>${a(`/dashboards/${d.slug}`, `${ICON.info}<span class="lb-hide">Details</span>`)}${user ? a(`/admin/d/${d.slug}`, `${ICON.edit}<span class="lb-hide">Edit</span>`) : ''}${a('/', `${ICON.back}<span class="lb-hide">All dashboards</span>`)}</nav>`
+    return `<style>html,body{height:100%}#root{height:calc(100% - 44px)!important}#celestory-bar{height:44px;display:flex;align-items:center;gap:6px;padding:0 10px;background:#111315;color:#e9e7e4;font:500 13px/1 'Segoe UI',system-ui,sans-serif;border-bottom:1px solid #ffffff14;box-sizing:border-box}#celestory-bar a{color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:7px;white-space:nowrap}#celestory-bar a:hover{background:#ffffff14}#celestory-bar svg{width:16px;height:16px;fill:currentColor}#celestory-bar .lb-home{font-weight:700}#celestory-bar .lb-home i{width:22px;height:22px;border-radius:6px;background:${accent};display:grid;place-items:center}#celestory-bar .lb-home i svg{width:13px;height:13px;fill:#fff}#celestory-bar .lb-sep{opacity:.35}#celestory-bar .lb-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;color:#fff;font-weight:600;padding:0 4px}#celestory-bar .lb-sp{flex:1}@media (max-width:640px){#celestory-bar .lb-hide{display:none}}</style>
+<nav id="celestory-bar" aria-label="Celestory Server">${a('/', `<i>${ICON.logo}</i><span class="lb-hide">${uiEsc(site.title)}</span>`, ' class="lb-home" title="All dashboards"')}<span class="lb-sep">/</span>${d.tags[0] ? `${a(`/c/${encodeURIComponent(d.tags[0].toLowerCase())}`, uiEsc(d.tags[0]), ' class="lb-hide"')}<span class="lb-sep lb-hide">/</span>` : ''}<span class="lb-t">${uiEsc(d.title)}</span><span class="lb-sp"></span>${a(`/dashboards/${d.slug}`, `${ICON.info}<span class="lb-hide">Details</span>`)}${user ? a(`/admin/d/${d.slug}`, `${ICON.edit}<span class="lb-hide">Edit</span>`) : ''}${a('/', `${ICON.back}<span class="lb-hide">All dashboards</span>`)}</nav>`
   }
 
   async function login(req, res, slug, meta) {
@@ -318,7 +322,7 @@ export function createLumenServer(opts) {
     failures.delete(key)
     const exp = String(now() + COOKIE_DAYS * 86400000)
     const secure = opts.secureCookies || req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : ''
-    send(res, 303, '', { location: `/d/${slug}/`, 'set-cookie': `lumen_${slug}=${exp}.${sign(slug, meta.access, exp)}; Path=/d/${slug}/; Max-Age=${COOKIE_DAYS * 86400}; HttpOnly; SameSite=Lax${secure}` })
+    send(res, 303, '', { location: `/d/${slug}/`, 'set-cookie': `celestory_${slug}=${exp}.${sign(slug, meta.access, exp)}; Path=/d/${slug}/; Max-Age=${COOKIE_DAYS * 86400}; HttpOnly; SameSite=Lax${secure}` })
   }
 
   /** Which sites may show a dashboard in an iframe: this server only, unless embedding is on for a public dashboard. */
@@ -402,7 +406,7 @@ export function createLumenServer(opts) {
   async function handle(req, res) {
     const url = new URL(req.url ?? '/', 'http://localhost')
     const path = decodeURIComponent(url.pathname)
-    if (path === '/api/health') return json(res, 200, { ok: true, name: 'lumen-server', version: VERSION, signIn: auth.enabled ? 'google' : 'token' })
+    if (path === '/api/health') return json(res, 200, { ok: true, name: 'celestory-server', version: VERSION, signIn: auth.enabled ? 'google' : 'token' })
     if (await auth.handle(req, res, path, url, { send, readBody, render: (title, body, o = {}) => (o.admin ? admin.page(req, { title, body, ...o }) : cardPage({ ...chrome(req), title, body, icon: o.icon ?? 'info' })) })) return
     if (path === '/api/public/dashboards') {
       // for other sites (a portfolio): public, listed dashboards with their embed addresses
@@ -417,7 +421,7 @@ export function createLumenServer(opts) {
     if (path === '/admin' || path.startsWith('/admin/')) return admin.handle(req, res, path, url)
     if (path.startsWith('/api/')) {
       const caller = apiCaller(req)
-      if (!caller) return json(res, 401, { error: auth.enabled ? 'Sign in with Google from Lumen again: this computer is not connected.' : 'Sign in with the server token.' })
+      if (!caller) return json(res, 401, { error: auth.enabled ? 'Sign in with Google from Celestory again: this computer is not connected.' : 'Sign in with the server token.' })
       if (path === '/api/me') return json(res, 200, caller)
       if (path === '/api/dashboards' && req.method === 'GET') return json(res, 200, (await allMeta()).map(publicMeta))
       const m = /^\/api\/dashboards\/([^/]+)$/.exec(path)

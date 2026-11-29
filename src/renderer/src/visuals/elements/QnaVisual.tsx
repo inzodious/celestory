@@ -7,7 +7,7 @@
  * model, and (edit mode) "Turn this Q&A result into a standard visual" replaces the Q&A visual with
  * the generated one (query + visual-level filters, incl. TopN, in Power BI's saved shapes).
  *
- * Approximation: the language understanding is Lumen's small rule-based grammar (see ./qna/parse.ts),
+ * Approximation: the language understanding is Celestory's small rule-based grammar (see ./qna/parse.ts),
  * not the Power BI Q&A service — it covers aggregations, grouping, top/bottom N, sorting, value and
  * numeric filters and explicit visual types, and says so when it doesn't understand a word.
  * The typed question is saved in `objects.general.question` (edit mode).

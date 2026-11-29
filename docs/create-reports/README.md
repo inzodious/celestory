@@ -2,11 +2,11 @@
 
 > **Applies to:** Creators · Analysts
 
-How to build report pages in Lumen: add and arrange visuals, fill them with fields, format them, add slicers, filters,
+How to build report pages in Celestory: add and arrange visuals, fill them with fields, format them, add slicers, filters,
 interactions and navigation, apply themes, and export the result. The steps use the built-in sample report, so you can
-follow them without your own data. Where Lumen behaves differently from Power BI Desktop, each article says so.
+follow them without your own data. Where Celestory behaves differently from Power BI Desktop, each article says so.
 
-![The Lumen window with the built-in sample open in Report view.](../images/create-reports/report-view-overview-window.png)
+![The Celestory window with the built-in sample open in Report view.](../images/create-reports/report-view-overview-window.png)
 
 ## Start here
 
@@ -72,14 +72,14 @@ follow them without your own data. Where Lumen behaves differently from Power BI
 
 ## Reference
 
-- [Visuals in Lumen](../visuals/README.md): one article per visual family.
-- [Visual support](../reference/visual-support.md): every visual type and how completely Lumen supports it (generated).
+- [Visuals in Celestory](../visuals/README.md): one article per visual family.
+- [Visual support](../reference/visual-support.md): every visual type and how completely Celestory supports it (generated).
 - [Format properties](../reference/format-properties.md): every Format pane card and property per visual (generated).
 - [Built-in icons: design and storage](../ICONS.md) and [Visual defaults](../VISUAL_DEFAULTS.md): technical notes.
 
 ## Related content
 
-- [Visuals in Lumen](../visuals/README.md)
+- [Visuals in Celestory](../visuals/README.md)
 - [Model data](../model-data/README.md)
-- [DAX in Lumen](../dax/README.md)
+- [DAX in Celestory](../dax/README.md)
 - [Files and compatibility](../files-and-compatibility/README.md)

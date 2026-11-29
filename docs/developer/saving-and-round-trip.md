@@ -2,8 +2,8 @@
 
 > **Applies to:** Developers
 
-This article describes what Lumen writes when a project is saved, which files are left byte-for-byte untouched,
-which Lumen-only data it adds to Power BI files, and what is known about schema validity. Read it before you change
+This article describes what Celestory writes when a project is saved, which files are left byte-for-byte untouched,
+which Celestory-only data it adds to Power BI files, and what is known about schema validity. Read it before you change
 `saveProject`, a serializer, or anything that writes a new property into PBIR or TMDL.
 
 ## From the Save command to the disk
@@ -14,7 +14,7 @@ The renderer's **Save** and **Save as** commands live in `src/renderer/src/app/c
    `pbip` for a PBIP project, a report folder or a semantic model folder; `bim` (the same file) for a standalone
    `model.bim`. Anything else (`pbix`, `pbit`, `new`) has no save target, so `save()` falls through to `saveAs()`.
 2. `saveAs(preferred?)` shows the native save dialog with four filters: **Power BI project files (\*.pbip)**,
-   **Lumen bundle with data (\*.wbi)**, **Power BI file (\*.pbix), experimental** and **Power BI template
+   **Celestory bundle with data (\*.wbi)**, **Power BI file (\*.pbix), experimental** and **Power BI template
    (\*.pbit), experimental**. The extension the user picks decides the format. `.pbix` and `.pbit` go to
    `savePackage` (`src/renderer/src/app/savePackage.tsx`). It shows the write path chosen by `planPackageSave`, with
    the experimental label or the reason a `.pbix` can't be written, and then calls `saveProject` with
@@ -53,7 +53,7 @@ Given `<dir>/<Name>.pbip` (or a directory, in which case the project name is use
 |---|---|---|
 | `<Name>.SemanticModel/definition/**.tmdl` | the model as TMDL (default) | `writeTmdlFiles` (`src/core/tmdl/write.ts`) |
 | `<Name>.SemanticModel/model.bim` | the model as TMSL, when it was read from `model.bim` | `writeTmsl` (`src/core/tmdl/tmsl.ts`) |
-| `<Name>.SemanticModel/<sidecar>` | every file in `model.sidecarFiles` (`diagramLayout.json`, `DAXQueries/**`, `.pbi/editorSettings.json`, `diagramLayout.lumen.json`) | `semanticModelFiles` (`src/core/io/pbip.ts`) |
+| `<Name>.SemanticModel/<sidecar>` | every file in `model.sidecarFiles` (`diagramLayout.json`, `DAXQueries/**`, `.pbi/editorSettings.json`, `diagramLayout.celestory.json`) | `semanticModelFiles` (`src/core/io/pbip.ts`) |
 | `<Name>.SemanticModel/.platform`, `definition.pbism` | kept when present, created otherwise; `definition.pbism` `version` raised to `4.2` when TMDL needs at least `4.0` | `semanticModelFiles` |
 | `<Name>.Report/definition.pbir` | dataset reference rewritten to `{ byPath: { path: '../<Name>.SemanticModel' } }`; `version` raised to `4.0` when lower | `reportFiles` |
 | `<Name>.Report/definition/**` | `version.json`, `report.json`, `pages/pages.json`, every `page.json`, `visual.json`, `mobile.json`, bookmarks, `reportExtensions.json` | `pbirToFiles` (`src/core/pbir/pbir.ts`) |
@@ -75,15 +75,15 @@ PBIP saves are differential. After writing, the savers delete:
   bookmarks and resources; whole page and visual folders go at once), and a PBIR-legacy `report.json`, because the
   definition is now written in PBIR (`writePbirFolder`);
 - `definition/**.tmdl` files of deleted tables, roles or cultures, a superseded `model.bim` when saving as TMDL, and
-  `diagramLayout.lumen.json` when the diagram has nothing custom left (`saveProject`).
+  `diagramLayout.celestory.json` when the diagram has nothing custom left (`saveProject`).
 
-Files that Lumen does not own are never deleted: the report's `.pbi/` folder, a PBIP `.pbi/cache.abf`, and
+Files that Celestory does not own are never deleted: the report's `.pbi/` folder, a PBIP `.pbi/cache.abf`, and
 anything outside those lists stay where they are.
 
 ### Data is never written into PBIP
 
-A PBIP save writes definitions only. Imported data is not written (Lumen does not produce a `.pbi/cache.abf`).
-Reopening a saved PBIP gives a model without data: the user refreshes it, or Lumen generates sample data. To keep
+A PBIP save writes definitions only. Imported data is not written (Celestory does not produce a `.pbi/cache.abf`).
+Reopening a saved PBIP gives a model without data: the user refreshes it, or Celestory generates sample data. To keep
 the data, save a `.wbi` bundle (see [File format input and output](file-format-io.md#the-wbi-bundle)).
 
 ## What is preserved byte-for-byte
@@ -110,28 +110,28 @@ edits. None of the 61 files changed.
 > (for example UTF-16) would be rewritten in UTF-8 on save, even without edits. JSON sidecars are protected by the
 > parsed-JSON comparison above.
 
-## Lumen-only data in saved files
+## Celestory-only data in saved files
 
-Lumen adds data of its own only where Power BI's formats leave room for it, and only when a user used the feature:
+Celestory adds data of its own only where Power BI's formats leave room for it, and only when a user used the feature:
 
 | Data | Where | Written when |
 |---|---|---|
-| Layout guides (page margin, gutter) | `report.json` `objects.lumenLayout` (`src/renderer/src/report/layoutGuides.ts`) | guides are not the default; removed again when reset |
-| Slicer options (dropdown summary, counts, sort, date presets) | `visual.json` `objects.lumenSlicer` (`src/renderer/src/visuals/slicers/index.ts`) | a Lumen option is set in the Format pane |
-| Built-in icon reference | visual `annotations` entry named `Lumen_Icon` (JSON string) and image resources named `LumenIcon_*.svg` (`src/core/icons/bake.ts`) | an icon from Lumen's icon sets is used |
-| Model diagram customisations | `diagramLayout.lumen.json` beside `diagramLayout.json` (`src/core/io/diagramSidecar.ts`) | lines, groups or styles were customised; removed when nothing custom is left |
-| Sample-table marker | table annotation `Lumen_Sample = true` | tables of the built-in sample project only |
-| Code visual | `visual.json` with `visualType` `lumenCodeVisualC0DE5A1E7B3F4E2A9D6C8B1F0E4A7D3C` and objects `lumenCode`, `lumenParams`, `lumenCodeFormat`; the code as `code.html`, `code.css`, `code.jsx` beside `visual.json` (`src/core/codevisual/storage.ts`, see [Code visual internals](code-visual-internals.md#storage)) | a code visual is on a page; only the code layers in use get a file |
+| Layout guides (page margin, gutter) | `report.json` `objects.celestoryLayout` (`src/renderer/src/report/layoutGuides.ts`) | guides are not the default; removed again when reset |
+| Slicer options (dropdown summary, counts, sort, date presets) | `visual.json` `objects.celestorySlicer` (`src/renderer/src/visuals/slicers/index.ts`) | a Celestory option is set in the Format pane |
+| Built-in icon reference | visual `annotations` entry named `Celestory_Icon` (JSON string) and image resources named `CelestoryIcon_*.svg` (`src/core/icons/bake.ts`) | an icon from Celestory's icon sets is used |
+| Model diagram customisations | `diagramLayout.celestory.json` beside `diagramLayout.json` (`src/core/io/diagramSidecar.ts`) | lines, groups or styles were customised; removed when nothing custom is left |
+| Sample-table marker | table annotation `Celestory_Sample = true` | tables of the built-in sample project only |
+| Code visual | `visual.json` with `visualType` `celestoryCodeVisualC0DE5A1E7B3F4E2A9D6C8B1F0E4A7D3C` and objects `celestoryCode`, `celestoryParams`, `celestoryCodeFormat`; the code as `code.html`, `code.css`, `code.jsx` beside `visual.json` (`src/core/codevisual/storage.ts`, see [Code visual internals](code-visual-internals.md#storage)) | a code visual is on a page; only the code layers in use get a file |
 | Classic base theme | `report.json` `themeCollection.baseTheme = { name: 'Classic', reportVersionAtImport, type: 'SharedResources' }`, `StaticResources/SharedResources/BaseThemes/Classic.json` and its `resourcePackages` item | a legacy layout without a base theme is saved as PBIR |
 
 Unknown report objects and visual annotations are designed to be ignored by Power BI Desktop. That Power BI Desktop
-opens these files and ignores the additions is **not verified**: the project has not tested a Lumen-saved report in
+opens these files and ignores the additions is **not verified**: the project has not tested a Celestory-saved report in
 Power BI Desktop. See [ICONS.md](../ICONS.md) for the icon format and
-[ARCHITECTURE.md](../ARCHITECTURE.md#model-diagram-sidecar-diagramlayoutlumenjson) for the diagram sidecar.
+[ARCHITECTURE.md](../ARCHITECTURE.md#model-diagram-sidecar-diagramlayoutcelestoryjson) for the diagram sidecar.
 
 ## Schema validation status
 
-Every PBIR and PBIP JSON file Lumen writes carries a `$schema` URL from `src/core/pbir/schemas.ts`. The repository
+Every PBIR and PBIP JSON file Celestory writes carries a `$schema` URL from `src/core/pbir/schemas.ts`. The repository
 does not contain the schema files themselves and does not validate during save or in the unit tests.
 
 For this article, the built-in sample (`createSampleProject()` in `src/core/data/sample.ts`) was saved as PBIP with
@@ -149,7 +149,7 @@ For this article, the built-in sample (`createSampleProject()` in `src/core/data
 The cause was the base theme reference `{ "name": "CY24SU10", "type": "SharedResources" }`, written without
 `reportVersionAtImport`, and without the theme file or a `resourcePackages` entry. That is fixed. `pbirToFiles`
 completes the reference with `withBaseThemeResource` (`src/core/pbir/themeResources.ts`): it adds
-`reportVersionAtImport`, the theme file (Lumen's bundled `CY24SU10`, minified, is byte-identical to the file Power BI
+`reportVersionAtImport`, the theme file (Celestory's bundled `CY24SU10`, minified, is byte-identical to the file Power BI
 Desktop writes) and its `resourcePackages` item. `emptyReport()` carries `reportVersionAtImport` too. Its value is an
 approximation (see the module comment), and the schema check has not been repeated since: it needs the published
 schemas, which are not in the repository. TMDL has no JSON schema; the TMDL files were not validated against Power
@@ -166,7 +166,7 @@ produces, but in memory) and `writeWbi(name, files, data, { kind })`, which adds
 - `src/core/io/__tests__/io.test.ts` covers fresh PBIP save and reopen, `.wbi` save and reopen with data, and
   `model.bim` models.
 - `src/core/io/__tests__/samples.test.ts` opens, saves and reopens Microsoft's sample PBIX files when
-  `LUMEN_SAMPLES_DIR` is set, and checks that the Classic palette of a legacy layout without a base theme survives
+  `CELESTORY_SAMPLES_DIR` is set, and checks that the Classic palette of a legacy layout without a base theme survives
   a PBIP round trip (one case uses a repository fixture and runs without the variable).
 - `e2e/saveexport.e2e.ts` drives **File > Save as** to PBIP and to `.wbi` in the real app and reopens the result;
   `e2e/pbix.e2e.ts` does the same for `.pbit` and `.pbix`.
@@ -175,9 +175,9 @@ produces, but in memory) and `writeWbi(name, files, data, { kind })`, which adds
 - `src/core/io/pbix/write/*.test.ts` and `src/core/pbir/__tests__/toLegacy.test.ts` cover the `.pbix` / `.pbit`
   writers (see [File format input and output](file-format-io.md#tests)).
 - `src/core/io/__tests__/corpus.test.ts` and `src/core/tmdl/__tests__/corpus.test.ts` round-trip a private corpus
-  when `LUMEN_CORPUS_DIR` is set; their assertions are generic.
+  when `CELESTORY_CORPUS_DIR` is set; their assertions are generic.
 
-When you add a property Lumen writes, add a test that an untouched project still saves byte-identically. See
+When you add a property Celestory writes, add a test that an untouched project still saves byte-identically. See
 [Testing](testing.md).
 
 ## Considerations and limitations

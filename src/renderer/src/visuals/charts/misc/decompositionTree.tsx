@@ -11,7 +11,7 @@
  *  - The expansion (levels, path, AI method, locks) is persisted in `visual.expansionStates` like Power BI
  *    (see decomp/state.ts); scroll offsets and the open menu are runtime-only.
  *
- * Approximations: Power BI hides AI splits for "complex measures"; Lumen offers them for every measure.
+ * Approximations: Power BI hides AI splits for "complex measures"; Celestory offers them for every measure.
  * Bars use Power BI's default scaling (level maximum); `dataBars.dataBarScalingType` switches it.
  */
 import { useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react'

@@ -2,7 +2,7 @@
 
 > **Applies to:** Developers
 
-This reference lists every launch argument, environment variable and route option that Lumen, its tests and its
+This reference lists every launch argument, environment variable and route option that Celestory, its tests and its
 scripts read: where each is read, its default and its effect. Use it when you script the app, run the test layers
 or wonder why the app behaves differently in a test run.
 
@@ -17,7 +17,7 @@ node scripts/docs/check-env-vars.mjs --list   # every variable with the files an
 
 ## Launch arguments
 
-Lumen takes the files to open as plain arguments. `launchFiles()` in `src/main/index.ts` keeps the arguments that do
+Celestory takes the files to open as plain arguments. `launchFiles()` in `src/main/index.ts` keeps the arguments that do
 not start with `-` and match this pattern:
 
 ```ts
@@ -36,7 +36,7 @@ Only the **first** matching file is opened: the renderer's `launch()` in `src/re
 ```bash
 npm run build
 env -u ELECTRON_RUN_AS_NODE ./node_modules/.bin/electron . ~/reports/Sales.pbix
-scripts/lumen.sh ~/reports/Sales.pbix      # the desktop launcher: rebuilds when sources changed, then starts
+scripts/celestory.sh ~/reports/Sales.pbix      # the desktop launcher: rebuilds when sources changed, then starts
 ```
 
 There are no command-line switches (`--something`) for users. The main process passes one internal switch to the
@@ -57,20 +57,20 @@ Read by the Electron main process (`src/main/index.ts`) or the preload (`src/pre
 
 | Variable | Default | Effect |
 |---|---|---|
-| `WBI_BLOCK_CACHE` | unset (decoding allowed) | Any value except empty, `0` or `false` blocks decoding of PBIP `.pbi/cache.abf` files. The main process adds `--wbi-block-cache` to the renderer's arguments; the preload then sets `globalThis.__LUMEN_BLOCK_CACHE_ABF__`, which `openProject` in `src/core/io/open.ts` checks. Read by `blockCacheRequested()` in `src/shared/cacheGuard.ts`. `scripts/capture.sh` sets it to `1` by default and `scripts/sweep.sh` always does. |
+| `WBI_BLOCK_CACHE` | unset (decoding allowed) | Any value except empty, `0` or `false` blocks decoding of PBIP `.pbi/cache.abf` files. The main process adds `--wbi-block-cache` to the renderer's arguments; the preload then sets `globalThis.__CELESTORY_BLOCK_CACHE_ABF__`, which `openProject` in `src/core/io/open.ts` checks. Read by `blockCacheRequested()` in `src/shared/cacheGuard.ts`. `scripts/capture.sh` sets it to `1` by default and `scripts/sweep.sh` always does. |
 | `WBI_OPEN` | unset | A path to open at startup instead of the command-line arguments (`app:getLaunchFiles` handler). |
 | `WBI_ROUTE` | empty | Hash route loaded in the window, for example `#/?sample=1&page=2`. See [Route options](#route-options). |
 | `WBI_SIZE` | `1600x1000` | Window size as `WxH`, used only in capture, sweep and end-to-end modes. A normal window opens at 1600 x 980. |
 | `WBI_CAPTURE` | unset | Headless capture mode: an absolute PNG path. The hidden window loads, waits until `document.body.dataset.wbiReady === '1'` and `wbiBusy !== '1'` hold on two polls 250 ms apart (or until `WBI_TIMEOUT`), writes the PNG and `<path>.log` (renderer console), and exits. Set by `scripts/capture.sh`. |
-| `WBI_CAPTURE_PROFILE` | unset | `keep` makes a capture use the real user profile. By default a capture uses a temporary profile (`lumen-capture-<pid>` in the temp folder) that is deleted on quit, so pane layout and recent files do not leak between captures. |
+| `WBI_CAPTURE_PROFILE` | unset | `keep` makes a capture use the real user profile. By default a capture uses a temporary profile (`celestory-capture-<pid>` in the temp folder) that is deleted on quit, so pane layout and recent files do not leak between captures. |
 | `WBI_CAPTURE_SHOW` | unset | When set, the capture window is shown, inactive, on the current display. `scripts/capture.sh` sets it when it runs on a private Xvfb display; a window that is never shown stops producing frames. |
 | `WBI_SWEEP` | unset | Sweep host mode: the renderer drives itself from the route (`#/?sweep=…`), main forwards its console to `WBI_SWEEP_LOG` and exits when the window closes. Set by `scripts/sweep.sh`. |
 | `WBI_SWEEP_LOG` | unset | File that receives the renderer console in sweep mode. |
 | `WBI_SWEEP_SHOW` | unset | Like `WBI_CAPTURE_SHOW`, for sweep mode. |
 | `WBI_TIMEOUT` | `60000` (capture), `900000` (sweep) | Milliseconds. Capture: how long to wait for readiness before taking the picture anyway (the log then contains `[capture] timed out waiting for document.body.dataset.wbiReady`). Sweep: overall limit per report; on expiry the process exits with code 3. `scripts/sweep.sh` adds 30 s to it for its own `timeout`. |
-| `LUMEN_E2E` | unset | `1` enables end-to-end test mode (ignored when `WBI_CAPTURE` is set): a throwaway profile, the window is shown inactive and keeps painting when unfocused, and closing never prompts. Set by `e2e/harness.ts`. |
-| `LUMEN_USER_DATA` | a temp folder `lumen-e2e-<pid>` | Profile folder in end-to-end mode. When you set it, the folder is kept after the run; the default one is deleted on quit. |
-| `LUMEN_ENTRA_CLIENT_ID` | unset (the Azure Identity library's own public client) | Application (client) ID of the Microsoft Entra app used for device code and browser sign-in to SQL Server, Azure SQL and Fabric. A distributed build should register its own multi-tenant public client app and set it here. |
+| `CELESTORY_E2E` | unset | `1` enables end-to-end test mode (ignored when `WBI_CAPTURE` is set): a throwaway profile, the window is shown inactive and keeps painting when unfocused, and closing never prompts. Set by `e2e/harness.ts`. |
+| `CELESTORY_USER_DATA` | a temp folder `celestory-e2e-<pid>` | Profile folder in end-to-end mode. When you set it, the folder is kept after the run; the default one is deleted on quit. |
+| `CELESTORY_ENTRA_CLIENT_ID` | unset (the Azure Identity library's own public client) | Application (client) ID of the Microsoft Entra app used for device code and browser sign-in to SQL Server, Azure SQL and Fabric. A distributed build should register its own multi-tenant public client app and set it here. |
 | `ELECTRON_RENDERER_URL` | unset | Set by `electron-vite dev`. When present the main process loads the renderer from the development server (hot module replacement) and enables Ctrl+R. |
 | `ELECTRON_RUN_AS_NODE` | set to `1` by VS Code terminals | Makes the Electron binary behave as plain Node, so the app fails at startup with `SyntaxError: The requested module 'electron' does not provide an export named 'BrowserWindow'`. Every npm script and repository script unsets it (`env -u ELECTRON_RUN_AS_NODE`); do the same when you run `electron` yourself. |
 | `npm_package_version` | `0.1.0` | Read by the preload as `window.wbi.app.version`. npm sets it when the app starts through an npm script. |
@@ -88,10 +88,10 @@ Read by the Electron main process (`src/main/index.ts`) or the preload (`src/pre
 |---|---|---|---|
 | `WBI_USE_DESKTOP` | `scripts/capture.sh`, `scripts/sweep.sh` | unset | Run on your current display instead of a private Xvfb display. |
 | `WBI_HARD_TIMEOUT` | `scripts/capture.sh` | `180` | Seconds before the app process is killed; `scripts/export-pbix.sh` sets it from `WBI_TIMEOUT` (default 300000 ms there). |
-| `LUMEN_E2E_USE_DISPLAY` | `e2e/run.sh` | unset | Run the journeys on your current display (watch them) instead of a private Xvfb display. |
-| `LUMEN_DOCS_USE_DISPLAY` | `scripts/docs/build-pdf.sh` | unset | Print the PDFs on your current display instead of a private Xvfb display. |
-| `LUMEN_VIEWER_OUT` | `viewer.vite.config.ts` | `out/viewer` | Output folder of the published-dashboard viewer build, relative to the repository root. `e2e/run.sh` sets it to `out/e2e/viewer`. |
-| `NVM_DIR` | `scripts/lumen.sh` | `~/.nvm` | Where the launcher looks for a Node 20+ install when the `PATH` has none. Not checked by the script above (it is not a Lumen setting). |
+| `CELESTORY_E2E_USE_DISPLAY` | `e2e/run.sh` | unset | Run the journeys on your current display (watch them) instead of a private Xvfb display. |
+| `CELESTORY_DOCS_USE_DISPLAY` | `scripts/docs/build-pdf.sh` | unset | Print the PDFs on your current display instead of a private Xvfb display. |
+| `CELESTORY_VIEWER_OUT` | `viewer.vite.config.ts` | `out/viewer` | Output folder of the published-dashboard viewer build, relative to the repository root. `e2e/run.sh` sets it to `out/e2e/viewer`. |
+| `NVM_DIR` | `scripts/celestory.sh` | `~/.nvm` | Where the launcher looks for a Node 20+ install when the `PATH` has none. Not checked by the script above (it is not a Celestory setting). |
 
 ## Test environment variables
 
@@ -100,21 +100,21 @@ layer; suites that need one are skipped when it is unset (`describe.skipIf`). Se
 
 | Variable | Read in | Effect |
 |---|---|---|
-| `LUMEN_SAMPLES_DIR` | `src/core/engine/__tests__/samples.ts`, `src/core/io/__tests__/samples.test.ts`, `src/core/dax/tabular/__tests__/relkeys.test.ts`, `src/renderer/src/app/sweep/__tests__/samples.test.ts`, `src/renderer/src/visuals/slicers/slicerExtras.test.ts`, `e2e/harness.ts` | Folder of Microsoft's public sample `.pbix` files. Enables the real-data regression tests (published values, every visual's query, performance budget) and the sample-file end-to-end journeys. `samples.ts` falls back to `WBI_PBIX_SAMPLES_DIR`, then to a `pbix-samples` folder beside the repository. |
-| `WBI_PBIX_SAMPLES_DIR` | `src/core/engine/__tests__/samples.ts`, `src/core/io/pbix/datamodel/datamodel.test.ts` | Older name of `LUMEN_SAMPLES_DIR`. The DataModel test reads only this name: it decodes every `.pbix` / `.abf` under the folder and checks structural invariants. |
-| `LUMEN_PBIX_SAMPLES` | `src/renderer/src/panes/visualizations/cf/rules.test.ts` | Folder of sample `.pbix` files for the conditional-formatting rule round-trip test. |
+| `CELESTORY_SAMPLES_DIR` | `src/core/engine/__tests__/samples.ts`, `src/core/io/__tests__/samples.test.ts`, `src/core/dax/tabular/__tests__/relkeys.test.ts`, `src/renderer/src/app/sweep/__tests__/samples.test.ts`, `src/renderer/src/visuals/slicers/slicerExtras.test.ts`, `e2e/harness.ts` | Folder of Microsoft's public sample `.pbix` files. Enables the real-data regression tests (published values, every visual's query, performance budget) and the sample-file end-to-end journeys. `samples.ts` falls back to `WBI_PBIX_SAMPLES_DIR`, then to a `pbix-samples` folder beside the repository. |
+| `WBI_PBIX_SAMPLES_DIR` | `src/core/engine/__tests__/samples.ts`, `src/core/io/pbix/datamodel/datamodel.test.ts` | Older name of `CELESTORY_SAMPLES_DIR`. The DataModel test reads only this name: it decodes every `.pbix` / `.abf` under the folder and checks structural invariants. |
+| `CELESTORY_PBIX_SAMPLES` | `src/renderer/src/panes/visualizations/cf/rules.test.ts` | Folder of sample `.pbix` files for the conditional-formatting rule round-trip test. |
 | `WBI_SAMPLES_VERBOSE` | `src/core/engine/__tests__/samples.ts` | Print per-sample detail. |
-| `LUMEN_PERF_STRICT` | `src/core/engine/__tests__/samples.test.ts` | Per-visual budget of 300 ms instead of 1,000 ms. Run the samples file alone with it; the full parallel suite shares the CPU. |
-| `LUMEN_PERF_VERBOSE` | `src/core/engine/__tests__/optimizations.test.ts` | Print the timing of the large grouped-query test. |
+| `CELESTORY_PERF_STRICT` | `src/core/engine/__tests__/samples.test.ts` | Per-visual budget of 300 ms instead of 1,000 ms. Run the samples file alone with it; the full parallel suite shares the CPU. |
+| `CELESTORY_PERF_VERBOSE` | `src/core/engine/__tests__/optimizations.test.ts` | Print the timing of the large grouped-query test. |
 | `WBI_PERF` | `src/core/engine/__tests__/perf.test.ts` | Enables the 1-million-row summarize test and prints its time. |
-| `LUMEN_SWEEP_DUMP` | `src/renderer/src/app/sweep/__tests__/samples.test.ts` | Folder where the engine-probe test writes one `.probe.json` per sample, for triage. |
-| `LUMEN_SWEEP_TRACE` | same file | Print each visual as the probe reaches it (find the one that hangs). |
-| `LUMEN_CORPUS_DIR` | `src/core/*/__tests__/corpus.test.ts` and about a dozen other test files | Folder of PBIP projects to parse, round-trip and evaluate. The assertions are generic; no corpus content belongs in the repository. `tests/setup.ts` blocks `.pbi/cache.abf` decoding in every test run. |
-| `LUMEN_CORPUS_VERBOSE` | `src/core/engine/__tests__/corpus.test.ts` | Print per-project detail. |
-| `LUMEN_CORPUS_RAW` | same file | Group error messages by their raw text instead of a scrubbed form with names replaced by `…`. Prints names from the corpus: use it locally only. |
+| `CELESTORY_SWEEP_DUMP` | `src/renderer/src/app/sweep/__tests__/samples.test.ts` | Folder where the engine-probe test writes one `.probe.json` per sample, for triage. |
+| `CELESTORY_SWEEP_TRACE` | same file | Print each visual as the probe reaches it (find the one that hangs). |
+| `CELESTORY_CORPUS_DIR` | `src/core/*/__tests__/corpus.test.ts` and about a dozen other test files | Folder of PBIP projects to parse, round-trip and evaluate. The assertions are generic; no corpus content belongs in the repository. `tests/setup.ts` blocks `.pbi/cache.abf` decoding in every test run. |
+| `CELESTORY_CORPUS_VERBOSE` | `src/core/engine/__tests__/corpus.test.ts` | Print per-project detail. |
+| `CELESTORY_CORPUS_RAW` | same file | Group error messages by their raw text instead of a scrubbed form with names replaced by `…`. Prints names from the corpus: use it locally only. |
 | `TMDL_DIFF_OUT` | `src/core/tmdl/__tests__/corpus.test.ts` | Folder where TMDL files that do not round-trip byte-identically are written as `a.tmdl` / `b.tmdl` pairs. |
-| `LUMEN_ARRANGE_REPORT` | `src/renderer/src/views/model/arrange.test.ts` | Print layout timing and line-crossing counts of the Model view's **Auto arrange**. |
-| `LUMEN_IT` | `src/main/ipc/connectors/__tests__/connectors.it.test.ts` | Live connector tests against Docker containers (PostgreSQL, MySQL, MinIO, Firestore emulator). See [Connectors](../developer/connectors.md). |
+| `CELESTORY_ARRANGE_REPORT` | `src/renderer/src/views/model/arrange.test.ts` | Print layout timing and line-crossing counts of the Model view's **Auto arrange**. |
+| `CELESTORY_IT` | `src/main/ipc/connectors/__tests__/connectors.it.test.ts` | Live connector tests against Docker containers (PostgreSQL, MySQL, MinIO, Firestore emulator). See [Connectors](../developer/connectors.md). |
 
 ### End-to-end variables
 
@@ -123,11 +123,11 @@ Read by `e2e/harness.ts`, `e2e/vitest.config.ts` and individual journeys. See
 
 | Variable | Default | Effect |
 |---|---|---|
-| `LUMEN_E2E_OUT` | a new temp folder `lumen-e2e-*` | Failure screenshots and renderer error logs, plus per-run scratch files (saves, exports). |
-| `LUMEN_E2E_WORKERS` | `3` | Parallel app instances. `1` runs the files one after another. |
-| `LUMEN_E2E_APP` | `out/e2e/main/index.js` | Built main entry to launch. |
-| `LUMEN_E2E_SHOTS` | unset | Folder where `e2e/icons.e2e.ts`, `e2e/model.e2e.ts`, `e2e/publish.e2e.ts` and `e2e/codevisual-shots.e2e.ts` save screenshots of key states (the last one: every code visual template at three sizes, light and dark). |
-| `LUMEN_DOCS_IMAGES` | unset | The `docs/images` folder: `e2e/codevisual-docs.e2e.ts` then writes the code visual documentation screenshots there (`e2e/run.sh codevisual-docs`). |
+| `CELESTORY_E2E_OUT` | a new temp folder `celestory-e2e-*` | Failure screenshots and renderer error logs, plus per-run scratch files (saves, exports). |
+| `CELESTORY_E2E_WORKERS` | `3` | Parallel app instances. `1` runs the files one after another. |
+| `CELESTORY_E2E_APP` | `out/e2e/main/index.js` | Built main entry to launch. |
+| `CELESTORY_E2E_SHOTS` | unset | Folder where `e2e/icons.e2e.ts`, `e2e/model.e2e.ts`, `e2e/publish.e2e.ts` and `e2e/codevisual-shots.e2e.ts` save screenshots of key states (the last one: every code visual template at three sizes, light and dark). |
+| `CELESTORY_DOCS_IMAGES` | unset | The `docs/images` folder: `e2e/codevisual-docs.e2e.ts` then writes the code visual documentation screenshots there (`e2e/run.sh codevisual-docs`). |
 | `CI` | unset | When set, vitest uses the `default` reporter instead of `verbose`. |
 
 ## Route options
@@ -180,7 +180,7 @@ Applied by `applyRouteOptions()` and `launch()` in `src/renderer/src/app/App.tsx
 | `mobile=1|auto` | Mobile layout (read in `report/mobile/index.tsx`). |
 | `cf=<object>.<prop>[@queryRef][&cfStyle=rules]` | Open the conditional-formatting dialog (read in `panes/visualizations/cf/CfDialog.tsx`). |
 | `pq=`, `pqQuery=`, `pqNew=`, `pqStep=`, `pqView=quality,distribution,profile,noformula,nosettings,collapsed`, `pqCols=` | Power Query Editor state when `view=powerquery` (read in `views/powerquery/PowerQueryEditor.tsx`). |
-| `e2e=1` | Install the end-to-end hooks on `window.__lumen` (`app/e2eHooks.ts`). |
+| `e2e=1` | Install the end-to-end hooks on `window.__celestory` (`app/e2eHooks.ts`). |
 | `sweep=<outdir>&open=<path>` | Sweep mode (`app/sweep/sweep.ts`), with `synthetic=1`, `private=1`, `appDefaults=1`, `blockCache=1`, `pages=a,b` and repeatable `dax=<query>`. Normally set by `scripts/sweep.sh`. With `blockCache=1` the renderer refuses to open anything unless the cache guard is active. |
 
 Example:

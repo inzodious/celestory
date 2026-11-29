@@ -1,13 +1,13 @@
 services:
-  lumen-server:
+  celestory-server:
     build: .
-    container_name: lumen-server
+    container_name: celestory-server
     restart: unless-stopped
     ports:
       - "8080:8080"
     environment:
-      LUMEN_SERVER_TOKEN: ${LUMEN_SERVER_TOKEN:?set LUMEN_SERVER_TOKEN in .env}
-      LUMEN_SERVER_TITLE: Dashboards
-      LUMEN_SERVER_LISTING: "on"
+      CELESTORY_SERVER_TOKEN: ${CELESTORY_SERVER_TOKEN:?set CELESTORY_SERVER_TOKEN in .env}
+      CELESTORY_SERVER_TITLE: Dashboards
+      CELESTORY_SERVER_LISTING: "on"
     volumes:
       - ./data:/data

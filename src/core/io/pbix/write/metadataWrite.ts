@@ -1,6 +1,6 @@
 /**
  * Writes measure edits into the source `metadata.sqlitedb` of a `DataModel` (stage D). The database is edited in place
- * with sql.js (the reader's SQLite), so every row Lumen does not own stays as it was; then the ABF is rebuilt with the
+ * with sql.js (the reader's SQLite), so every row Celestory does not own stays as it was; then the ABF is rebuilt with the
  * new database (abfwrite.ts) and framed like the source stream (XPress9, or bare ABF for 2017-era files).
  *
  * Rows written, mirroring rows of real files (all seven Microsoft samples and a November 2025 Desktop file show the
@@ -14,7 +14,7 @@
  *  - deleting a measure also deletes the rows that refer to it: Annotation / ObjectTranslation / ExtendedProperty /
  *    ChangedProperty / FormatStringDefinition / DetailRowsDefinition rows of the measure, its KPI and its
  *    PerspectiveMeasure rows.
- * Approximation: Lumen does not evaluate a new or changed expression's result type; such measures are stored with
+ * Approximation: Celestory does not evaluate a new or changed expression's result type; such measures are stored with
  * `DataType` 20 (Variant), a value real files use for measures that return several types. An unchanged expression
  * keeps its stored type.
  */

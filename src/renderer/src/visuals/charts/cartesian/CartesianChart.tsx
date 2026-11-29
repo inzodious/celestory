@@ -159,7 +159,7 @@ export function CartesianChart({ visual, width, height, ctx, config, panel }: Vi
   }
 
   const hl = data.hasHighlights
-  // bars (Lumen gradient fills: one definition per distinct gradient, see common/svgPaint.tsx)
+  // bars (Celestory gradient fills: one definition per distinct gradient, see common/svgPaint.tsx)
   const barPaints = new Map<string, SvgPaint>()
   const barPaint = (gradient: GradientFill): string => {
     const p = { gradient }

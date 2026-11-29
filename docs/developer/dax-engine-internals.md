@@ -2,7 +2,7 @@
 
 > **Applies to:** Developers
 
-This article explains how Lumen evaluates DAX: the two engines in `src/core/dax`, the `QueryEngine` adapter in
+This article explains how Celestory evaluates DAX: the two engines in `src/core/dax`, the `QueryEngine` adapter in
 `src/core/engine`, the columnar model, filter context, the optimisations, and how to add a DAX function with tests.
 Read it before you change anything under `src/core/dax` or `src/core/engine`.
 
@@ -335,9 +335,9 @@ expect(engine.evaluateScalar('SUM ( T[x] )').value).toBe(3)
 | `src/core/dax/__tests__/golden.test.ts` | Reference engine against an independent SQL implementation of the golden measures (`oracle.ts`), cell by cell | Always |
 | `src/core/engine/__tests__/parity-diff.test.ts` | Tabular engine against the reference engine over the same star schema, several grids and slicer states | Always |
 | `src/core/engine/__tests__/optimizations.test.ts` | Optimised paths against the plain path | Always |
-| `src/core/engine/__tests__/oracle.test.ts` | Engine totals and grouped sums against values recomputed in JavaScript from the raw columns of Microsoft's sample PBIX files | With `LUMEN_SAMPLES_DIR` |
-| `src/core/engine/__tests__/samples.test.ts` | Every measure of the sample files evaluates; every visual query stays within a budget (1,000 ms, or 300 ms with `LUMEN_PERF_STRICT=1`) | With `LUMEN_SAMPLES_DIR` |
-| `src/core/engine/__tests__/corpus.test.ts` | Every expression of a private PBIP corpus parses, uses known functions and evaluates on synthetic data; generic assertions only | With `LUMEN_CORPUS_DIR` |
+| `src/core/engine/__tests__/oracle.test.ts` | Engine totals and grouped sums against values recomputed in JavaScript from the raw columns of Microsoft's sample PBIX files | With `CELESTORY_SAMPLES_DIR` |
+| `src/core/engine/__tests__/samples.test.ts` | Every measure of the sample files evaluates; every visual query stays within a budget (1,000 ms, or 300 ms with `CELESTORY_PERF_STRICT=1`) | With `CELESTORY_SAMPLES_DIR` |
+| `src/core/engine/__tests__/corpus.test.ts` | Every expression of a private PBIP corpus parses, uses known functions and evaluates on synthetic data; generic assertions only | With `CELESTORY_CORPUS_DIR` |
 | `src/core/engine/__tests__/perf.test.ts` | Summarize over a 200,000-row fact table (1 million with `WBI_PERF=1`) | Always |
 
 See [testing.md](testing.md) and [performance.md](performance.md) for how these fit into the suite.
@@ -363,4 +363,4 @@ See [testing.md](testing.md) and [performance.md](performance.md) for how these 
 - [Data layer](data-layer.md)
 - [Performance](performance.md)
 - [DAX function support](../reference/dax-function-support.md)
-- [DAX in Lumen](../dax/README.md)
+- [DAX in Celestory](../dax/README.md)

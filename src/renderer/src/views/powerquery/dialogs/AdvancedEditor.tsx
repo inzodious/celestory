@@ -21,7 +21,7 @@ interface DisplayOptions {
   whitespace: boolean
 }
 
-const OPTIONS_KEY = 'lumen.pq.advancedEditor'
+const OPTIONS_KEY = 'celestory.pq.advancedEditor'
 const DEFAULT_OPTIONS: DisplayOptions = { lineNumbers: true, wrap: false, whitespace: false }
 
 function loadOptions(): DisplayOptions {

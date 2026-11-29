@@ -4,10 +4,10 @@ import { manifestUrl } from './load'
 
 describe('viewer', () => {
   it('finds the manifest next to the page or at ?src=', () => {
-    expect(manifestUrl({ href: 'https://x.test/dash/', search: '' })).toBe('https://x.test/dash/lumen-publish.json')
-    expect(manifestUrl({ href: 'https://x.test/dash/index.html', search: '' })).toBe('https://x.test/dash/lumen-publish.json')
-    expect(manifestUrl({ href: 'https://x.test/viewer/', search: '?src=/d/sales' })).toBe('https://x.test/d/sales/lumen-publish.json')
-    expect(manifestUrl({ href: 'https://x.test/viewer/', search: '?src=../d/sales/' })).toBe('https://x.test/d/sales/lumen-publish.json')
+    expect(manifestUrl({ href: 'https://x.test/dash/', search: '' })).toBe('https://x.test/dash/celestory-publish.json')
+    expect(manifestUrl({ href: 'https://x.test/dash/index.html', search: '' })).toBe('https://x.test/dash/celestory-publish.json')
+    expect(manifestUrl({ href: 'https://x.test/viewer/', search: '?src=/d/sales' })).toBe('https://x.test/d/sales/celestory-publish.json')
+    expect(manifestUrl({ href: 'https://x.test/viewer/', search: '?src=../d/sales/' })).toBe('https://x.test/d/sales/celestory-publish.json')
     expect(manifestUrl({ href: 'https://x.test/viewer/', search: '?src=/d/m.json' })).toBe('https://x.test/d/m.json')
   })
 

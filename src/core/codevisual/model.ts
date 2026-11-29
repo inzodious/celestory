@@ -2,21 +2,21 @@
  * Code visual: where its code, parameters and drill state live in the visual's PBIR JSON (pure, no DOM).
  *
  * In memory (and in `.wbi` bundles' JSON before externalisation) everything is in `visual.objects`:
- *   lumenCode[0].properties:   version (1L), html, css, jsx (text literals), params (JSON text: ParamDef[]),
+ *   celestoryCode[0].properties:   version (1L), html, css, jsx (text literals), params (JSON text: ParamDef[]),
  *                              drill (JSON text: the saved drill state, see drill.ts)
- *   lumenParams[0].properties: one property per parameter (its value; colours as `solid.color` like any colour)
- *   lumenCodeFormat[0].properties: overflow ('hidden' | 'visible' | 'auto'), rowLimit, rowTooltips
+ *   celestoryParams[0].properties: one property per parameter (its value; colours as `solid.color` like any colour)
+ *   celestoryCodeFormat[0].properties: overflow ('hidden' | 'visible' | 'auto'), rowLimit, rowTooltips
  * On disk (PBIP / PBIR folders) html, css and jsx are written as files beside visual.json (storage.ts).
  */
 import { decodeLiteral, encodeLiteral } from '../report/literal'
 import type { ParamDef } from './types'
 
-/** PBIR visualType: Lumen-specific, in the shape of a custom visual id (name + 32 hex digits). */
-export const CODE_VISUAL_TYPE = 'lumenCodeVisualC0DE5A1E7B3F4E2A9D6C8B1F0E4A7D3C'
+/** PBIR visualType: Celestory-specific, in the shape of a custom visual id (name + 32 hex digits). */
+export const CODE_VISUAL_TYPE = 'celestoryCodeVisualC0DE5A1E7B3F4E2A9D6C8B1F0E4A7D3C'
 export const CODE_VISUAL_VERSION = 1
-export const CODE_OBJECT = 'lumenCode'
-export const PARAMS_OBJECT = 'lumenParams'
-export const FORMAT_OBJECT = 'lumenCodeFormat'
+export const CODE_OBJECT = 'celestoryCode'
+export const PARAMS_OBJECT = 'celestoryParams'
+export const FORMAT_OBJECT = 'celestoryCodeFormat'
 
 export interface CodeSource {
   html: string

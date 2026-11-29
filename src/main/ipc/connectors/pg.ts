@@ -219,7 +219,7 @@ function makePool(t: PgTarget, ssl: boolean | { rejectUnauthorized: boolean }, t
     idleTimeoutMillis: 60_000,
     connectionTimeoutMillis: 20_000,
     query_timeout: timeoutMs,
-    application_name: 'Lumen',
+    application_name: 'Celestory',
     types: rawText
   })
   pool.on('error', () => undefined)

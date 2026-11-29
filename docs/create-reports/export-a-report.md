@@ -2,7 +2,7 @@
 
 > **Applies to:** Creators · Analysts
 
-Lumen exports report pages to PDF, PowerPoint, PNG images and a self-contained HTML page, and saves the report as a
+Celestory exports report pages to PDF, PowerPoint, PNG images and a self-contained HTML page, and saves the report as a
 Power BI project. This article shows the page selection dialog, what each output contains, and what happens when a
 page takes too long to draw.
 
@@ -10,7 +10,7 @@ page takes too long to draw.
 
 ## Prerequisites
 
-- A report open in Lumen. The steps use the built-in sample, which has three pages.
+- A report open in Celestory. The steps use the built-in sample, which has three pages.
 
 ## Export pages
 
@@ -39,7 +39,7 @@ pages show a **Tooltip** or **Drillthrough** badge.
   or clears the focused page; Enter exports; Esc cancels.
 - With no page ticked, **Export** is disabled and the dialog says *Select at least one page*.
 
-Lumen remembers your selection for the report until you close Lumen; the next export (in any format) starts from it.
+Celestory remembers your selection for the report until you close Celestory; the next export (in any format) starts from it.
 
 ![The Export pages as images dialog, with the same page list and a Resolution choice of 1× (page size), 2× and 3×.](../images/create-reports/export-a-report-images-dialog.png)
 
@@ -47,8 +47,8 @@ Lumen remembers your selection for the report until you close Lumen; the next ex
 
 | Format | Output | Contents |
 |---|---|---|
-| **PDF** | One `.pdf` file | One PDF page per report page, at the report page's own size (a 1280 × 720 px page becomes a 960 × 540 pt PDF page). Text is real text: you can select and search it. The document title is the window title (report name followed by *Lumen*). |
-| **PowerPoint** | One `.pptx` file | A title slide (report name, *Exported from Lumen on* date and time, number of pages), then one slide per page with a picture of the page at twice its size. Each slide's notes hold the page name and, under *Filters applied:*, the report and page filters that filter something. |
+| **PDF** | One `.pdf` file | One PDF page per report page, at the report page's own size (a 1280 × 720 px page becomes a 960 × 540 pt PDF page). Text is real text: you can select and search it. The document title is the window title (report name followed by *Celestory*). |
+| **PowerPoint** | One `.pptx` file | A title slide (report name, *Exported from Celestory on* date and time, number of pages), then one slide per page with a picture of the page at twice its size. Each slide's notes hold the page name and, under *Filters applied:*, the report and page filters that filter something. |
 | **Images** | One PNG file per page in the folder you choose, named `1 - Overview.png`, `2 - Products.png` and so on | The page at **1×** (its own size in pixels), **2×** or **3×**. |
 | **HTML** | One `.html` file | A single self-contained web page (pictures of the pages at 2× embedded in it) with the report name at the top and page tabs at the bottom that list exactly the exported pages. Opens in any browser, no server needed. |
 
@@ -66,7 +66,7 @@ Each page is drawn again for the export, from its saved state:
 
 ## When a page takes too long
 
-Lumen waits for every visual of a page to finish drawing (up to 12 seconds per page, with a 20-second safety limit per
+Celestory waits for every visual of a page to finish drawing (up to 12 seconds per page, with a 20-second safety limit per
 render job: one job per page for images, PowerPoint and HTML, one job for all pages of a PDF). If a page is not finished in time, it is still exported as far as it was drawn, and the notification
 changes to **Export complete, but some pages were not fully rendered**, naming each page and how many visuals were
 still loading, for example *Sales (2 visuals still loading)*. This notification stays until you close it.
@@ -77,7 +77,7 @@ If an export fails (for example the file can't be written), the notification say
 
 The fifth tile, **Power BI project (.pbip)**, saves the report as a Power BI project: a `.pbip` file with a
 `.Report` folder (PBIR) and a `.SemanticModel` folder (TMDL). It is the same command as **File > Save as > Power BI
-project (.pbip)**: after saving, Lumen works on the new project. See the
+project (.pbip)**: after saving, Celestory works on the new project. See the
 [files and compatibility section](../files-and-compatibility/README.md) for what is written.
 
 ## Considerations and limitations
@@ -86,14 +86,14 @@ project (.pbip)**: after saving, Lumen works on the new project. See the
   saved project.
 - PowerPoint slides and HTML pages are pictures of the pages; charts are not editable PowerPoint charts.
 - Export of a single visual's data is a separate feature: see [Export data from a visual](export-data-from-a-visual.md).
-- Exports render in Lumen's renderer with Lumen's fonts (a Segoe UI-like font); colors and layout follow the report
+- Exports render in Celestory's renderer with Celestory's fonts (a Segoe UI-like font); colors and layout follow the report
   and its theme.
 
 ## Differences from Power BI Desktop
 
-- Power BI Desktop exports to PDF and (through the service) to PowerPoint; Lumen adds PNG images and HTML.
-- Lumen's PowerPoint export works offline and puts filters in the slide notes, not on the slides.
-- Power BI Desktop's PDF export always includes every visible page; Lumen lets you pick pages, including hidden ones.
+- Power BI Desktop exports to PDF and (through the service) to PowerPoint; Celestory adds PNG images and HTML.
+- Celestory's PowerPoint export works offline and puts filters in the slide notes, not on the slides.
+- Power BI Desktop's PDF export always includes every visible page; Celestory lets you pick pages, including hidden ones.
 
 ## Related content
 

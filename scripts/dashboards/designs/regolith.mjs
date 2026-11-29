@@ -4,7 +4,7 @@
  * (scripts/dashboards/data/space-mining.json): extraction by site and material, downtime events by site, event type
  * and asset type, haul trips by origin and material, sales by material and customer, month-end stock.
  *
- * It is Lumen's motion showcase: a page navigator rail on every page, and each page enters with a different
+ * It is Celestory's motion showcase: a page navigator rail on every page, and each page enters with a different
  * transition (circle reveal, morph with the KPI tiles gliding, push, depth, wipe), drill-through from a site zooms
  * out of the visual clicked, and two bookmarks on Extraction swap views with a morph.
  */
@@ -499,7 +499,7 @@ export default {
   tables,
   relationships,
   measures: { kpi: KPI, format: FMT },
-  // the showcase's motion: a stagger down every page and a transition per page (Lumen only; Power BI ignores them)
+  // the showcase's motion: a stagger down every page and a transition per page (Celestory only; Power BI ignores them)
   motion: { duration: 650, stagger: 45, transition: 'fade', transitionDuration: 560 },
   resources: { 'regolith-bg.svg': backdrop(), 'regolith-bg-plain.svg': backdrop({ rock: false }), 'regolith-rail.svg': rail, 'regolith-logo.svg': logo },
   bookmarks: [

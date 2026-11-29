@@ -2,7 +2,7 @@
 
 > **Applies to:** Developers
 
-This article explains how Lumen evaluates Power Query M: the lexer, parser and interpreter in `src/core/m`, lazy
+This article explains how Celestory evaluates Power Query M: the lexer, parser and interpreter in `src/core/m`, lazy
 values and tables, the host interface and the fetch-and-replay driver that connects a synchronous interpreter to
 asynchronous data sources, query folding, and how to add a library function with tests.
 
@@ -80,7 +80,7 @@ options record) and `cell(f)`, which turns an `MError` or a data miss into an er
 
 `KNOWN_UNSUPPORTED` in `lib/index.ts` lists real Power Query function names. Any of them that no installer
 defines is registered as "unsupported": referring to it raises
-`Expression.Error: <name> is a real Power Query function, but it is not supported in Lumen yet.` instead of an
+`Expression.Error: <name> is a real Power Query function, but it is not supported in Celestory yet.` instead of an
 unknown-identifier error. Names that are defined are skipped, so the list can contain functions that have since
 been implemented.
 

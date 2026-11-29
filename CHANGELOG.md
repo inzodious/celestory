@@ -1,14 +1,26 @@
 # Changelog
 
-All notable changes to Lumen are recorded here. Lumen has no published releases yet; versions start with the first
+All notable changes to Celestory are recorded here. Celestory has no published releases yet; versions start with the first
 release.
 
 ## Unreleased
 
+### Changed
+
+- The project is now Celestory; it was called Lumen. Files and settings from Lumen keep working:
+  - Reports, models and `.wbi` bundles saved by Lumen open as before. Their `Lumen_*` annotations, `lumen*` visual
+    objects and `*.lumen.json` sidecars are read and saved under the new names.
+  - Settings, recent files and saved connections move from the `Lumen` settings folder on first start.
+  - `LUMEN_*` environment variables are still read when the `CELESTORY_*` one is not set.
+  - Celestory Server accepts dashboards, sign-ins and password cookies from Lumen. Update a Lumen Server before
+    publishing to it from Celestory.
+  - On Linux, saved connection passwords may need entering again, since the system keyring stores them under the
+    app's name.
+
 ### Added
 
 - Opens `.pbix` (with the embedded data model), `.pbit`, PBIP projects (PBIR and TMDL), legacy report layouts and
-  Lumen's `.wbi` bundles.
+  Celestory's `.wbi` bundles.
 - DAX engine, Power Query (M) engine and Power Query Editor, query folding and incremental refresh.
 - Connectors for files, lakehouse folders and DuckDB, SQL Server and Fabric, PostgreSQL, MySQL, SQLite, Firestore,
   S3-compatible storage, network shares and web APIs, with an encrypted credential store.
@@ -17,10 +29,10 @@ release.
 - Report templates with sample data on empty visuals.
 - Visual animations and page transitions.
 - Export to PDF, PowerPoint, PNG and static HTML; CSV and Excel for a visual's data.
-- Experimental `.pbix` and `.pbit` writing. A `.pbix` with a data model written by Lumen opened in Power BI Desktop
+- Experimental `.pbix` and `.pbit` writing. A `.pbix` with a data model written by Celestory opened in Power BI Desktop
   2.159.
 - Publishing a report as an interactive web dashboard to a folder, a zip, GitHub Pages, Netlify, Cloudflare Pages,
-  S3 or a self-hosted Lumen Server with Google sign-in and an admin console.
+  S3 or a self-hosted Celestory Server with Google sign-in and an admin console.
 - Windows builds: an NSIS installer and a portable exe from `npm run dist:win`.
 
 ### Security
@@ -29,8 +41,8 @@ release.
   a query first contacts a new web origin, database server, Firestore project or S3 bucket.
 - Links open in the system browser only for `http`, `https` and `mailto` addresses.
 - The renderer runs in Electron's sandbox.
-- Lumen Server signs you out only for a request from its own pages, not from a link on another site.
-- The Microsoft Entra application used for sign-in can be set with `LUMEN_ENTRA_CLIENT_ID`.
+- Celestory Server signs you out only for a request from its own pages, not from a link on another site.
+- The Microsoft Entra application used for sign-in can be set with `CELESTORY_ENTRA_CLIENT_ID`.
 
 ### Removed
 

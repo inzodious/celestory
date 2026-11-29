@@ -2,11 +2,11 @@
 
 > **Applies to:** Analysts · Developers
 
-DAX user-defined functions (UDFs) are named, parameterized DAX expressions you can call like built-in functions. Lumen evaluates functions defined in a DAX query with `DEFINE FUNCTION` and functions stored in a model (`functions.tmdl` in a PBIP semantic model). This article shows both and lists the parameter types the engine accepts.
+DAX user-defined functions (UDFs) are named, parameterized DAX expressions you can call like built-in functions. Celestory evaluates functions defined in a DAX query with `DEFINE FUNCTION` and functions stored in a model (`functions.tmdl` in a PBIP semantic model). This article shows both and lists the parameter types the engine accepts.
 
 ## Prerequisites
 
-- A report or semantic model open in Lumen.
+- A report or semantic model open in Celestory.
 - For model functions: a PBIP project (or a `.wbi` bundle made from one) whose semantic model defines functions in TMDL.
 
 ## Define functions in a query
@@ -91,20 +91,20 @@ Other rules the engine follows:
 
 ## Model functions
 
-When a PBIP semantic model defines functions (TMDL `function` objects, usually in `definition/functions.tmdl`), Lumen reads them and makes them callable from measures, calculated columns, calculated tables, DAX queries and visual calculations. The TMDL text of the functions is kept as it was and written back unchanged when you save.
+When a PBIP semantic model defines functions (TMDL `function` objects, usually in `definition/functions.tmdl`), Celestory reads them and makes them callable from measures, calculated columns, calculated tables, DAX queries and visual calculations. The TMDL text of the functions is kept as it was and written back unchanged when you save.
 
-Lumen has no editor for model functions: there is no list of functions in the **Data** pane and no command to create one. Add or change them in the TMDL files, or in Power BI Desktop.
+Celestory has no editor for model functions: there is no list of functions in the **Data** pane and no command to create one. Add or change them in the TMDL files, or in Power BI Desktop.
 
 ## Considerations and limitations
 
 - The editor's autocomplete does not offer user-defined functions, and its error check marks their syntax and calls as errors (see the note above).
 - `CALENDARREF` parameters are accepted by the parser, but calendars are not implemented, so there is nothing to pass to them.
-- Opening a model whose functions use Lumen-only DAX functions in Power BI Desktop has not been tested.
+- Opening a model whose functions use Celestory-only DAX functions in Power BI Desktop has not been tested.
 
 ## Related content
 
 - [DAX query view](dax-query-view.md)
-- [Evaluation context in Lumen](evaluation-context-in-lumen.md)
+- [Evaluation context in Celestory](evaluation-context-in-celestory.md)
 - [Visual calculations](visual-calculations.md)
 - [Known differences from the Power BI engine](known-differences-from-the-power-bi-engine.md)
 - [User-defined functions on Microsoft Learn](https://learn.microsoft.com/dax/best-practices/dax-user-defined-functions)
