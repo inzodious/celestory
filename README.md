@@ -73,8 +73,8 @@ npm run dist                        # AppImage + .deb in dist/
 Requires Node.js 20.19 or later (`winget install OpenJS.NodeJS.LTS`) and Git. In PowerShell:
 
 ```powershell
-git clone https://github.com/inzodious/lumen-bi.git
-cd lumen-bi
+git clone https://github.com/inzodious/celestory.git
+cd celestory
 npm ci
 npm run dev                         # run with live reload
 npm run build; npm start            # run a production build
