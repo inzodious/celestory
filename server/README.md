@@ -3,7 +3,8 @@
 A small web server for dashboards published from Celestory (**File > Publish > Add destination > Celestory Server**). It keeps
 each dashboard in a folder and shows them as a gallery with page previews. With Google sign-in, dashboards are private
 to approved accounts until you make one public, and an admin console edits how each one shows, who can open it and
-which sites may embed it. No database and no dependencies: one Node.js process, or one Docker container.
+which sites may embed it. No database and no dependencies: one Node.js process, one Docker container, or one
+Cloudflare Worker on the free plan.
 
 ## Run it with Docker
 
@@ -16,6 +17,32 @@ which sites may embed it. No database and no dependencies: one Node.js process, 
 Dashboards are stored in `./data` (mounted at `/data` in the container). Back up that folder to keep them.
 
 Without Docker: `CELESTORY_SERVER_TOKEN=<token> CELESTORY_SERVER_DATA=./data node main.mjs` (Node.js 20 or later).
+
+## Run it on Cloudflare Workers
+
+The same server runs as a Worker with Workers KV for storage, so it needs no computer of your own. It fits the free
+plan: KV has no card requirement, holds 1 GB, and the viewer's files are stored once for all dashboards.
+
+1. In this folder: `npx wrangler login`, then `npx wrangler kv namespace create CELESTORY_KV`. Put the id it prints in
+   `wrangler.toml`, with your address in `CELESTORY_SERVER_PUBLIC_URL`.
+2. Set the secrets with `npx wrangler secret put <NAME>`:
+   - `CELESTORY_SERVER_SECRET`: `openssl rand -hex 32`. It signs sign-in cookies.
+   - `CELESTORY_SERVER_GOOGLE_CLIENT_ID`, `CELESTORY_SERVER_GOOGLE_CLIENT_SECRET` and `CELESTORY_SERVER_ALLOWED_EMAILS` (see
+     below).
+   - Without Google sign-in, set `CELESTORY_SERVER_TOKEN` instead.
+3. `npx wrangler deploy`, then add your address under the Worker's **Settings > Domains & Routes > Custom domain**.
+
+Celestory sees from `/api/health` that the server is a Worker. It then uploads only the files the server doesn't have
+yet, one by one, instead of one zip. A Worker's request is short on CPU, so this keeps publishing cheap.
+
+To move a Docker server's dashboards, settings and connected computers to a Worker, run
+`node kv-export.mjs <data folder> kv.json`, then `npx wrangler kv bulk put kv.json --binding CELESTORY_KV --remote`. Set
+`CELESTORY_SERVER_SECRET` to the contents of the data folder's `secret.key`, so signed-in browsers and connected Celestory
+computers keep working.
+
+KV is eventually consistent: a change can take up to a minute to show in other parts of the world. Password-protected
+dashboards check passwords with scrypt, which uses more CPU than the free plan's per-request budget promises, so
+signing in to one may fail now and then on the free plan. Google sign-in and public dashboards aren't affected.
 
 ## Google sign-in
 

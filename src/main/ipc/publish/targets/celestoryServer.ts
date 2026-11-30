@@ -1,10 +1,13 @@
 /**
  * Celestory Server (server/ in this repository): a self-hosted server for published dashboards. Each publish uploads
  * the site as a zip to `PUT /api/dashboards/<slug>`, with the dashboard's access (anyone with the link, or a password).
+ * A server on Cloudflare Workers (health `upload: 'blobs'`) takes the files one by one instead, by SHA-256, and only
+ * those it does not have yet; then the same PUT names each path's hash.
  * Settings: server URL. Secret: a key from "Sign in with Google" (../celestoryConnect.ts), or the server's CELESTORY_SERVER_TOKEN.
  */
-import { zipSite } from '../site'
-import { PublishError, requestJson, requireSecret, requireSetting, type PublishTarget } from './common'
+import { createHash } from 'node:crypto'
+import { zipSite, type SiteFiles } from '../site'
+import { PublishError, requestJson, requireSecret, requireSetting, type DeployContext, type PublishTarget } from './common'
 
 export interface CelestoryAccess {
   mode: 'public' | 'password' | 'users'
@@ -52,12 +55,47 @@ export const celestoryServer: PublishTarget & {
       headers['x-celestory-access'] = access.mode
       if (access.mode === 'password' && access.password) headers['x-celestory-password'] = Buffer.from(access.password, 'utf8').toString('base64')
     }
-    const zip = zipSite(files)
-    const out = await requestJson<{ url: string }>(ctx, 'Celestory Server', `${base}/api/dashboards/${encodeURIComponent(site)}`, {
-      method: 'PUT',
-      headers,
-      body: new Blob([zip as Uint8Array<ArrayBuffer>], { type: 'application/zip' })
-    })
+    const health = await requestJson<{ upload?: string }>(ctx, 'Celestory Server', `${base}/api/health`).catch(() => null)
+    let body: Blob
+    if (health?.upload === 'blobs') {
+      const map = await uploadBlobs(base, token, files, ctx)
+      headers['content-type'] = 'application/json'
+      body = new Blob([JSON.stringify({ files: map })], { type: 'application/json' })
+    } else {
+      body = new Blob([zipSite(files) as Uint8Array<ArrayBuffer>], { type: 'application/zip' })
+    }
+    ctx.progress({ message: `Publishing on ${base}`, fraction: 0.9 })
+    const out = await requestJson<{ url: string }>(ctx, 'Celestory Server', `${base}/api/dashboards/${encodeURIComponent(site)}`, { method: 'PUT', headers, body })
     return { url: new URL(out.url, `${base}/`).href }
   }
+}
+
+/** Uploads the files the server does not have yet, four at a time. Returns path → SHA-256. */
+async function uploadBlobs(base: string, token: string, files: SiteFiles, ctx: DeployContext): Promise<Record<string, string>> {
+  const map: Record<string, string> = {}
+  const byHash = new Map<string, Uint8Array>()
+  for (const [p, data] of Object.entries(files)) {
+    const h = createHash('sha256').update(data).digest('hex')
+    map[p] = h
+    byHash.set(h, data)
+  }
+  const auth = { authorization: `Bearer ${token}` }
+  const { missing } = await requestJson<{ missing: string[] }>(ctx, 'Celestory Server', `${base}/api/blobs/missing`, {
+    method: 'POST',
+    headers: { ...auth, 'content-type': 'application/json' },
+    body: JSON.stringify({ hashes: [...byHash.keys()] })
+  })
+  let done = 0
+  const queue = [...missing]
+  const worker = async (): Promise<void> => {
+    for (let h = queue.shift(); h; h = queue.shift()) {
+      const data = byHash.get(h)
+      if (!data) continue
+      await requestJson(ctx, 'Celestory Server', `${base}/api/blobs/${h}`, { method: 'PUT', headers: { ...auth, 'content-type': 'application/octet-stream' }, body: new Blob([data as Uint8Array<ArrayBuffer>]) })
+      done++
+      ctx.progress({ message: `Uploading files (${done} of ${missing.length})`, fraction: 0.3 + 0.6 * (done / Math.max(1, missing.length)) })
+    }
+  }
+  await Promise.all(Array.from({ length: 4 }, worker))
+  return map
 }

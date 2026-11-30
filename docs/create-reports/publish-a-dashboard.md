@@ -46,7 +46,8 @@ in the same branch or bucket are left alone, and files of the previous version t
 
 Celestory Server is a small web server for your own dashboards, in the `server/` folder of the Celestory repository. It runs
 as one Docker container (or one Node.js process), keeps each dashboard in a folder, and lists them on its home page.
-To set it up:
+It also runs as a Cloudflare Worker on the free plan, with no machine of your own: see "Run it on Cloudflare Workers"
+in `server/README.md`. Celestory publishes to both the same way. To set it up with Docker:
 
 1. Copy the `server/` folder to the machine that will host it (a NAS, a home server or a small VPS).
 2. Create a token with `openssl rand -hex 24` and put `CELESTORY_SERVER_TOKEN=<token>` in `server/.env`.

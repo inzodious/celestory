@@ -6,6 +6,8 @@ import type { AddressInfo } from 'node:net'
 import type { Server } from 'node:http'
 // @ts-expect-error plain ES module without types (server/ runs on Node alone)
 import { createCelestoryServer } from '../../../../../server/server.mjs'
+// @ts-expect-error plain ES module without types
+import worker from '../../../../../server/worker.mjs'
 import type { DestinationEntry } from '../destinations'
 import type { SiteFiles } from '../site'
 import { celestoryServer } from '../targets/celestoryServer'
@@ -74,5 +76,44 @@ describe('Celestory Server target', () => {
     expect(await celestoryServer.test(dest(TOKEN, `${base.replace('http://', '')}/`), undefined, ctx)).toMatch(/Connected/)
     const other = { ...ctx, fetch: async () => new Response('<html>', { status: 200, headers: { 'content-type': 'text/html' } }) }
     await expect(celestoryServer.test(dest(), undefined, other)).rejects.toThrow(/not a Celestory Server/)
+  })
+})
+
+describe('Celestory Server target on Cloudflare Workers', () => {
+  it('uploads only the files the server lacks, then publishes', async () => {
+    const kv = new Map<string, { value: Uint8Array | string; metadata: unknown }>()
+    const read = (v: Uint8Array | string | undefined, type: string): unknown => {
+      if (v === undefined) return null
+      const bytes = typeof v === 'string' ? new TextEncoder().encode(v) : v
+      if (type === 'json') return JSON.parse(new TextDecoder().decode(bytes))
+      if (type === 'arrayBuffer') return bytes.slice().buffer
+      if (type === 'stream') return new Blob([bytes as Uint8Array<ArrayBuffer>]).stream()
+      return new TextDecoder().decode(bytes)
+    }
+    const t = (o: unknown): string => (typeof o === 'string' ? o : ((o as { type?: string })?.type ?? 'text'))
+    const CELESTORY_KV = {
+      get: async (k: string, o?: unknown) => read(kv.get(k)?.value, t(o)),
+      getWithMetadata: async (k: string, o?: unknown) => ({ value: read(kv.get(k)?.value, t(o)), metadata: kv.get(k)?.metadata ?? null }),
+      put: async (k: string, v: string | Uint8Array, o: { metadata?: unknown } = {}) => void kv.set(k, { value: typeof v === 'string' ? v : new Uint8Array(v), metadata: o.metadata ?? null }),
+      delete: async (k: string) => void kv.delete(k)
+    }
+    const env = { CELESTORY_KV, CELESTORY_SERVER_SECRET: 'cd'.repeat(32), CELESTORY_SERVER_TOKEN: TOKEN }
+    const puts: string[] = []
+    const cloud: DeployContext = {
+      ...ctx,
+      fetch: async (url, init) => {
+        const req = new Request(String(url), init)
+        if (req.method === 'PUT' && req.url.includes('/api/blobs/')) puts.push(req.url)
+        return worker.fetch(req, env, { waitUntil: () => undefined })
+      }
+    }
+    const d = dest(TOKEN, 'https://cloud.example.com')
+    expect((await celestoryServer.deployWithAccess(d, 'sales', site('Sales'), 'Sales', cloud, { mode: 'public' })).url).toBe('https://cloud.example.com/d/sales/')
+    expect(puts.length).toBe(4)
+    puts.length = 0
+    await celestoryServer.deployWithAccess(d, 'ops', site('Ops'), 'Ops', cloud, undefined)
+    expect(puts.length).toBe(1)
+    const page = await worker.fetch(new Request('https://cloud.example.com/d/ops/assets/app.js'), env, { waitUntil: () => undefined })
+    expect(await page.text()).toBe('console.log(1)')
   })
 })
