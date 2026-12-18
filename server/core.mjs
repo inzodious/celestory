@@ -168,6 +168,7 @@ export function createHandler(opts) {
   const trustProxy = opts.trustProxy ?? 'auto'
   const google = opts.google ?? {}
   const sheetsFetch = sheetsFetchFor(opts.googleServiceAccount, opts.fetch)
+  const healthName = opts.legacyName ? 'lumen-server' : 'celestory-server'
   if (token && String(token).length < 16) throw new Error('CELESTORY_SERVER_TOKEN must be at least 16 characters.')
   if (!token && !(google.clientId && google.clientSecret && google.publicUrl))
     throw new Error('Set up Google sign-in (CELESTORY_SERVER_GOOGLE_CLIENT_ID, CELESTORY_SERVER_GOOGLE_CLIENT_SECRET, CELESTORY_SERVER_PUBLIC_URL) or CELESTORY_SERVER_TOKEN.')
@@ -505,7 +506,7 @@ export function createHandler(opts) {
   async function handle(req, res) {
     const url = new URL(req.url ?? '/', 'http://localhost')
     const path = decodeURIComponent(url.pathname)
-    if (path === '/api/health') return json(res, 200, { ok: true, name: 'celestory-server', version: VERSION, signIn: auth.enabled ? 'google' : 'token', upload: store.blobs ? 'blobs' : 'zip', sheets: !!sheetsFetch })
+    if (path === '/api/health') return json(res, 200, { ok: true, name: healthName, product: 'celestory-server', version: VERSION, signIn: auth.enabled ? 'google' : 'token', upload: store.blobs ? 'blobs' : 'zip', sheets: !!sheetsFetch })
     if (await auth.handle(req, res, path, url, { send, readBody, render: (title, body, o = {}) => (o.admin ? admin.page(req, { title, body, ...o }) : cardPage({ ...chrome(req), title, body, icon: o.icon ?? 'info' })) })) return
     if (path === '/api/public/dashboards') {
       // for other sites (a portfolio): public, listed dashboards with their embed addresses

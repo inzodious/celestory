@@ -98,7 +98,7 @@ export default {
       if (hit) return hit
     }
     const store = await createKvStore(env.CELESTORY_KV, { secret: env.CELESTORY_SERVER_SECRET })
-    const { handle } = createHandler({ ...workerOptions(env), store, state: store.state() })
+    const { handle } = createHandler({ ...workerOptions(env), legacyName: !rawEnv.CELESTORY_KV && !!rawEnv.LUMEN_KV, store, state: store.state() })
     const { res, done } = nodeResponse()
     await handle(nodeRequest(request), res)
     const response = await done

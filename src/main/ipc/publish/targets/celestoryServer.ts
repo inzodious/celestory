@@ -31,11 +31,12 @@ export const celestoryServer: PublishTarget & {
   async test(dest, site, ctx) {
     const base = celestoryServerBase(requireSetting(dest, 'url', 'The server address'))
     const token = requireSecret(dest, 'token', 'server token')
-    const health = await requestJson<{ ok?: boolean; name?: string; version?: string }>(ctx, 'Celestory Server', `${base}/api/health`).catch((e: unknown) => {
+    const health = await requestJson<{ ok?: boolean; name?: string; product?: string; version?: string }>(ctx, 'Celestory Server', `${base}/api/health`).catch((e: unknown) => {
       throw e instanceof PublishError && e.status === 404 ? new PublishError(`${base} answers, but it is not a Celestory Server.`) : e
     })
-    if (health?.name === 'lumen-server') throw new PublishError(`${base} runs Lumen Server, from before the rename to Celestory. Update it to Celestory Server (server/README.md in the Celestory repository) and try again.`)
-    if (health?.name !== 'celestory-server') throw new PublishError(`${base} answers, but it is not a Celestory Server.`)
+    const celestory = health?.name === 'celestory-server' || health?.product === 'celestory-server'
+    if (!celestory && health?.name === 'lumen-server') throw new PublishError(`${base} runs Lumen Server, from before the rename to Celestory. Update it to Celestory Server (server/README.md in the Celestory repository) and try again.`)
+    if (!celestory) throw new PublishError(`${base} answers, but it is not a Celestory Server.`)
     const list = await requestJson<Array<{ slug: string }>>(ctx, 'Celestory Server', `${base}/api/dashboards`, { headers: { authorization: `Bearer ${token}` } })
     const exists = site ? list.some((d) => d.slug === site) : false
     const me = await requestJson<{ email?: string | null }>(ctx, 'Celestory Server', `${base}/api/me`, { headers: { authorization: `Bearer ${token}` } }).catch(() => null)

@@ -78,6 +78,7 @@ describe('Celestory Server on Workers', () => {
     env = { LUMEN_KV: kv, LUMEN_SERVER_SECRET: SECRET, LUMEN_SERVER_TOKEN: TOKEN, LUMEN_SERVER_TITLE: 'Old dashboards' }
     expect((await publishBlobs('legacy', files('Legacy'))).status).toBe(201)
     expect(await (await call('/')).text()).toContain('Old dashboards')
+    expect(await (await call('/api/health')).json()).toMatchObject({ name: 'lumen-server', product: 'celestory-server' })
   })
 
   it('says it takes blob uploads', async () => {
