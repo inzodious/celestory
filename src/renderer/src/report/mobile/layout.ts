@@ -361,3 +361,46 @@ function depthZ(page: PageDocument, v: VisualDocument, stop: string): number {
   }
   return chain.reduce((acc, z) => acc * 1e4 + z / 1000, 0)
 }
+
+/** Widest view (CSS px) that reads the phone layout instead of the web layout. */
+export const PHONE_MAX_VIEW_WIDTH = 600
+
+/** True when at least one visual of the page is placed on the phone canvas. */
+export function hasMobileLayout(page: PageDocument | undefined): boolean {
+  return !!page && page.visuals.some((v) => isPlaced(v))
+}
+
+const phonePages = new WeakMap<PageDocument, PageDocument>()
+
+/**
+ * The page as a phone reads it: a 320-unit-wide page as tall as its content, holding only the placed
+ * visuals at their mobile.json rects with their mobile formatting overrides. A placed group keeps its
+ * children, scaled with it (ScaleMode-like). Visual names are unchanged, so selection, cross-filtering
+ * and write-back address the same visuals as the web layout.
+ *
+ * Approximation: Power BI's mobile apps lay visuals out on their own grid; this keeps the authored
+ * rects as they are and fits the canvas to the view width.
+ */
+export function phonePage(page: PageDocument): PageDocument {
+  const hit = phonePages.get(page)
+  if (hit) return hit
+  const visuals: VisualDocument[] = []
+  let bottom = 0
+  for (const v of placedVisuals(page)) {
+    const m = mobileRect(v)!
+    bottom = Math.max(bottom, m.y + m.height)
+    const json = mobileVisualJson(v)
+    visuals.push({ name: v.name, json: { ...json, position: { ...(json.position ?? {}), x: m.x, y: m.y, z: m.z, width: m.width, height: m.height, tabOrder: m.z } } })
+    if (!isGroup(v)) continue
+    const desk = positionOf(v)
+    const sx = desk.width > 0 ? m.width / desk.width : 1
+    const sy = desk.height > 0 ? m.height / desk.height : 1
+    for (const d of descendantsOf(page, v.name)) {
+      const r = positionOf(d)
+      visuals.push({ name: d.name, json: { ...d.json, position: { ...(d.json.position ?? {}), x: tidy(r.x * sx), y: tidy(r.y * sy), width: tidy(r.width * sx), height: tidy(r.height * sy) } } })
+    }
+  }
+  const out: PageDocument = { ...page, json: { ...page.json, width: MOBILE_WIDTH, height: Math.max(MOBILE_GRID_MAJOR, tidy(bottom)) }, visuals }
+  phonePages.set(page, out)
+  return out
+}

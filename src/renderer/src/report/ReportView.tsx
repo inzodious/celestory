@@ -19,7 +19,7 @@ import { findPage, orderedPages, pageInfo } from './pbir'
 import { navigatePage } from './runtime'
 import { installPageSnapshots } from './motion/pageTransition'
 import { canSignalReady } from '../app/readiness'
-import { LayoutSwitcher, MobileLayoutView, isMobileLayoutOn, useMobileLayout, useMobileRouteParam } from './mobile'
+import { LayoutSwitcher, MobileLayoutView, PHONE_MAX_VIEW_WIDTH, hasMobileLayout, isMobileLayoutOn, phonePage, useMobileLayout, useMobileRouteParam } from './mobile'
 
 const MARGIN = 16
 
@@ -93,10 +93,15 @@ export function ReportView({ showTabs = true }: ReportViewProps = {}) {
     return () => ro.disconnect()
   }, [report, page?.name, mobileOn])
 
-  const info = page ? pageInfo(page) : undefined
-  const vAlign = pageVerticalAlignment(page)
+  // Reading view on a phone-width screen: the page's phone layout (View ▸ Mobile layout), fitted to the width and
+  // scrolled vertically. Pages without a phone layout keep the web layout.
+  const phone = !editMode && !mobileOn && viewport.width > 0 && viewport.width <= PHONE_MAX_VIEW_WIDTH && hasMobileLayout(page)
+  const shown = phone && page ? phonePage(page) : page
+  const info = shown ? pageInfo(shown) : undefined
+  const vAlign = phone ? 'Top' : pageVerticalAlignment(page)
   const mode = pageView ?? displayOptionMode(page)
-  const scale = info && viewport.width ? (zoom ?? computeScale(mode, info, viewport)) : 0
+  const scale = info && viewport.width ? (phone ? viewport.width / info.width : (zoom ?? computeScale(mode, info, viewport))) : 0
+  const margin = phone ? 0 : MARGIN
   useEffect(() => {
     if (scale > 0) useApp.getState().setCanvasScale(scale)
   }, [scale])
@@ -158,7 +163,7 @@ export function ReportView({ showTabs = true }: ReportViewProps = {}) {
 
   if (!project) return <EmptyState title="No report open" detail="Open a .pbix, .pbit or PBIP project to see its report pages." />
   if (!report) return <EmptyState title="This project has no report" detail="Only a semantic model was opened. Use the Data, Model or DAX query views." />
-  if (!page || !info) return <EmptyState title="This report has no pages" />
+  if (!page || !shown || !info) return <EmptyState title="This report has no pages" />
   if (mobileOn)
     return (
       <div className="wbi-report">
@@ -174,7 +179,8 @@ export function ReportView({ showTabs = true }: ReportViewProps = {}) {
   return (
     <div className="wbi-report">
       <div
-        className="wbi-viewport"
+        className={phone ? 'wbi-viewport wbi-viewport--phone' : 'wbi-viewport'}
+        data-layout={phone ? 'phone' : 'web'}
         ref={viewportRef}
         style={wp.style}
         onPointerLeave={clearTooltip}
@@ -206,20 +212,20 @@ export function ReportView({ showTabs = true }: ReportViewProps = {}) {
           <div
             className="wbi-canvas-center"
             style={{
-              minWidth: info.width * scale + MARGIN * 2,
+              minWidth: info.width * scale + margin * 2,
               // Canvas settings ▸ Vertical alignment: Middle centers the page in the view when there is room
-              minHeight: vAlign === 'Middle' ? Math.max(viewport.height, info.height * scale + MARGIN * 2) : info.height * scale + MARGIN * 2,
+              minHeight: vAlign === 'Middle' ? Math.max(viewport.height, info.height * scale + margin * 2) : info.height * scale + margin * 2,
               alignItems: vAlign === 'Middle' ? 'center' : undefined,
-              padding: MARGIN
+              padding: margin
             }}
           >
             <div className="wbi-page-shadow">
               <PageCanvas
                 // keyed by project too: reopening a file whose pages have the same names must remount the canvas
                 // (fresh visual state + readiness re-signalled for the new document)
-                key={`${project?.id}:${page.name}`}
+                key={`${project?.id}:${page.name}:${phone ? 'phone' : 'web'}`}
                 report={report}
-                page={page}
+                page={shown}
                 scale={scale}
                 mode={editMode ? 'edit' : 'view'}
                 interactive
@@ -232,7 +238,7 @@ export function ReportView({ showTabs = true }: ReportViewProps = {}) {
         ) : null}
       </div>
       {showTabs ? <PageTabs report={report} editing={editMode} /> : null}
-      <LayoutSwitcher />
+      {phone ? null : <LayoutSwitcher />}
       <TooltipLayer />
       <ContextMenuLayer editing={editMode} />
     </div>

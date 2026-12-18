@@ -64,6 +64,8 @@ export function pageJson(id, page, name) {
  * sampleData: the report draws samples on empty visuals (templates); off for the live dashboards.
  * motion: the report's Celestory_Motion settings (src/core/report/motion.ts), e.g. { transition: 'slide', stagger: 40 }.
  */
+const MOBILE_SCHEMA = 'https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainerMobileState/2.3.0/schema.json'
+
 export function writeReport(design, rp, { sampleData = false, motion } = {}) {
   const seed = design.id
   write(join(rp, 'definition.pbir'), json({ $schema: 'https://developer.microsoft.com/json-schemas/fabric/item/report/definitionProperties/2.0.0/schema.json', version: '4.0', datasetReference: { byPath: { path: `../${design.name}.SemanticModel` } } }))
@@ -120,6 +122,11 @@ export function writeReport(design, rp, { sampleData = false, motion } = {}) {
         v.position.tabOrder = z
       }
       z += 1000
+      // phone layout: `v.mobile` ({ position, objects?, visualContainerObjects? }) is the visual's mobile.json
+      if (v.mobile) {
+        write(join(rp, 'definition', 'pages', pid, 'visuals', v.name, 'mobile.json'), json({ $schema: MOBILE_SCHEMA, ...v.mobile }))
+        delete v.mobile
+      }
       write(join(rp, 'definition', 'pages', pid, 'visuals', v.name, 'visual.json'), json(v))
     }
   })

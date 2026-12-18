@@ -138,3 +138,13 @@
 /* format painter armed: brush cursor over the page */
 .wbi-page-outer.painting .wbi-page, .wbi-page-outer.painting .wbi-vc { cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'><path d='M3 2h11v4H3z' fill='%23fff' stroke='%23252423'/><path d='M14 4h2v4H9v3' fill='none' stroke='%23252423'/><rect x='8' y='11' width='2' height='7' fill='%23252423'/></svg>") 9 18, copy; }
 .wbi-vh-help-text { white-space: pre-wrap; font-size: 12px; max-width: 260px; }
+
+/* Reading view on a phone: the phone layout fills the width, so the page needs no gutter or shadow, and the page tabs become thumb-sized. */
+.wbi-viewport--phone { overflow-x: hidden; }
+.wbi-viewport--phone .wbi-page-shadow { box-shadow: none; }
+@media (max-width: 600px) {
+  .wbi-tabs { flex-basis: 46px; height: 46px; font-size: 13px; }
+  .wbi-tabs-nav { display: none; }
+  .wbi-tabs-scroll { padding-left: 0; }
+  .wbi-tab { flex: 1 0 auto; justify-content: center; padding: 0 14px; }
+}

@@ -12,6 +12,7 @@ import { useMobileLayout } from './state'
 export { MobileLayoutView } from './MobileLayoutView'
 export { useMobileLayout, isMobileLayoutOn } from './state'
 export * as mobileLayout from './layout'
+export { PHONE_MAX_VIEW_WIDTH, hasMobileLayout, phonePage } from './layout'
 
 /** View ribbon ▸ "Mobile" group (PBI: View ▸ Mobile ▸ Mobile layout). */
 export function MobileRibbonGroup() {

@@ -10,6 +10,7 @@ import {
   clearMobile,
   defaultMobileSize,
   groupChildrenRects,
+  hasMobileLayout,
   isPlaced,
   mobileCanvasHeight,
   mobileRect,
@@ -17,6 +18,7 @@ import {
   moveMobileBy,
   moveMobileRect,
   pageVisualItems,
+  phonePage,
   placedVisuals,
   removeFromMobile,
   reorderMobile,
@@ -231,5 +233,38 @@ describe('mobile layout persistence', () => {
     expect(files['definition/pages/p1/visuals/kpi1/mobile.json']).toBeUndefined()
     removeFromMobile(p, ['chart'])
     expect(pbirToFiles(report)['definition/pages/p1/visuals/chart/mobile.json']).toBeUndefined()
+  })
+})
+
+describe('phone reading view', () => {
+  it('a page without placed visuals has no phone layout', () => {
+    expect(hasMobileLayout(page())).toBe(false)
+    expect(hasMobileLayout(undefined)).toBe(false)
+  })
+
+  it('keeps only placed visuals, at their mobile rects, on a 320-wide page as tall as its content', () => {
+    const p = page()
+    p.visuals[0]!.mobile = { position: { x: 0, y: 10, z: 2000, width: 160, height: 80 } }
+    p.visuals[4]!.mobile = { position: { x: 0, y: 100, z: 1000, width: 320, height: 300 }, objects: { grid: [{ properties: { rowPadding: 2 } }] } }
+    expect(hasMobileLayout(p)).toBe(true)
+    const phone = phonePage(p)
+    expect(phone.name).toBe('p1')
+    expect(phone.json.width).toBe(MOBILE_WIDTH)
+    expect(phone.json.height).toBe(400)
+    expect(phone.visuals.map((v) => v.name)).toEqual(['table', 'kpi1'])
+    expect(phone.visuals[1]!.json.position).toMatchObject({ x: 0, y: 10, width: 160, height: 80, z: 2000 })
+    expect(phone.visuals[0]!.json.visual.objects.grid).toEqual([{ properties: { rowPadding: 2 } }])
+    expect(p.visuals[4]!.json.position).toMatchObject({ x: 660, y: 120, width: 600, height: 300 })
+    expect(phonePage(p)).toBe(phone)
+  })
+
+  it('scales the children of a placed group with it', () => {
+    const p = page()
+    p.visuals.push({ name: 'g', json: { name: 'g', position: { x: 100, y: 100, z: 0, width: 400, height: 200, tabOrder: 0 }, visualGroup: { displayName: 'g' } }, mobile: { position: { x: 0, y: 0, z: 0, width: 200, height: 100 } } } as any)
+    p.visuals.push({ name: 'child', json: { name: 'child', parentGroupName: 'g', position: { x: 40, y: 20, z: 0, width: 100, height: 60, tabOrder: 0 }, visual: { visualType: 'card' } } } as any)
+    const phone = phonePage(p)
+    expect(phone.visuals.map((v) => v.name)).toEqual(['g', 'child'])
+    expect(phone.visuals[1]!.json.position).toMatchObject({ x: 20, y: 10, width: 50, height: 30 })
+    expect(phone.visuals[1]!.json.parentGroupName).toBe('g')
   })
 })
