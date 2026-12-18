@@ -408,7 +408,7 @@ const NOT_EDITS: Record<string, Record<string, string>> = {
   mobileLayout: {
     snap: 'pure number', mobileRect: 'read-only', isPlaced: 'read-only', pageVisualItems: 'read-only', placedVisuals: 'read-only',
     mobileCanvasHeight: 'read-only', defaultMobileSize: 'read-only', clampMobile: 'pure rect', resizeMobile: 'pure rect',
-    moveMobileRect: 'pure rect', mobileVisualJson: 'read-only view of a visual', groupChildrenRects: 'read-only',
+    moveMobileRect: 'pure rect', mobileVisualJson: 'read-only view of a visual', groupChildrenRects: 'read-only', hasMobileLayout: 'read-only', phonePage: 'read-only projection of a page',
     MOBILE_GRID: 'constant', MOBILE_WIDTH: 'constant', MOBILE_MIN: 'constant'
   },
   mobileFormat: { mobileOverrides: 'read-only', mobileTarget: 'builds a pane target whose writes go through mutateReport (seed / bag audited)', mobileFormatVisual: 'read-only' },
