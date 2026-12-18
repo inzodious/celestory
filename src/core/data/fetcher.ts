@@ -145,6 +145,11 @@ function connectorError(req: DataRequest, e: unknown): MError {
       label = 'Amazon S3'
       path = `s3://${req.bucket}/${req.kind === 's3-list' ? req.prefix : req.key}`
       break
+    case 'gsheets-meta':
+    case 'gsheets-values':
+      label = 'Google Sheets'
+      path = `https://docs.google.com/spreadsheets/d/${req.spreadsheetId}`
+      break
   }
   const text = msg.startsWith(`${label}:`) ? msg : `${label}: ${msg}`
   return new MError(notFound ? 'DataSource.NotFound' : 'DataSource.Error', text, path)
@@ -258,7 +263,9 @@ export function createFetcher(host: RefreshHost): DataFetcher {
       case 'firestore-collections':
       case 'firestore-query':
       case 's3-list':
-      case 's3-object': {
+      case 's3-object':
+      case 'gsheets-meta':
+      case 'gsheets-values': {
         if (!host.connectors.request) throw new MError('DataSource.Error', 'This connector needs the Celestory desktop app (no connector host is available).')
         try {
           return await host.connectors.request(req)

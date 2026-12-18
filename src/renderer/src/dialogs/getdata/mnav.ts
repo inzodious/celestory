@@ -12,7 +12,7 @@ import { DataCache, runWithData } from '@core/m/driver.ts'
 import { evaluateQuery } from '@core/m/engine.ts'
 import { Lazy, MBinary, MDate, MDateTime, MDateTimeZone, MList, MRecord, MTable, MTime, type Cell, type MType, type MValue } from '@core/m/values.ts'
 import { refreshHost } from '../../views/powerquery/credentials'
-import { letExpr, mIdent, mString } from './mcode'
+import { letExpr, mIdent, mString, mTypeOf, type MColumn } from './mcode'
 import type { ParsedTable } from './parsers'
 import type { NavItem } from './readers'
 
@@ -191,6 +191,32 @@ export async function firestoreItems(t: FirestoreTarget, collectionGroup?: strin
   const names = await evalM(`Table.Column(${src}, "Name")`, (v) => (v as MList).values().map(String))
   for (const n of names) items.push(mItem({ id: n, label: n, kind: 'table', group: 'Collections', tableName: n, m: navM(src, [[n, `Source{[Name=${mString(n)}]}[Data]`]]) }))
   return items
+}
+
+// ---------------------------------------------------------------------------------------------
+// Google Sheets
+
+/** The query Power BI's navigator writes for a sheet: navigation, promoted headers, detected types. */
+export function gsheetsM(url: string, name: string, kind: 'Table' | 'DefinedName', cols: MColumn[]): string {
+  const nav = `${name}_${kind}`
+  const steps: Array<[string, string]> = [
+    ['Source', `GoogleSheets.Contents(${mString(url)})`],
+    [nav, `Source{[name=${mString(name)},ItemKind=${mString(kind)}]}[Data]`],
+    ['Promoted Headers', `Table.PromoteHeaders(${mIdent(nav)}, [PromoteAllScalars=true])`]
+  ]
+  if (cols.length) steps.push(['Changed Type', `Table.TransformColumnTypes(#"Promoted Headers",{${cols.map((c) => `{${mString(c.name)}, ${mTypeOf(c.type, { dateOnly: c.dateOnly })}}`).join(', ')}})`])
+  return letExpr(steps)
+}
+
+export async function gsheetsItems(url: string): Promise<NavItem[]> {
+  const src = `GoogleSheets.Contents(${mString(url)})`
+  const list = await evalM(`Table.SelectColumns(${src}, {"name", "ItemKind"})`, (v) =>
+    asTable(v).rows.map((r) => ({ name: String(force(r[0]!)), kind: String(force(r[1]!)) as 'Table' | 'DefinedName' }))
+  )
+  return list.map((it) => {
+    const item = mItem({ id: `${it.kind}:${it.name}`, label: it.name, kind: it.kind === 'Table' ? 'sheet' : 'table', group: it.kind === 'Table' ? 'Sheets' : 'Named ranges', tableName: it.name, m: gsheetsM(url, it.name, it.kind, []) })
+    return { ...item, m: (cols: MColumn[]) => gsheetsM(url, it.name, it.kind, cols) }
+  })
 }
 
 // ---------------------------------------------------------------------------------------------

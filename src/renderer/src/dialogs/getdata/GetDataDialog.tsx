@@ -24,7 +24,8 @@ import {
   ServerRegular,
   DatabaseStack16Regular,
   BranchForkRegular,
-  BoxRegular
+  BoxRegular,
+  TableRegular,
 } from '@fluentui/react-icons'
 import { basename } from '@core/io/fs'
 import { Button, Dropdown, Modal, Radio, SearchBox, Spinner, TextField } from '../../app/ui'
@@ -42,6 +43,7 @@ import {
   DbConnectDialog,
   DuckDbConnectDialog,
   FirestoreConnectDialog,
+  GoogleSheetsConnectDialog,
   GraphQLConnectDialog,
   LakehouseConnectDialog,
   ODataConnectDialog,
@@ -83,6 +85,7 @@ export const SOURCES: SourceDef[] = [
   { id: 'azuresql', label: 'Azure SQL database', category: 'Azure', icon: <CloudDatabaseRegular fontSize={20} /> },
   { id: 'synapse', label: 'Azure Synapse Analytics SQL', category: 'Azure', icon: <CloudDatabaseRegular fontSize={20} /> },
   { id: 'sharepointlist', label: 'SharePoint Online list', category: 'Online Services', icon: <ListRegular fontSize={20} />, disabled: true },
+  { id: 'gsheets', label: 'Google Sheets', category: 'Online Services', icon: <TableRegular fontSize={20} /> },
   { id: 'firestore', label: 'Google Firestore', category: 'Online Services', icon: <CloudRegular fontSize={20} /> },
   { id: 's3', label: 'Amazon S3 / S3-compatible storage', category: 'Online Services', icon: <BoxRegular fontSize={20} /> },
   { id: 'web', label: 'Web', category: 'Other', icon: <GlobeRegular fontSize={20} /> },
@@ -103,8 +106,8 @@ const FILE_FILTERS: Record<string, { name: string; extensions: string[] }[]> = {
 const SQL_SOURCES = new Set(['sql', 'fabricsql', 'fabricwh', 'azuresql', 'synapse'])
 
 /** Connectors with their own connection dialog (./ConnectorDialogs). */
-type ConnectorDialog = 'postgresql' | 'mysql' | 'duckdb' | 'firestore' | 's3' | 'lakehouse' | 'share' | 'odata' | 'graphql' | 'rest'
-const CONNECTOR_DIALOGS = new Set<string>(['postgresql', 'mysql', 'duckdb', 'firestore', 's3', 'lakehouse', 'share', 'odata', 'graphql', 'rest'])
+type ConnectorDialog = 'postgresql' | 'mysql' | 'duckdb' | 'firestore' | 'gsheets' | 's3' | 'lakehouse' | 'share' | 'odata' | 'graphql' | 'rest'
+const CONNECTOR_DIALOGS = new Set<string>(['postgresql', 'mysql', 'duckdb', 'firestore', 'gsheets', 's3', 'lakehouse', 'share', 'odata', 'graphql', 'rest'])
 
 type Step = { kind: 'pick' } | { kind: 'sql'; source: string } | { kind: 'web' } | { kind: 'connector'; id: ConnectorDialog } | { kind: 'nav'; title: string; items: NavItem[]; sql?: SqlTarget }
 
@@ -235,6 +238,8 @@ export function GetDataDialog({ source: sourceProp, onClose }: { source?: string
         return <DuckDbConnectDialog {...props} />
       case 'firestore':
         return <FirestoreConnectDialog {...props} />
+      case 'gsheets':
+        return <GoogleSheetsConnectDialog {...props} />
       case 's3':
         return <S3ConnectDialog {...props} />
       case 'lakehouse':

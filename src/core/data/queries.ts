@@ -9,6 +9,7 @@
 import type { NamedExpressionDef, SemanticModel, TableDef } from '../model/types'
 import { parseExpression } from '../m/parser.ts'
 import type { Expr } from '../m/ast.ts'
+import { spreadsheetIdOf } from '../m/lib/gsheets.ts'
 
 export type QueryKind = 'table' | 'parameter' | 'function' | 'query'
 
@@ -141,6 +142,7 @@ export type DataSourceRef =
   | { kind: 'sqlite'; path: string }
   | { kind: 'duckdb'; path: string }
   | { kind: 'firestore'; project: string }
+  | { kind: 'gsheets'; spreadsheetId: string }
   | { kind: 's3'; bucket?: string; endpoint?: string }
   | { kind: 'lakehouse'; path: string }
 
@@ -163,6 +165,8 @@ export function dataSourceKey(s: DataSourceRef): string {
       return `${s.kind}:${s.path}`
     case 'firestore':
       return `firestore:${s.project}`
+    case 'gsheets':
+      return `gsheets:${s.spreadsheetId}`
     case 's3':
       return `s3:${(s.endpoint || 'aws').toLowerCase().replace(/\/+$/, '')}${s.bucket ? `;${s.bucket}` : ''}`
     default:
@@ -189,6 +193,8 @@ export function dataSourceLabel(s: DataSourceRef): string {
       return s.path
     case 'firestore':
       return s.project
+    case 'gsheets':
+      return `https://docs.google.com/spreadsheets/d/${s.spreadsheetId}`
     case 's3':
       return `${s.endpoint || 'Amazon S3'}${s.bucket ? `/${s.bucket}` : ''}`
     default:
@@ -221,6 +227,10 @@ const SOURCE_FUNCS: Record<string, (args: string[]) => DataSourceRef | null> = {
   'DuckDB.Database': (a) => (a[0] ? { kind: 'duckdb', path: a[0] } : null),
   'Firestore.Collections': (a) => (a[0] ? { kind: 'firestore', project: a[0] } : null),
   'Firestore.Query': (a) => (a[0] ? { kind: 'firestore', project: a[0] } : null),
+  'GoogleSheets.Contents': (a) => {
+    const id = a[0] ? spreadsheetIdOf(a[0]) : null
+    return id ? { kind: 'gsheets', spreadsheetId: id } : null
+  },
   'AmazonS3.Contents': (a) => (a[0] ? { kind: 's3', bucket: a[0].replace(/^s3:\/\//i, '').replace(/\/.*$/, '') } : null),
   'Lakehouse.Folder': (a) => (a[0] ? (/^s3:\/\//i.test(a[0]) ? { kind: 's3', bucket: a[0].slice(5).split('/')[0] } : { kind: 'lakehouse', path: a[0] }) : null),
   'DeltaLake.Table': (a) => (a[0] && /^s3:\/\//i.test(a[0]) ? { kind: 's3', bucket: a[0].slice(5).split('/')[0] } : a[0] ? { kind: 'folder', path: a[0] } : null)

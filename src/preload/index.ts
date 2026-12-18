@@ -57,6 +57,7 @@ const host: WbiHost = {
     clearCredentials: (t) => invoke('conn:clearCredentials', t),
     cancel: (id) => invoke('conn:cancel', id),
     request: (r) => invoke('conn:request', r),
+    sheetsWrite: (r) => invoke('conn:sheetsWrite', r),
     credentials: {
       status: () => invoke('cred:status'),
       list: () => invoke('cred:list'),

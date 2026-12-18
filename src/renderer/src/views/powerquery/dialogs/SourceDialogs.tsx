@@ -53,6 +53,7 @@ export function sourceIcon(s: DataSourceRef, size = 20) {
     case 'odata':
       return <GlobeRegular fontSize={size} />
     case 'firestore':
+    case 'gsheets':
     case 's3':
       return <CloudRegular fontSize={size} />
     default:
@@ -234,6 +235,8 @@ function testRequest(source: DataSourceRef, auth: CredentialAuth): Parameters<No
       return { kind: 'db-items', driver: source.kind, server: source.path, database: '' }
     case 'firestore':
       return { kind: 'firestore-collections', project: source.project, database: '(default)' }
+    case 'gsheets':
+      return { kind: 'gsheets-meta', spreadsheetId: source.spreadsheetId }
     case 's3':
       return source.bucket ? { kind: 's3-list', bucket: source.bucket, prefix: '', recursive: false, endpoint: source.endpoint, forcePathStyle: source.endpoint ? true : undefined } : null
     case 'web':

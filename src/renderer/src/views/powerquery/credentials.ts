@@ -205,6 +205,8 @@ export function sourceFromKey(key: string): DataSourceRef {
       return { kind, url: rest }
     case 'firestore':
       return { kind: 'firestore', project: rest }
+    case 'gsheets':
+      return { kind: 'gsheets', spreadsheetId: rest }
     case 's3':
       return { kind: 's3', ...(a && a !== 'aws' ? { endpoint: a } : {}), ...(b ? { bucket: b } : {}) }
     default:
@@ -246,6 +248,13 @@ export function authKindsFor(source: DataSourceRef): Array<{ id: CredentialKind;
         { id: 'google-adc', label: 'Application default credentials', description: 'The account of `gcloud auth application-default login` on this machine.' },
         { id: 'oauth2', label: 'Google account (sign in)', description: 'Sign in through your browser with an OAuth client ID of type "Desktop app" from your Google Cloud project.' },
         { id: 'google-api-key', label: 'API key', description: 'A Firebase web API key (only reads what your security rules allow without sign-in).' }
+      ]
+    case 'gsheets':
+      return [
+        { id: 'google-service-account', label: 'Service account key', description: 'A service account JSON key from the Google Cloud console (IAM ▸ Service accounts ▸ Keys), with the Google Sheets API enabled. Share the spreadsheet with the service account\'s email address.' },
+        { id: 'oauth2', label: 'Google account (sign in)', description: 'Sign in through your browser with an OAuth client ID of type "Desktop app" from your Google Cloud project (Google Sheets API enabled).' },
+        { id: 'google-adc', label: 'Application default credentials', description: 'The account of `gcloud auth application-default login --scopes=https://www.googleapis.com/auth/spreadsheets,https://www.googleapis.com/auth/cloud-platform` on this machine.' },
+        { id: 'google-api-key', label: 'API key', description: 'A Google Cloud API key: reads spreadsheets shared as "Anyone with the link" only, and cannot write back.' }
       ]
     case 's3':
       return [

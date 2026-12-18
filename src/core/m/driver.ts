@@ -50,6 +50,10 @@ export function describeRequest(r: DataRequest): string {
       return `s3://${r.bucket}/${r.prefix}`;
     case "s3-object":
       return `s3://${r.bucket}/${r.key}`;
+    case "gsheets-meta":
+      return `Google Sheets ${r.spreadsheetId}`;
+    case "gsheets-values":
+      return `Google Sheets ${r.spreadsheetId} ${r.range}`;
     default:
       return r.kind;
   }
