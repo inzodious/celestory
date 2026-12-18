@@ -75,6 +75,7 @@ export function workerOptions(env) {
     maxBytes: 100 * 1024 * 1024,
     secureCookies: true,
     trustProxy: false,
+    googleServiceAccount: env.CELESTORY_SERVER_GOOGLE_SERVICE_ACCOUNT || undefined,
     google: {
       clientId: env.CELESTORY_SERVER_GOOGLE_CLIENT_ID,
       clientSecret: env.CELESTORY_SERVER_GOOGLE_CLIENT_SECRET,

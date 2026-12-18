@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /** Celestory Server entry point: configuration from the environment (see README.md). */
-import { chownSync, lstatSync, mkdirSync, readdirSync } from 'node:fs'
+import { chownSync, lstatSync, mkdirSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createCelestoryServer, VERSION } from './server.mjs'
 import { parseAllowed } from './auth.mjs'
@@ -44,6 +44,7 @@ try {
       publicUrl: env.CELESTORY_SERVER_PUBLIC_URL,
       allowed: parseAllowed(env.CELESTORY_SERVER_ALLOWED_EMAILS)
     },
+    googleServiceAccount: env.CELESTORY_SERVER_GOOGLE_SERVICE_ACCOUNT || (env.CELESTORY_SERVER_GOOGLE_SERVICE_ACCOUNT_FILE ? readFileSync(env.CELESTORY_SERVER_GOOGLE_SERVICE_ACCOUNT_FILE, 'utf8') : undefined),
     trustProxy: { true: true, on: true, false: false, off: false }[(env.CELESTORY_SERVER_TRUST_PROXY || '').toLowerCase()] ?? 'auto'
   })
   server.listen(port, () => console.log(`Celestory Server ${VERSION} listening on port ${port}`))

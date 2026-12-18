@@ -25,11 +25,45 @@ import { createAuth } from './auth.mjs'
 import { createAdmin } from './admin.mjs'
 import { homePage, readPreviews, collectionsPage, collectionPage, detailPage, passwordPage, paletteIndex } from './home.mjs'
 import { cardPage, esc as uiEsc, ICON, THEMES } from './ui.mjs'
+import { readGrid, readMeta as readSheetMeta, serviceAccountFetch, SheetsError, validSpreadsheetId, writeCell } from './sheets.mjs'
 
-export const VERSION = '1.2.0'
+export const VERSION = '1.3.0'
 const SLUG = /^[a-z0-9][a-z0-9-]{0,62}$/
 const COOKIE_DAYS = 30
 const HASH = /^[0-9a-f]{64}$/
+// service account sign-ins outlive one request (a Worker builds the handler per request)
+const sheetAccounts = new Map()
+function sheetsFetchFor(json, fetchImpl) {
+  if (!json) return null
+  const key = String(json)
+  if (!sheetAccounts.has(key)) sheetAccounts.set(key, serviceAccountFetch(key, fetchImpl ? { fetch: fetchImpl } : {}))
+  return sheetAccounts.get(key)
+}
+const sheetReads = new Map()
+const sheetWrites = new Map()
+const READ_CACHE_MS = 2000
+const WRITES_PER_MINUTE = 60
+
+const str = (v, max) => (typeof v === 'string' && v && v.length <= max ? v : null)
+
+/** The manifest's `live` section, checked: what a published dashboard may read from and write to Google Sheets. */
+export function sanitizeLive(live) {
+  if (!live || typeof live !== 'object') return undefined
+  const tables = (Array.isArray(live.tables) ? live.tables : []).map((t) => str(t, 200)).filter(Boolean).slice(0, 50)
+  const sheets = (Array.isArray(live.sheets) ? live.sheets : [])
+    .filter((x) => validSpreadsheetId(x?.spreadsheetId))
+    .slice(0, 20)
+    .map((x) => ({ spreadsheetId: x.spreadsheetId, ranges: (Array.isArray(x.ranges) ? x.ranges : []).map((r) => str(r, 300)).filter(Boolean).slice(0, 50) }))
+  const writeBack = (Array.isArray(live.writeBack) ? live.writeBack : [])
+    .filter((w) => validSpreadsheetId(w?.spreadsheetId) && sheets.some((x) => x.spreadsheetId === w.spreadsheetId) && str(w.sheet, 300) && str(w.keyColumn, 300))
+    .slice(0, 50)
+    .map((w) => ({ spreadsheetId: w.spreadsheetId, sheet: w.sheet, keyColumn: w.keyColumn, columns: (Array.isArray(w.columns) ? w.columns : []).map((c) => str(c, 300)).filter(Boolean).slice(0, 50) }))
+    .filter((w) => w.columns.length)
+  if (!tables.length || !sheets.length) return undefined
+  const seconds = Math.round(Number(live.refreshSeconds))
+  return { tables, sheets, writeBack, refreshSeconds: Number.isFinite(seconds) ? Math.min(3600, Math.max(5, seconds)) : 10 }
+}
+
 const sha256Hex = (data) => createHash('sha256').update(data).digest('hex')
 // lumen-publish.json: sites published by Lumen, Celestory's former name
 const manifestName = (files) => (files.has('celestory-publish.json') ? 'celestory-publish.json' : files.has('lumen-publish.json') ? 'lumen-publish.json' : null)
@@ -133,6 +167,7 @@ export function createHandler(opts) {
   const now = opts.now ?? (() => Date.now())
   const trustProxy = opts.trustProxy ?? 'auto'
   const google = opts.google ?? {}
+  const sheetsFetch = sheetsFetchFor(opts.googleServiceAccount, opts.fetch)
   if (token && String(token).length < 16) throw new Error('CELESTORY_SERVER_TOKEN must be at least 16 characters.')
   if (!token && !(google.clientId && google.clientSecret && google.publicUrl))
     throw new Error('Set up Google sign-in (CELESTORY_SERVER_GOOGLE_CLIENT_ID, CELESTORY_SERVER_GOOGLE_CLIENT_SECRET, CELESTORY_SERVER_PUBLIC_URL) or CELESTORY_SERVER_TOKEN.')
@@ -286,7 +321,8 @@ export function createHandler(opts) {
       else if (prev?.access?.mode === 'password' && prev.access.hash) access = prev.access
       else return json(res, 400, { error: 'Give a password for a password-protected dashboard.' })
     }
-    const meta = { slug, title: String(manifest.title || slug).slice(0, 200), publishedAt: new Date(now()).toISOString(), pages: Array.isArray(manifest.pages) ? manifest.pages.slice(0, 200) : [], previews: readPreviews(manifest, files), bytes: 0, access, ...(prev?.custom ? { custom: prev.custom } : {}) }
+    const live = sanitizeLive(manifest.live)
+    const meta = { slug, title: String(manifest.title || slug).slice(0, 200), publishedAt: new Date(now()).toISOString(), pages: Array.isArray(manifest.pages) ? manifest.pages.slice(0, 200) : [], previews: readPreviews(manifest, files), bytes: 0, access, ...(live ? { live } : {}), ...(prev?.custom ? { custom: prev.custom } : {}) }
     // the store writes the files next to the live copy and swaps, so viewers never see half a dashboard
     await store.putSite(slug, files, meta)
     return json(res, prev ? 200 : 201, publicMeta(meta))
@@ -353,6 +389,7 @@ export function createHandler(opts) {
       if (rest === '' || rest === 'index.html') return send(res, 200, loginPage(slug, displayMeta(meta).title, '', req), { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' })
       return json(res, 401, { error: 'Sign in to this dashboard first.' })
     }
+    if (rest.startsWith('api/sheets/')) return sheetsRoute(req, res, meta, rest)
     const rel = rest === '' ? 'index.html' : rest
     if (!isSafePath(rel)) return send(res, 400, 'Bad path')
     let data = await store.readSiteFile(meta, rel)
@@ -370,6 +407,65 @@ export function createHandler(opts) {
       'content-length': String(data.length),
       'cache-control': meta.access?.mode === 'password' || meta.access?.mode === 'users' ? 'private, no-cache' : immutable ? 'public, max-age=31536000, immutable' : 'no-cache'
     })
+  }
+
+  /**
+   * Google Sheets for a live dashboard, with the server's service account (the visitor already passed the
+   * dashboard's access check):
+   *   GET  /d/<slug>/api/sheets/<id>[?range=<range>]   the spreadsheet's sheets, or a range's grid (declared ranges only)
+   *   POST /d/<slug>/api/sheets/<id>/write             { sheet, keyColumn, key, column, value }: one checkbox cell
+   * Writing needs a signed-in, approved Google account, a same-origin request, and a column the dashboard declared.
+   */
+  async function sheetsRoute(req, res, meta, rest) {
+    const m = /^api\/sheets\/([^/]+)(\/write)?$/.exec(rest)
+    const noStore = { 'cache-control': 'no-store' }
+    const fail = (status, error) => json(res, status, { error }, noStore)
+    if (!m || !validSpreadsheetId(m[1])) return fail(404, 'Unknown spreadsheet route.')
+    const id = m[1]
+    const declared = meta.live?.sheets?.find((x) => x.spreadsheetId === id)
+    if (!declared) return fail(404, 'This dashboard does not read that spreadsheet.')
+    if (!sheetsFetch) return fail(503, 'This server has no Google service account (CELESTORY_SERVER_GOOGLE_SERVICE_ACCOUNT), so it cannot read Google Sheets.')
+    try {
+      if (!m[2]) {
+        if (req.method !== 'GET' && req.method !== 'HEAD') return fail(405, 'Use GET.')
+        const range = new URL(req.url ?? '/', 'http://x').searchParams.get('range')
+        if (range !== null && !declared.ranges.includes(range)) return fail(403, 'This dashboard does not read that range.')
+        const key = `${id}|${range ?? ''}`
+        const hit = sheetReads.get(key)
+        if (hit && now() - hit.at < READ_CACHE_MS) return json(res, 200, hit.body, noStore)
+        const body = range === null ? await readSheetMeta(sheetsFetch, id) : await readGrid(sheetsFetch, id, range)
+        sheetReads.set(key, { at: now(), body })
+        if (sheetReads.size > 200) sheetReads.delete(sheetReads.keys().next().value)
+        return json(res, 200, body, noStore)
+      }
+      if (req.method !== 'POST') return fail(405, 'Use POST.')
+      const user = auth.currentUser(req)
+      if (!user) return fail(401, auth.enabled ? 'Sign in with Google, with an approved account, to make changes.' : 'Changes need Google sign-in on this server.')
+      const origin = req.headers.origin
+      const host = req.headers['x-forwarded-host'] ?? req.headers.host
+      if (!origin || !host || new URL(origin).host !== String(host)) return fail(403, 'Changes must come from the dashboard itself.')
+      if (!String(req.headers['content-type'] ?? '').startsWith('application/json')) return fail(415, 'Send JSON.')
+      let body
+      try {
+        body = JSON.parse((await readBody(req, 16 * 1024)).toString('utf8'))
+      } catch {
+        return fail(400, 'The request is not valid JSON.')
+      }
+      const target = meta.live.writeBack?.find((w) => w.spreadsheetId === id && w.sheet === body?.sheet && w.keyColumn === body?.keyColumn && w.columns.includes(body?.column))
+      if (!target) return fail(403, 'This dashboard does not write to that column.')
+      if (typeof body.value !== 'boolean') return fail(400, 'Only true or false can be written back.')
+      if (!['string', 'number', 'boolean'].includes(typeof body.key) || String(body.key).length > 2000) return fail(400, 'The row key is missing.')
+      const who = String(user.email ?? '').toLowerCase()
+      const recent = (sheetWrites.get(who) ?? []).filter((t) => now() - t < 60_000)
+      if (recent.length >= WRITES_PER_MINUTE) return fail(429, 'Too many changes in a minute. Wait a moment and try again.')
+      sheetWrites.set(who, [...recent, now()])
+      const out = await writeCell(sheetsFetch, { spreadsheetId: id, sheet: target.sheet, keyColumn: target.keyColumn, key: body.key, column: body.column, value: body.value })
+      for (const k of [...sheetReads.keys()]) if (k.startsWith(`${id}|`)) sheetReads.delete(k)
+      return json(res, 200, { ...out, by: who }, noStore)
+    } catch (e) {
+      const status = e instanceof SheetsError ? e.status : 502
+      return fail(status, e?.message ?? String(e))
+    }
   }
 
   /** Dashboards a home-page visitor may see listed: approved-accounts-only ones only when signed in. */
@@ -409,7 +505,7 @@ export function createHandler(opts) {
   async function handle(req, res) {
     const url = new URL(req.url ?? '/', 'http://localhost')
     const path = decodeURIComponent(url.pathname)
-    if (path === '/api/health') return json(res, 200, { ok: true, name: 'celestory-server', version: VERSION, signIn: auth.enabled ? 'google' : 'token', upload: store.blobs ? 'blobs' : 'zip' })
+    if (path === '/api/health') return json(res, 200, { ok: true, name: 'celestory-server', version: VERSION, signIn: auth.enabled ? 'google' : 'token', upload: store.blobs ? 'blobs' : 'zip', sheets: !!sheetsFetch })
     if (await auth.handle(req, res, path, url, { send, readBody, render: (title, body, o = {}) => (o.admin ? admin.page(req, { title, body, ...o }) : cardPage({ ...chrome(req), title, body, icon: o.icon ?? 'info' })) })) return
     if (path === '/api/public/dashboards') {
       // for other sites (a portfolio): public, listed dashboards with their embed addresses
