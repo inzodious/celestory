@@ -129,3 +129,38 @@ body,
     display: none;
   }
 }
+
+.lv-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  white-space: nowrap;
+  background: #f3f2f1;
+  color: #323130;
+}
+.lv-live__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #a19f9d;
+}
+.lv-live--live .lv-live__dot {
+  background: #107c10;
+  box-shadow: 0 0 0 3px rgba(16, 124, 16, 0.18);
+}
+.lv-live--error {
+  background: #fde7e9;
+  color: #a4262c;
+}
+.lv-live--error .lv-live__dot {
+  background: #d13438;
+}
+@media (max-width: 640px) {
+  .lv-live span:last-child {
+    display: none;
+  }
+}

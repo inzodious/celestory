@@ -129,6 +129,7 @@ export function sampleContext(ctx: VisualHostContext, engine: QueryEngine): Visu
     setSlicerFilter: noop,
     slicerFilter: undefined,
     slicerCleared: false,
-    updateVisual: noop
+    updateVisual: noop,
+    actions: { ...ctx.actions, writeBack: undefined }
   }
 }

@@ -83,6 +83,11 @@ export interface VisualActions {
   openUrl(url: string): void
   /** clear all slicers on the page */
   clearAllSlicers(): void
+  /**
+   * Write a checkbox of a table visual back to its Google Sheet (report/writeBack.ts). Absent where nothing may be
+   * written (sample data, the gallery, tooltips): the visual then shows plain True / False.
+   */
+  writeBack?(queryRef: string, key: Scalar, value: boolean): void
 }
 
 export interface ReportInfo {
