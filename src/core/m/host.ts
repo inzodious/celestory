@@ -125,11 +125,33 @@ export type DataRequest =
   | { kind: "s3-list"; bucket: string; prefix: string; recursive: boolean; endpoint?: string; region?: string; forcePathStyle?: boolean }
   | { kind: "s3-object"; bucket: string; key: string; endpoint?: string; region?: string; forcePathStyle?: boolean }
   | { kind: "http"; url: string; method: string; headers: Record<string, string>; body?: string }
+  /** Google Sheets: the spreadsheet's sheets and named ranges (Sheets API `spreadsheets.get` without grid data). */
+  | { kind: "gsheets-meta"; spreadsheetId: string }
+  /** Google Sheets: the cells of a range (a sheet title or a named range): Sheets API `spreadsheets.get` grid data. */
+  | { kind: "gsheets-values"; spreadsheetId: string; range: string }
   /** `path` (not part of the cache key) helps in-process hosts identify the source. */
   | { kind: "decode"; format: "xlsx" | "parquet"; key: string; bytes: Uint8Array; path?: string }
   /** Only in-process hosts (tests, sync hosts) answer these. */
   | { kind: "lakehouse-contents" }
   | { kind: "sharepoint-files"; url: string };
+
+/** `gsheets-meta` answer: the fields of the Sheets API's Spreadsheet resource that the connector reads. */
+export interface GSheetsMeta {
+  properties?: { title?: string };
+  sheets?: { properties?: { sheetId?: number; title?: string; hidden?: boolean; sheetType?: string } }[];
+  namedRanges?: { namedRangeId?: string; name?: string }[];
+}
+
+/** A cell of `gsheets-values`: the Sheets API CellData fields the connector reads. */
+export interface GSheetsCell {
+  effectiveValue?: { numberValue?: number; stringValue?: string; boolValue?: boolean; errorValue?: { type?: string; message?: string } };
+  effectiveFormat?: { numberFormat?: { type?: string } };
+}
+
+/** `gsheets-values` answer: the grid of the range, as the Sheets API returns it (rows from the range's first row). */
+export interface GSheetsGrid {
+  sheets?: { data?: { rowData?: { values?: GSheetsCell[] }[] }[] }[];
+}
 
 export type DbDriver = "postgresql" | "mysql" | "sqlite" | "duckdb";
 
@@ -176,6 +198,8 @@ export interface DataAnswers {
   /** paths are `s3://bucket/key` (folders end without a slash; `isFolder` marks them) */
   "s3-list": HostFileEntry[];
   "s3-object": Uint8Array;
+  "gsheets-meta": GSheetsMeta;
+  "gsheets-values": GSheetsGrid;
 }
 
 export interface MHost {

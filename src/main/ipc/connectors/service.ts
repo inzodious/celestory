@@ -8,10 +8,11 @@
  */
 import { GoogleAuth } from 'google-auth-library'
 import { credentialKeysOf, dataSourceLabel, type DataSourceRef } from '../../../core/data/queries'
-import type { CredentialAuth, CredentialInfo, CredentialInput, ConnectorRequest, HttpRequest, HttpResponse, MountRequest, ShareInfo } from '../../../shared/host'
+import type { CredentialAuth, CredentialInfo, CredentialInput, ConnectorRequest, HttpRequest, HttpResponse, MountRequest, ShareInfo, SheetsWriteRequest, SheetsWriteResult } from '../../../shared/host'
 import { ConnectorError, credentialsRequired } from './common'
 import type { CredentialEntry, CredentialStore } from './credstore'
 import { firestoreCollections, firestoreQuery, type Authorize, type FirestoreTarget } from './firestore'
+import { readGrid, readMeta, SHEETS_SCOPE, writeCell, type AuthFetch } from '../../../../server/sheets.mjs'
 import { closeMysqlPools, mysqlDatabases, mysqlItems, mysqlQuery } from './mysql'
 import { authorizationCodeFlow, clientCredentials, refreshAccessToken, type OAuthConfig } from './oauth'
 import { closePgPools, pgDatabases, pgItems, pgQuery } from './pg'
@@ -49,10 +50,16 @@ export function sourceOfRequest(req: ConnectorRequest): DataSourceRef {
     case 's3-list':
     case 's3-object':
       return { kind: 's3', bucket: req.bucket, endpoint: req.endpoint }
+    case 'gsheets-meta':
+    case 'gsheets-values':
+      return { kind: 'gsheets', spreadsheetId: req.spreadsheetId }
   }
 }
 
-const LABELS: Record<string, string> = { postgresql: 'PostgreSQL', mysql: 'MySQL', firestore: 'Firestore', s3: 'Amazon S3' }
+const LABELS: Record<string, string> = { postgresql: 'PostgreSQL', mysql: 'MySQL', firestore: 'Firestore', s3: 'Amazon S3', gsheets: 'Google Sheets' }
+
+/** The OAuth scope a Google credential is used with, from its data source key. */
+const googleScope = (key: string): string => (key.startsWith('gsheets:') ? SHEETS_SCOPE : FIRESTORE_SCOPE)
 
 export function createConnectorService(opts: ConnectorServiceOptions) {
   const { store } = opts
@@ -69,14 +76,14 @@ export function createConnectorService(opts: ConnectorServiceOptions) {
     return e
   }
 
-  function oauthConfig(a: CredentialAuth, google = false): OAuthConfig {
+  function oauthConfig(a: CredentialAuth, google: false | string = false): OAuthConfig {
     const tokenUrl = a.tokenUrl || (google ? GOOGLE_TOKEN_URL : '')
     if (!tokenUrl || !a.clientId) throw new ConnectorError('The OAuth credential needs a token URL and a client ID (Data source settings ▸ Edit Permissions).', 'credentials')
-    return { authUrl: a.authUrl || (google ? GOOGLE_AUTH_URL : undefined), tokenUrl, clientId: a.clientId, clientSecret: a.clientSecret, scope: a.scope || (google ? FIRESTORE_SCOPE : undefined) }
+    return { authUrl: a.authUrl || (google ? GOOGLE_AUTH_URL : undefined), tokenUrl, clientId: a.clientId, clientSecret: a.clientSecret, scope: a.scope || (google ? google : undefined) }
   }
 
   /** A valid OAuth access token for a stored credential (refreshing / re-requesting it when expired). */
-  async function oauthToken(e: CredentialEntry, google = false): Promise<string> {
+  async function oauthToken(e: CredentialEntry, google: false | string = false): Promise<string> {
     const a = e.auth
     if (a.accessToken && (!a.expiresAt || a.expiresAt > Date.now() + 60_000)) return a.accessToken
     const cfg = oauthConfig(a, google)
@@ -89,10 +96,15 @@ export function createConnectorService(opts: ConnectorServiceOptions) {
   }
 
   function firestoreAuthorize(req: { project: string; emulator?: string }): Authorize {
+    // the emulator accepts the "owner" token, which bypasses security rules
+    if (req.emulator) return async () => ({ headers: { authorization: 'Bearer owner' } })
+    return googleAuthorize({ kind: 'firestore', project: req.project }, FIRESTORE_SCOPE, 'Firestore')
+  }
+
+  /** Request headers (and query parameters) for a Google API, from the source's stored Google credential. */
+  function googleAuthorize(source: DataSourceRef, scope: string, label: string): Authorize {
     return async (): Promise<{ headers: Record<string, string>; query?: Record<string, string> }> => {
-      // the emulator accepts the "owner" token, which bypasses security rules
-      if (req.emulator) return { headers: { authorization: 'Bearer owner' } }
-      const e = required({ kind: 'firestore', project: req.project })
+      const e = required(source)
       const a = e.auth
       switch (a.kind) {
         case 'google-service-account':
@@ -107,7 +119,7 @@ export function createConnectorService(opts: ConnectorServiceOptions) {
                 throw new ConnectorError('The service account key isn\'t valid JSON (paste the whole key file downloaded from the Google Cloud console).', 'credentials')
               }
             }
-            g = new GoogleAuth({ credentials, scopes: [FIRESTORE_SCOPE] })
+            g = new GoogleAuth({ credentials, scopes: [scope] })
             googleClients.set(e.key, g)
           }
           try {
@@ -120,7 +132,7 @@ export function createConnectorService(opts: ConnectorServiceOptions) {
           }
         }
         case 'oauth2':
-          return { headers: { authorization: `Bearer ${await oauthToken(e, true)}` } }
+          return { headers: { authorization: `Bearer ${await oauthToken(e, scope)}` } }
         case 'google-api-key':
           return { headers: {}, query: { key: a.apiKey ?? '' } }
         case 'bearer':
@@ -128,8 +140,19 @@ export function createConnectorService(opts: ConnectorServiceOptions) {
         case 'anonymous':
           return { headers: {} }
         default:
-          throw new ConnectorError(`The credential type '${a.kind}' can't be used with Firestore.`, 'credentials')
+          throw new ConnectorError(`The credential type '${a.kind}' can't be used with ${label}.`, 'credentials')
       }
+    }
+  }
+
+  /** A fetch that sends the spreadsheet's Google credential. */
+  function sheetsFetch(spreadsheetId: string): AuthFetch {
+    const authorize = googleAuthorize({ kind: 'gsheets', spreadsheetId }, SHEETS_SCOPE, 'Google Sheets')
+    return async (url, init = {}) => {
+      const { headers, query } = await authorize()
+      const u = new URL(url)
+      for (const [k, v] of Object.entries(query ?? {})) u.searchParams.set(k, v)
+      return fetch(u, { ...init, headers: { ...((init.headers as Record<string, string>) ?? {}), ...headers }, signal: init.signal ?? AbortSignal.timeout(60_000) })
     }
   }
 
@@ -176,7 +199,18 @@ export function createConnectorService(opts: ConnectorServiceOptions) {
         return s3List(s3Target(req), req.prefix, req.recursive)
       case 's3-object':
         return s3Get(s3Target(req), req.key)
+      case 'gsheets-meta':
+        return readMeta(sheetsFetch(req.spreadsheetId), req.spreadsheetId)
+      case 'gsheets-values':
+        return readGrid(sheetsFetch(req.spreadsheetId), req.spreadsheetId, req.range)
     }
+  }
+
+  /** Google Sheets write-back with the spreadsheet's stored credential (an API key can only read). */
+  async function sheetsWrite(req: SheetsWriteRequest): Promise<SheetsWriteResult> {
+    const e = required({ kind: 'gsheets', spreadsheetId: req.spreadsheetId })
+    if (e.auth.kind === 'google-api-key' || e.auth.kind === 'anonymous') throw new ConnectorError('An API key can only read a spreadsheet. Sign in with a Google account or a service account to write back (Data source settings ▸ Edit Permissions).', 'credentials')
+    return writeCell(sheetsFetch(req.spreadsheetId), req)
   }
 
   /** Web.Contents with the stored credential of the longest matching URL prefix. */
@@ -233,6 +267,11 @@ export function createConnectorService(opts: ConnectorServiceOptions) {
         const ids = (await request({ kind: 'firestore-collections', project: req.project, database: req.database, emulator: req.emulator })) as string[]
         return { ok: true, message: `Connected: ${ids.length} collection${ids.length === 1 ? '' : 's'}.` }
       }
+      if (req.kind === 'gsheets-meta' || req.kind === 'gsheets-values') {
+        const meta = (await request({ kind: 'gsheets-meta', spreadsheetId: req.spreadsheetId })) as { properties?: { title?: string }; sheets?: unknown[] }
+        const n = meta.sheets?.length ?? 0
+        return { ok: true, message: `Connected to '${meta.properties?.title ?? req.spreadsheetId}': ${n} sheet${n === 1 ? '' : 's'}.` }
+      }
       const list = await s3List(s3Target(req), req.kind === 's3-list' ? req.prefix : '', false)
       return { ok: true, message: `Connected: ${list.length} item${list.length === 1 ? '' : 's'} at the top level of '${req.bucket}'.` }
     } catch (e) {
@@ -242,6 +281,7 @@ export function createConnectorService(opts: ConnectorServiceOptions) {
 
   return {
     request,
+    sheetsWrite,
     http,
     test,
     credentials: {
@@ -259,7 +299,7 @@ export function createConnectorService(opts: ConnectorServiceOptions) {
       async signIn(key: string): Promise<CredentialInfo> {
         const e = store.get(key)
         if (!e || e.auth.kind !== 'oauth2') throw new ConnectorError('Save an OAuth 2.0 credential for this source first.', 'credentials')
-        const google = key.startsWith('firestore:')
+        const google = key.startsWith('firestore:') || key.startsWith('gsheets:') ? googleScope(key) : false
         const cfg = oauthConfig(e.auth, google)
         const t = e.auth.grant === 'client-credentials' ? await clientCredentials(cfg) : await authorizationCodeFlow(cfg, opts.openExternal)
         store.update(key, { accessToken: t.accessToken, refreshToken: t.refreshToken, expiresAt: t.expiresAt })

@@ -9,11 +9,12 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { ArrowClockwiseRegular, FolderRegular, ServerRegular } from '@fluentui/react-icons'
 import type { CredentialAuth, ShareInfo } from '@shared/host'
-import { dataSourceKey, type DataSourceRef } from '@core/data/queries'
+import { dataSourceKey, dataSourceLabel, type DataSourceRef } from '@core/data/queries'
+import { spreadsheetIdOf } from '@core/m/lib/gsheets.ts'
 import { Button, Checkbox, Dropdown, Modal, Radio, Spinner, TextField, cx } from '../../app/ui'
 import { credentialOf, saveCredential, signInCredential } from '../../views/powerquery/credentials'
 import { DataSourceSettings } from '../../views/powerquery/dialogs/SourceDialogs'
-import { dbItems, firestoreItems, folderUrlItems, graphqlM, lakehouseItems, mItem, odataItems, restM, s3Items, type DbKind, type Paging } from './mnav'
+import { dbItems, firestoreItems, gsheetsItems, folderUrlItems, graphqlM, lakehouseItems, mItem, odataItems, restM, s3Items, type DbKind, type Paging } from './mnav'
 import type { NavItem } from './readers'
 import './getdata.css'
 
@@ -251,6 +252,99 @@ export function FirestoreConnectDialog({ onConnected, onBack, onCancel }: { onCo
       <TextField label="Collection group (optional)" value={group} onChange={setGroup} placeholder="orders — every collection named so, at any depth" />
       <div className="wbi-dlg-help">
         Documents become rows: nested maps are flattened to <code>field.sub</code> columns, arrays stay lists (Transform data ▸ Expand to New Rows), timestamps are UTC. Filters on fields and Keep Top Rows are sent to Firestore.
+      </div>
+    </ConnectModal>
+  )
+}
+
+// ---------------------------------------------------------------------------------------------
+// Google Sheets
+
+type GsAuth = 'google-service-account' | 'oauth2' | 'google-adc' | 'google-api-key'
+
+export function GoogleSheetsConnectDialog({ onConnected, onBack, onCancel }: { onConnected: Connected; onBack(): void; onCancel(): void }) {
+  const [url, setUrl] = useState('')
+  const [auth, setAuth] = useState<GsAuth>('google-service-account')
+  const [json, setJson] = useState('')
+  const [clientId, setClientId] = useState('')
+  const [clientSecret, setClientSecret] = useState('')
+  const [apiKey, setApiKey] = useState('')
+  const r = useRunner()
+  const id = spreadsheetIdOf(url)
+  const source: DataSourceRef | null = id ? { kind: 'gsheets', spreadsheetId: id } : null
+  const stored = source ? credentialOf(source) : undefined
+  const has = (field: string) => !!stored?.secrets.includes(field) && stored.auth.kind === auth
+  const keep = !!stored && stored.auth.kind === auth
+  const ok =
+    !!id &&
+    (auth === 'google-service-account' ? !!json.trim() || has('serviceAccountJson') : auth === 'oauth2' ? !!clientId.trim() || stored?.auth.kind === 'oauth2' : auth === 'google-api-key' ? !!apiKey.trim() || has('apiKey') : true)
+  let email = ''
+  try {
+    email = json.trim() ? String((JSON.parse(json) as { client_email?: string }).client_email ?? '') : ''
+  } catch {
+    email = ''
+  }
+  const loadKey = async () => {
+    const p = await window.wbi.dialog.openFile({ title: 'Service account key', filters: [{ name: 'JSON key files', extensions: ['json'] }] })
+    if (p?.[0]) setJson(await window.wbi.fs.readText(p[0]))
+  }
+  const go = () =>
+    r.run('Connecting…', async () => {
+      if (!source || !id) return
+      const key = dataSourceKey(source)
+      const fresh = auth === 'google-service-account' ? !!json.trim() : auth === 'oauth2' ? !!clientId.trim() || !!clientSecret : auth === 'google-api-key' ? !!apiKey.trim() : !keep
+      if (fresh || !keep) {
+        const a: CredentialAuth =
+          auth === 'google-service-account'
+            ? { kind: auth, serviceAccountJson: secret(json.trim()) }
+            : auth === 'oauth2'
+              ? { kind: 'oauth2', grant: 'authorization-code', clientId: clientId.trim() || stored?.auth.clientId, clientSecret: secret(clientSecret) }
+              : auth === 'google-api-key'
+                ? { kind: auth, apiKey: secret(apiKey.trim()) }
+                : { kind: 'google-adc' }
+        const info = await saveCredential({ key, label: dataSourceLabel(source), auth: a })
+        if (auth === 'oauth2' && !info.secrets.includes('refreshToken')) await signInCredential(key)
+      }
+      const items = await gsheetsItems(`https://docs.google.com/spreadsheets/d/${id}/edit`)
+      if (!items.length) throw new Error('The spreadsheet has no sheets you can read.')
+      onConnected('Google Sheets', items)
+    })
+  return (
+    <ConnectModal title="Google Sheets" busy={r.busy} error={r.error} ok={ok} onOk={() => void go()} onBack={onBack} onCancel={onCancel} width={600}>
+      <TextField label="Google Sheets URL" value={url} onChange={setUrl} autoFocus placeholder="https://docs.google.com/spreadsheets/d/…" hint={url.trim() && !id ? 'Paste the address of the spreadsheet as it shows in your browser.' : undefined} />
+      <Dropdown
+        label="Authentication"
+        value={auth}
+        onChange={(v) => setAuth(v as GsAuth)}
+        options={[
+          { value: 'google-service-account', label: 'Service account key (JSON)' },
+          { value: 'oauth2', label: 'Google account (sign in with your browser)' },
+          { value: 'google-adc', label: 'Application default credentials (gcloud)' },
+          { value: 'google-api-key', label: 'API key (link-shared spreadsheets, read only)' }
+        ]}
+      />
+      {auth === 'google-service-account' && (
+        <>
+          <TextField label="Service account key" multiline rows={4} value={json} onChange={setJson} placeholder='{ "type": "service_account", … }' hint={has('serviceAccountJson') ? 'Saved — leave empty to keep it.' : undefined} />
+          <Button style={{ alignSelf: 'flex-start' }} onClick={() => void loadKey()}>
+            Load key file…
+          </Button>
+          <div className="wbi-dlg-help">Share the spreadsheet with {email ? <b>{email}</b> : 'the service account\'s email address'} (Editor, for write-back). Publishing to a Celestory Server uses the server's own service account.</div>
+        </>
+      )}
+      {auth === 'oauth2' && (
+        <>
+          <div className="wbi-dlg-grid2">
+            <TextField label="OAuth client ID" value={clientId} onChange={setClientId} placeholder={stored?.auth.clientId ?? 'xxxx.apps.googleusercontent.com'} />
+            <TextField label="Client secret" type="password" value={clientSecret} onChange={setClientSecret} hint={has('clientSecret') ? 'Saved — leave empty to keep it.' : undefined} />
+          </div>
+          <div className="wbi-dlg-help">Create an OAuth client of type “Desktop app” in a Google Cloud project with the Google Sheets API enabled. Your browser opens to sign in.</div>
+        </>
+      )}
+      {auth === 'google-adc' && <div className="wbi-dlg-help">Uses `gcloud auth application-default login` on this computer, signed in with the Google Sheets scope.</div>}
+      {auth === 'google-api-key' && <TextField label="API key" type="password" value={apiKey} onChange={setApiKey} hint={has('apiKey') ? 'Saved — leave empty to keep it.' : 'Reads spreadsheets shared with “Anyone with the link” only.'} />}
+      <div className="wbi-dlg-help">
+        Each sheet loads like Power BI's Google Sheets connector: the first row becomes the headers, empty cells are blank text, and dates keep their format. Checkbox columns load as True / False and can be written back from a table visual.
       </div>
     </ConnectModal>
   )

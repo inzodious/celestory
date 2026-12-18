@@ -21,14 +21,15 @@ const DONE_PAGE = (ok: boolean, text: string) =>
 export async function connectCelestoryServer(rawUrl: string, openExternal: (url: string) => Promise<void> | void, opts: { fetch?: typeof fetch; timeoutMs?: number; computerName?: string } = {}): Promise<CelestoryConnectResult> {
   const base = celestoryServerBase(rawUrl)
   const doFetch = opts.fetch ?? fetch
-  let health: { name?: string; signIn?: string } = {}
+  let health: { name?: string; product?: string; signIn?: string } = {}
   try {
     health = (await (await doFetch(`${base}/api/health`)).json()) as typeof health
   } catch {
     throw new PublishError(`Celestory could not reach ${base}. Check the address.`)
   }
-  if (health.name === 'lumen-server') throw new PublishError(`${base} runs Lumen Server, from before the rename to Celestory. Update it to Celestory Server (server/README.md in the Celestory repository) and try again.`)
-  if (health.name !== 'celestory-server') throw new PublishError(`${base} answers, but it is not a Celestory Server.`)
+  const celestory = health.name === 'celestory-server' || health.product === 'celestory-server'
+  if (!celestory && health.name === 'lumen-server') throw new PublishError(`${base} runs Lumen Server, from before the rename to Celestory. Update it to Celestory Server (server/README.md in the Celestory repository) and try again.`)
+  if (!celestory) throw new PublishError(`${base} answers, but it is not a Celestory Server.`)
   if (health.signIn !== 'google') throw new PublishError('This server does not have Google sign-in set up. Paste its server token instead.')
 
   const state = randomBytes(16).toString('base64url')

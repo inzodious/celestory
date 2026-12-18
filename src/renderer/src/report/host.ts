@@ -15,6 +15,7 @@ import { cachedEngine } from './cachedEngine'
 import { meteredEngine, meters, newMeter } from './perf'
 import { useShell } from '../app/shellState'
 import { resolveImageUrl } from './images'
+import { writeCheckbox } from './writeBack'
 import { bookmarkList, drillthroughFields, findPage, findVisual, orderedPages, pageInfo, savedSlicerFilter } from './pbir'
 import {
   applyBookmark,
@@ -207,7 +208,8 @@ export function useVisualHost(env: HostEnv, visualName: string, filters: SQFilte
       back: () => goBack(),
       drillthrough: (target, identity) => drillthrough(pageName, target, identity, filters),
       openUrl: (u) => openUrl(u),
-      clearAllSlicers: () => clearAllSlicers(pageName)
+      clearAllSlicers: () => clearAllSlicers(pageName),
+      writeBack: (queryRef, key, value) => void writeCheckbox(pageName, visualName, queryRef, key, value)
     }
     const ctx: VisualHostContext = {
       engine: eng,

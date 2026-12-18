@@ -6,6 +6,7 @@ import { installEvaluate, installExtra } from "./extra.ts";
 import { installFolding } from "./fold.ts";
 import { installSources } from "./sources.ts";
 import { installConnectors } from "./connectors.ts";
+import { installGoogleSheets } from "./gsheets.ts";
 import { installTable } from "./table.ts";
 import { installText } from "./text.ts";
 import { Library, type LibContext } from "./util.ts";
@@ -128,6 +129,7 @@ export function createLibrary(ctx: LibContext): { entries: Map<string, Cell>; un
   installTable(lib);
   installSources(lib);
   installConnectors(lib);
+  installGoogleSheets(lib);
   installExtra(lib);
   installEvaluate(
     lib,

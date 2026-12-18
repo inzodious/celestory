@@ -3,6 +3,10 @@
  * the server has no dependencies. Every path is checked so nothing can be written outside the target folder.
  */
 import { inflateRawSync } from 'node:zlib'
+import { Buffer } from 'node:buffer'
+
+// workerd's zlib refuses maxOutputLength ("Memory limit exceeded"); a Worker's own memory limit bounds a zip bomb there
+const LIMIT_OUTPUT = !(typeof navigator !== 'undefined' && navigator.userAgent === 'Cloudflare-Workers')
 
 const EOCD = 0x06054b50
 const CENTRAL = 0x02014b50
@@ -52,7 +56,7 @@ export function readZip(buf, maxBytes = 512 * 1024 * 1024) {
     const raw = buf.subarray(start, start + csize)
     let data
     if (method === 0) data = Buffer.from(raw)
-    else if (method === 8) data = inflateRawSync(raw, { maxOutputLength: Math.max(usize, 1) })
+    else if (method === 8) data = inflateRawSync(raw, LIMIT_OUTPUT ? { maxOutputLength: Math.max(usize, 1) } : undefined)
     else throw new Error(`Unsupported zip compression method ${method}`)
     if (data.length !== usize) throw new Error(`Corrupt zip entry: ${name}`)
     files.set(name, data)

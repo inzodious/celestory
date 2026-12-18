@@ -13,6 +13,10 @@ import type { CellModel } from './cellModel'
 import { copyToClipboard, copyValueText, isCopyKey, toTsv } from './copy'
 import { SPARKLINE_DEFAULT_WIDTH } from './sparklineModel'
 import { LOAD_MORE_THRESHOLD, ROW_WINDOW } from './windowQuery'
+import { setWriteBack, writeBackOf, writeBackProblem } from '@core/report/writeBack'
+import type { Scalar } from '@core/model/data'
+import { useApp } from '../../state/store'
+import { pendingKey, usePendingWrites } from '../../report/writeBack'
 
 /** Power BI auto-sizes columns from the first 50 rows (and headers) — Learn: "Auto-size behavior". */
 export const AUTOSIZE_SAMPLE_ROWS = 50
@@ -32,6 +36,9 @@ export function TableVisual({ visual, width, height, ctx }: VisualProps) {
   const lastCell = useRef<{ row: number; col: number } | null>(null)
   const f = model.format
   const valuePx = ptToPx(f.values.font.size)
+  // Celestory_WriteBack: True / False columns of a Google Sheets table drawn as checkboxes that write to the sheet
+  const writeBack = useMemo(() => writeBackOf(json), [json])
+  const pending = usePendingWrites((s) => s.pending)
   const headerPx = ptToPx(f.header.font.size)
 
   // Layout ▸ Column width: `available` is the viewport without the vertical scrollbar (reported by the grid)
@@ -101,6 +108,51 @@ export function TableVisual({ visual, width, height, ctx }: VisualProps) {
   }
   const outline = (o: Parameters<typeof outlineBorders>[0]) => outlineBorders(o, f.grid.outlineColor, f.grid.outlineWeight)
 
+  const canWrite = !!ctx.actions.writeBack && !!writeBack && typeof window !== 'undefined' && !!(window as { wbi?: typeof window.wbi }).wbi?.connectors?.sheetsWrite
+  const keyIndex = writeBack?.key ? model.columns.findIndex((c) => c.queryRef === writeBack.key) : -1
+  const writeEntries = (ci: number): ContextMenuEntry[] => {
+    const c = model.columns[ci]
+    const info = c.proj.info
+    if (!editable || info.kind !== 'column' || !info.table || !info.property) return []
+    const sheetModel = useApp.getState().project?.model
+    if (!sheetModel) return []
+    const table = info.table
+    const problem = writeBackProblem(sheetModel, table, info.property)
+    const tableOk = !problem || !/not loaded from Google Sheets|named range|not in the model/.test(problem)
+    if (!tableOk) return []
+    const cfg = writeBack ?? { columns: [] }
+    const on = cfg.columns.includes(c.queryRef)
+    const sameTable = (ref: string) => {
+      const p = model.columns.find((x) => x.queryRef === ref)?.proj.info
+      return p?.kind === 'column' && p.table === table
+    }
+    const firstKey = () => model.columns.find((x) => x.queryRef !== c.queryRef && x.proj.info.kind === 'column' && x.proj.info.table === table && x.dataType !== 'boolean')?.queryRef
+    return [
+      {
+        label: 'Write back to Google Sheets',
+        items: [
+          {
+            label: 'Checkbox column',
+            checked: on,
+            disabled: !on && !!problem,
+            onClick: () =>
+              ctx.updateVisual((j) => {
+                const cur = writeBackOf(j) ?? { columns: [] }
+                const columns = on ? cur.columns.filter((x) => x !== c.queryRef) : [...cur.columns, c.queryRef]
+                setWriteBack(j, { key: cur.key && sameTable(cur.key) ? cur.key : firstKey(), columns })
+              }, on ? 'Stop writing back' : 'Write back checkbox column')
+          },
+          {
+            label: 'Row key (unique in the sheet)',
+            checked: cfg.key === c.queryRef,
+            disabled: c.dataType === 'boolean' || on,
+            onClick: () => ctx.updateVisual((j) => setWriteBack(j, { key: c.queryRef, columns: (writeBackOf(j)?.columns ?? []).filter(sameTable) }), 'Write-back row key')
+          }
+        ]
+      }
+    ]
+  }
+
   const cellBase = (ci: number, last: boolean): CSSProperties => ({
     position: 'relative',
     flex: `0 0 ${colWidths[ci]}px`,
@@ -141,7 +193,7 @@ export function TableVisual({ visual, width, height, ctx }: VisualProps) {
             onClick={() => onHeaderClick(c)}
             onContextMenu={(e) => {
               e.preventDefault()
-              ctx.showContextMenu({ x: e.clientX, y: e.clientY, target: 'header', value: c.label, selectionText, entries: widthEntries(ci) })
+              ctx.showContextMenu({ x: e.clientX, y: e.clientY, target: 'header', value: c.label, selectionText, entries: [...widthEntries(ci), ...writeEntries(ci)] })
             }}
             title={c.label}
           >
@@ -167,6 +219,9 @@ export function TableVisual({ visual, width, height, ctx }: VisualProps) {
     </div>
   )
 
+  /** the row's value in the write-back key column (null when the key column is not in the visual) */
+  const keyValue = (rowIndex: number): Scalar => (keyIndex >= 0 ? (model.rows[rowIndex]?.[keyIndex]?.value ?? null) : null)
+
   const renderCells = (cells: CellModel[], rowStyle: { color: string; fontStyle: CSSProperties }, isTotal: boolean, rowIndex = -1) =>
     cells.map((cell, ci) => {
       const c = model.columns[ci]
@@ -188,6 +243,17 @@ export function TableVisual({ visual, width, height, ctx }: VisualProps) {
           }
           onMouseLeave={() => ctx.showTooltip(null)}
         >
+          {canWrite && !isTotal && rowIndex >= 0 && writeBack!.columns.includes(c.queryRef) && (typeof cell.value === 'boolean' || cell.value === null) ? (
+            <WriteBackBox
+              checked={pending[pendingKey(visual.name, c.queryRef, keyValue(rowIndex))] ?? cell.value === true}
+              busy={pendingKey(visual.name, c.queryRef, keyValue(rowIndex)) in pending}
+              label={`${c.label}: ${model.rows[rowIndex][keyIndex]?.text ?? ''}`}
+              align={c.align}
+              size={Math.max(12, Math.round(valuePx * 1.05))}
+              queryRef={c.queryRef}
+              onToggle={(v) => ctx.actions.writeBack!(c.queryRef, keyValue(rowIndex), v)}
+            />
+          ) : (
           <CellContent
             cell={cell}
             align={c.align}
@@ -199,6 +265,7 @@ export function TableVisual({ visual, width, height, ctx }: VisualProps) {
             contentWidth={colWidths[ci] - 2 * CELL_PAD_X}
             onOpenUrl={(u) => ctx.actions.openUrl(u)}
           />
+          )}
         </div>
       )
     })
@@ -268,6 +335,52 @@ export function TableVisual({ visual, width, height, ctx }: VisualProps) {
         }}
       />
       {model.truncated ? <TruncatedBadge /> : null}
+    </div>
+  )
+}
+
+/** A write-back checkbox (Power BI draws True / False as text; the box is Celestory's). */
+function WriteBackBox({ checked, busy, label, align, size, queryRef, onToggle }: { checked: boolean; busy: boolean; label: string; align: 'left' | 'center' | 'right'; size: number; queryRef: string; onToggle(value: boolean): void }) {
+  const toggle = (e: { stopPropagation(): void; preventDefault(): void }) => {
+    e.stopPropagation()
+    e.preventDefault()
+    if (!busy) onToggle(!checked)
+  }
+  return (
+    <div style={{ display: 'flex', flex: 1, justifyContent: align === 'right' ? 'flex-end' : align === 'center' ? 'center' : 'flex-start' }}>
+      <span
+        role="checkbox"
+        aria-checked={checked}
+        aria-busy={busy || undefined}
+        aria-label={label}
+        tabIndex={0}
+        data-wbi-writeback={queryRef}
+        title={busy ? 'Saving to the sheet…' : checked ? 'Untick to write False to the sheet' : 'Tick to write True to the sheet'}
+        onClick={toggle}
+        onMouseDown={(e) => e.stopPropagation()}
+        onKeyDown={(e) => (e.key === ' ' || e.key === 'Enter' ? toggle(e) : undefined)}
+        style={{
+          width: size,
+          height: size,
+          borderRadius: 3,
+          boxSizing: 'border-box',
+          border: `1.5px solid ${checked ? '#118DFF' : '#605E5C'}`,
+          background: checked ? '#118DFF' : '#FFFFFF',
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          cursor: busy ? 'progress' : 'pointer',
+          opacity: busy ? 0.55 : 1,
+          transition: 'background 120ms, border-color 120ms',
+          marginTop: 1
+        }}
+      >
+        {checked ? (
+          <svg width={size - 4} height={size - 4} viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        ) : null}
+      </span>
     </div>
   )
 }

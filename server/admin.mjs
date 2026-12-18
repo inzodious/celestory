@@ -13,8 +13,7 @@
  *
  * Changes are kept in meta.json under `custom` (republishing from Celestory keeps them) and in settings.json.
  */
-import { promises as fsp } from 'node:fs'
-import { hashPassword, safeEqual } from './server.mjs'
+import { hashPassword, safeEqual } from './core.mjs'
 import { ICON, THEMES, esc, shell } from './ui.mjs'
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,62}$/
@@ -183,7 +182,7 @@ const SETTINGS_SCRIPT = `
 `
 
 export function createAdmin(ctx) {
-  const { auth, allMeta, readMeta, writeMeta, displayMeta, dir, siteSettings, saveSettings, send, readBody, byPlacement, chrome, paletteIndex } = ctx
+  const { auth, allMeta, readMeta, writeMeta, displayMeta, removeDashboard, siteSettings, saveSettings, send, readBody, byPlacement, chrome, paletteIndex } = ctx
   const base = String(ctx.publicUrl ?? '').replace(/\/+$/, '')
   const html = (res, status, body, extra = {}) => send(res, status, body, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-frame-options': 'DENY', ...extra })
   const csrfField = (req) => `<input type="hidden" name="csrf" value="${esc(auth.csrf(req))}">`
@@ -354,7 +353,7 @@ ${d.access === 'public' && d.embed.enabled ? `<label class="f">Embed code</label
 
   async function remove(req, res, user, slug) {
     await form(req)
-    await fsp.rm(dir(slug), { recursive: true, force: true })
+    await removeDashboard(slug)
     return list(req, res, `Deleted ${slug}`)
   }
 

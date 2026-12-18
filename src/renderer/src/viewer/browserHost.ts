@@ -4,12 +4,20 @@
  */
 const UNAVAILABLE = 'Not available in a published dashboard'
 
+/** What a live dashboard can do through its server (viewer/live.ts): Google Sheets reads and write-back. */
+const connectorOverrides: Record<string, unknown> = {}
+
+export function setBrowserConnectors(c: Record<string, unknown>): void {
+  Object.assign(connectorOverrides, c)
+}
+
 function section(name: string): unknown {
   return new Proxy(
     {},
     {
       get(_t, prop) {
         if (typeof prop !== 'string') return undefined
+        if (name === 'connectors' && prop in connectorOverrides) return connectorOverrides[prop]
         // event subscriptions return an unsubscribe function
         if (/^on[A-Z]/.test(prop)) return () => () => undefined
         if (name === 'app') {

@@ -2,7 +2,7 @@
  * Published dashboard: the report's reading view (page tabs, slicers, cross-filtering, drill, tooltips, bookmarks)
  * in a plain browser, with a slim header in place of the Desktop shell.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowMaximizeRegular,
   ArrowMinimizeRegular,
@@ -22,6 +22,8 @@ import {
   openDashboard,
   type LoadedDashboard,
 } from "./load";
+import { setBrowserConnectors } from "./browserHost";
+import { startLive, useLiveStatus } from "./live";
 
 function safeName(s: string): string {
   return s.replace(/[\\/:*?"<>|]/g, "_").trim() || "data";
@@ -56,6 +58,43 @@ function formatDate(iso: string): string {
       });
 }
 
+function timeOf(ms: number | undefined): string {
+  return ms
+    ? new Date(ms).toLocaleTimeString(undefined, {
+        hour: "numeric",
+        minute: "2-digit",
+      })
+    : "";
+}
+
+/** Live Google Sheets state in the viewer header. */
+function LiveBadge() {
+  const s = useLiveStatus();
+  const label =
+    s.state === "live"
+      ? `Live · updated ${timeOf(s.changedAt ?? s.checkedAt)}`
+      : s.state === "error"
+        ? "Live data paused"
+        : "Connecting to the sheet…";
+  return (
+    <div
+      className={`lv-live lv-live--${s.state}`}
+      role="status"
+      title={
+        s.state === "error"
+          ? s.error
+          : s.checkedAt
+            ? `Google Sheets checked at ${timeOf(s.checkedAt)}`
+            : undefined
+      }
+      data-live-state={s.state}
+    >
+      <span className="lv-live__dot" />
+      <span>{label}</span>
+    </div>
+  );
+}
+
 export function Viewer() {
   const [state, setState] = useState<
     | { kind: "loading"; progress: number }
@@ -63,12 +102,14 @@ export function Viewer() {
     | { kind: "ready"; dashboard: LoadedDashboard }
   >({ kind: "loading", progress: 0 });
   const [fullscreen, setFullscreen] = useState(false);
+  const live = useRef<ReturnType<typeof startLive> | null>(null);
 
   useEffect(() => {
     const release = holdBusy("open");
     let cancelled = false;
+    const url = manifestUrl(window.location);
     loadDashboard(
-      manifestUrl(window.location),
+      url,
       (progress) => !cancelled && setState({ kind: "loading", progress }),
     )
       .then((dashboard) => {
@@ -79,6 +120,11 @@ export function Viewer() {
         app.setView("report");
         app.setExportVisualDataHandler(downloadVisualData);
         document.title = dashboard.manifest.title;
+        if (dashboard.manifest.live)
+          live.current = startLive(dashboard.manifest.live, {
+            base: new URL("./", url).href,
+          });
+        else setBrowserConnectors({ sheetsWrite: undefined });
         setState({ kind: "ready", dashboard });
       })
       .catch((e: unknown) => {
@@ -92,6 +138,8 @@ export function Viewer() {
       .finally(() => releaseAfterPaint(release));
     return () => {
       cancelled = true;
+      live.current?.stop();
+      live.current = null;
     };
   }, []);
 
@@ -125,9 +173,10 @@ export function Viewer() {
   const reset = () => {
     // back to the report as published: saved slicer and filter state, first page
     useInteraction.getState().setFocus(null);
-    void openDashboard(manifest, state.dashboard.bytes).then((project) =>
-      useApp.getState().setProject(project),
-    );
+    void openDashboard(manifest, state.dashboard.bytes).then((project) => {
+      useApp.getState().setProject(project);
+      void live.current?.refresh(true);
+    });
   };
   return (
     <div className={embedded ? "lv-shell lv-shell--embed" : "lv-shell"}>
@@ -139,6 +188,7 @@ export function Viewer() {
           <div className="lv-meta">
             Published {formatDate(manifest.publishedAt)}
           </div>
+          {manifest.live ? <LiveBadge /> : null}
           <div className="lv-spacer" />
           <button
             type="button"

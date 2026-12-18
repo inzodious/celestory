@@ -2,7 +2,7 @@ import { app, ipcMain, safeStorage, type WebContents } from 'electron'
 import { join } from 'node:path'
 import { Connection, Request, type ConnectionConfiguration } from 'tedious'
 import { AzureCliCredential, ChainedTokenCredential, DeviceCodeCredential, InteractiveBrowserCredential, type TokenCredential } from '@azure/identity'
-import type { AuthPrompt, ConnectorRequest, CredentialInput, HttpRequest, MountRequest, SqlAuth, SqlRequest, SqlResult } from '../../shared/host'
+import type { AuthPrompt, ConnectorRequest, CredentialInput, HttpRequest, MountRequest, SqlAuth, SqlRequest, SqlResult, SheetsWriteRequest } from '../../shared/host'
 import { explainSqlError, hostTypeOf, isAzureHost, normalizeSqlValue, parseServer } from '../../core/data/sqlconn'
 import { CredentialStore, type Cipher } from './connectors/credstore'
 import { createConnectorService, type ConnectorService, type TestRequest } from './connectors/service'
@@ -323,6 +323,9 @@ export async function approveRequest(req: ConnectorRequest | TestRequest | { kin
     case 's3-list':
     case 's3-object':
       return access().checkSource(`s3|${req.endpoint ?? 'aws'}|${req.bucket}`, `the bucket ${req.bucket}${req.endpoint ? ` at ${req.endpoint}` : ' on Amazon S3'}`)
+    case 'gsheets-meta':
+    case 'gsheets-values':
+      return access().checkSource(`gsheets|${req.spreadsheetId}`, `the Google Sheets spreadsheet ${req.spreadsheetId}`)
     default:
       return
   }
@@ -361,6 +364,10 @@ export function registerConnectorIpc(): void {
     promptTarget = e.sender
     await approveRequest(req)
     return connectors().request(req)
+  })
+  ipcMain.handle('conn:sheetsWrite', async (_e, req: SheetsWriteRequest) => {
+    await approveRequest({ kind: 'gsheets-meta', spreadsheetId: req.spreadsheetId })
+    return connectors().sheetsWrite(req)
   })
   ipcMain.handle('cred:status', () => connectors().credentials.status())
   ipcMain.handle('cred:list', () => connectors().credentials.list())

@@ -63,7 +63,26 @@ export interface AuthPrompt {
 // Connectors (PostgreSQL, MySQL, SQLite, Firestore, S3, network shares) and the credential store
 
 /** M engine data requests answered by the main-process connectors (see src/core/m/host.ts). */
-export type ConnectorRequest = Extract<DataRequest, { kind: 'db' | 'db-items' | 'db-databases' | 'firestore-collections' | 'firestore-query' | 's3-list' | 's3-object' }>
+export type ConnectorRequest = Extract<DataRequest, { kind: 'db' | 'db-items' | 'db-databases' | 'firestore-collections' | 'firestore-query' | 's3-list' | 's3-object' | 'gsheets-meta' | 'gsheets-values' }>
+
+/**
+ * Write-back of one cell to Google Sheets: the row whose `keyColumn` (a header in the sheet's first row) holds `key`,
+ * column `column` (also a header), set to `value`. Desktop: with the spreadsheet's stored Google credential;
+ * a published dashboard: through its Celestory Server, as the signed-in account.
+ */
+export interface SheetsWriteRequest {
+  spreadsheetId: string
+  sheet: string
+  keyColumn: string
+  key: string | number | boolean
+  column: string
+  value: boolean
+}
+
+export interface SheetsWriteResult {
+  /** A1 address of the cell written ('All Listings'!B4) */
+  cell: string
+}
 
 export type PrivacyLevel = 'None' | 'Public' | 'Organizational' | 'Private'
 
@@ -332,8 +351,10 @@ export interface WbiHost {
     cancel?(cancelId: string): Promise<void>
     /** Forget cached Entra ID credentials / tokens (all, or for one tenant). */
     clearCredentials?(tenantId?: string): Promise<void>
-    /** PostgreSQL / MySQL / SQLite / Firestore / S3 requests of the M engine (credentials from the store). */
+    /** PostgreSQL / MySQL / SQLite / Firestore / S3 / Google Sheets requests of the M engine (credentials from the store). */
     request?(req: ConnectorRequest): Promise<unknown>
+    /** Google Sheets write-back (checkbox columns of tables bound to a sheet). Additive. */
+    sheetsWrite?(req: SheetsWriteRequest): Promise<SheetsWriteResult>
     /** Persistent credential store (encrypted with the OS keyring). */
     credentials?: {
       status(): Promise<CredentialStoreStatus>

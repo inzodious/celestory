@@ -10,13 +10,12 @@
  *
  * Only accounts in the approved list (CELESTORY_SERVER_ALLOWED_EMAILS: addresses, or `@domain` for a whole domain) get a
  * session or a key. Taking an account off the list also stops its keys. Keys are stored as SHA-256 hashes in
- * <data>/keys.json. The ID token comes straight from Google's token endpoint over TLS, so its claims are read without a
+ * keys.json (or the Worker's KV store). The ID token comes straight from Google's token endpoint over TLS, so its claims are read without a
  * signature check (OpenID Connect Core 3.1.3.7).
  */
 import { createHash, createHmac, randomBytes } from 'node:crypto'
-import { promises as fsp, existsSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { esc, page, parseCookies, safeEqual } from './server.mjs'
+import { Buffer } from 'node:buffer'
+import { esc, page, parseCookies, safeEqual } from './core.mjs'
 
 const SESSION_DAYS = 30
 const GOOGLE_AUTH = 'https://accounts.google.com/o/oauth2/v2/auth'
@@ -61,9 +60,8 @@ export function createAuth(opts) {
   const doFetch = opts.fetch ?? ((...a) => fetch(...a))
   const publicUrl = String(opts.publicUrl ?? '').replace(/\/+$/, '')
   const redirectUri = `${publicUrl}/auth/callback`
-  const keysFile = join(opts.dataDir, 'keys.json')
-  let keys = existsSync(keysFile) ? JSON.parse(readFileSync(keysFile, 'utf8')) : []
-  const saveKeys = () => fsp.writeFile(keysFile, JSON.stringify(keys, null, 2), { mode: 0o600 })
+  let keys = Array.isArray(opts.keys) ? opts.keys : []
+  const saveKeys = () => opts.saveKeys(keys)
 
   const mac = (v) => createHmac('sha256', opts.secret).update(v).digest('base64url')
   const secure = (req) => (opts.secureCookies || req.headers['x-forwarded-proto'] === 'https' || publicUrl.startsWith('https:') ? '; Secure' : '')
