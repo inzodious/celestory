@@ -13,7 +13,7 @@ import type { CellModel } from './cellModel'
 import { copyToClipboard, copyValueText, isCopyKey, toTsv } from './copy'
 import { SPARKLINE_DEFAULT_WIDTH } from './sparklineModel'
 import { LOAD_MORE_THRESHOLD, ROW_WINDOW } from './windowQuery'
-import { setWriteBack, writeBackOf, writeBackProblem } from '@core/report/writeBack'
+import { WRITE_BACK_ICONS, setWriteBack, writeBackOf, writeBackProblem, type WriteBackIcon, type WriteBackStyle } from '@core/report/writeBack'
 import type { Scalar } from '@core/model/data'
 import { useApp } from '../../state/store'
 import { pendingKey, usePendingWrites } from '../../report/writeBack'
@@ -139,14 +139,28 @@ export function TableVisual({ visual, width, height, ctx }: VisualProps) {
               ctx.updateVisual((j) => {
                 const cur = writeBackOf(j) ?? { columns: [] }
                 const columns = on ? cur.columns.filter((x) => x !== c.queryRef) : [...cur.columns, c.queryRef]
-                setWriteBack(j, { key: cur.key && sameTable(cur.key) ? cur.key : firstKey(), columns })
+                setWriteBack(j, { key: cur.key && sameTable(cur.key) ? cur.key : firstKey(), columns, styles: cur.styles })
               }, on ? 'Stop writing back' : 'Write back checkbox column')
+          },
+          {
+            label: 'Draw as',
+            disabled: !on,
+            items: WRITE_BACK_ICONS.map((icon) => ({
+              label: ICON_LABEL[icon],
+              checked: (cfg.styles?.[c.queryRef]?.icon ?? 'check') === icon,
+              onClick: () =>
+                ctx.updateVisual((j) => {
+                  const cur = writeBackOf(j)
+                  if (!cur) return
+                  setWriteBack(j, { ...cur, styles: { ...cur.styles, [c.queryRef]: { ...cur.styles?.[c.queryRef], icon } } })
+                }, 'Checkbox style')
+            }))
           },
           {
             label: 'Row key (unique in the sheet)',
             checked: cfg.key === c.queryRef,
             disabled: c.dataType === 'boolean' || on,
-            onClick: () => ctx.updateVisual((j) => setWriteBack(j, { key: c.queryRef, columns: (writeBackOf(j)?.columns ?? []).filter(sameTable) }), 'Write-back row key')
+            onClick: () => ctx.updateVisual((j) => setWriteBack(j, { key: c.queryRef, columns: (writeBackOf(j)?.columns ?? []).filter(sameTable), styles: writeBackOf(j)?.styles }), 'Write-back row key')
           }
         ]
       }
@@ -251,6 +265,7 @@ export function TableVisual({ visual, width, height, ctx }: VisualProps) {
               align={c.align}
               size={Math.max(12, Math.round(valuePx * 1.05))}
               queryRef={c.queryRef}
+              look={writeBack!.styles?.[c.queryRef]}
               onToggle={(v) => ctx.actions.writeBack!(c.queryRef, keyValue(rowIndex), v)}
             />
           ) : (
@@ -339,13 +354,26 @@ export function TableVisual({ visual, width, height, ctx }: VisualProps) {
   )
 }
 
-/** A write-back checkbox (Power BI draws True / False as text; the box is Celestory's). */
-function WriteBackBox({ checked, busy, label, align, size, queryRef, onToggle }: { checked: boolean; busy: boolean; label: string; align: 'left' | 'center' | 'right'; size: number; queryRef: string; onToggle(value: boolean): void }) {
+const ICON_LABEL: Record<WriteBackIcon, string> = { check: 'Tick box', heart: 'Heart', star: 'Star' }
+const ICON_PATH: Record<Exclude<WriteBackIcon, 'check'>, string> = {
+  heart: 'M8 14.2C3.6 10.9 1.6 8.7 1.6 6.1A3.4 3.4 0 0 1 8 4.4a3.4 3.4 0 0 1 6.4 1.7c0 2.6-2 4.8-6.4 8.1z',
+  star: 'M8 1.6l1.95 4.1 4.45.6-3.25 3.1.8 4.45L8 11.7l-3.95 2.15.8-4.45L1.6 6.3l4.45-.6z'
+}
+
+/**
+ * A write-back checkbox (Power BI draws True / False as text; the box is Celestory's). `look` draws it as a heart or a
+ * star instead of a tick box, and colors it when ticked (Celestory_WriteBack `styles`).
+ */
+function WriteBackBox({ checked, busy, label, align, size, queryRef, look, onToggle }: { checked: boolean; busy: boolean; label: string; align: 'left' | 'center' | 'right'; size: number; queryRef: string; look?: WriteBackStyle; onToggle(value: boolean): void }) {
   const toggle = (e: { stopPropagation(): void; preventDefault(): void }) => {
     e.stopPropagation()
     e.preventDefault()
     if (!busy) onToggle(!checked)
   }
+  const color = look?.color ?? '#118DFF'
+  const icon = look?.icon ?? 'check'
+  const shape = icon === 'check' ? undefined : ICON_PATH[icon]
+  const px = shape ? Math.round(size * 1.25) : size
   return (
     <div style={{ display: 'flex', flex: 1, justifyContent: align === 'right' ? 'flex-end' : align === 'center' ? 'center' : 'flex-start' }}>
       <span
@@ -355,27 +383,36 @@ function WriteBackBox({ checked, busy, label, align, size, queryRef, onToggle }:
         aria-label={label}
         tabIndex={0}
         data-wbi-writeback={queryRef}
+        data-wbi-writeback-icon={icon}
         title={busy ? 'Saving to the sheet…' : checked ? 'Untick to write False to the sheet' : 'Tick to write True to the sheet'}
         onClick={toggle}
         onMouseDown={(e) => e.stopPropagation()}
         onKeyDown={(e) => (e.key === ' ' || e.key === 'Enter' ? toggle(e) : undefined)}
-        style={{
-          width: size,
-          height: size,
-          borderRadius: 3,
-          boxSizing: 'border-box',
-          border: `1.5px solid ${checked ? '#118DFF' : '#605E5C'}`,
-          background: checked ? '#118DFF' : '#FFFFFF',
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          cursor: busy ? 'progress' : 'pointer',
-          opacity: busy ? 0.55 : 1,
-          transition: 'background 120ms, border-color 120ms',
-          marginTop: 1
-        }}
+        style={
+          shape
+            ? { width: px, height: px, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: busy ? 'progress' : 'pointer', opacity: busy ? 0.55 : 1, borderRadius: 3 }
+            : {
+                width: size,
+                height: size,
+                borderRadius: 3,
+                boxSizing: 'border-box',
+                border: `1.5px solid ${checked ? color : '#605E5C'}`,
+                background: checked ? color : '#FFFFFF',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: busy ? 'progress' : 'pointer',
+                opacity: busy ? 0.55 : 1,
+                transition: 'background 120ms, border-color 120ms',
+                marginTop: 1
+              }
+        }
       >
-        {checked ? (
+        {shape ? (
+          <svg width={px} height={px} viewBox="0 0 16 16" aria-hidden="true">
+            <path d={shape} fill={checked ? color : 'none'} stroke={checked ? color : '#8A8886'} strokeWidth="1.3" strokeLinejoin="round" style={{ transition: 'fill 120ms, stroke 120ms' }} />
+          </svg>
+        ) : checked ? (
           <svg width={size - 4} height={size - 4} viewBox="0 0 16 16" aria-hidden="true">
             <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
