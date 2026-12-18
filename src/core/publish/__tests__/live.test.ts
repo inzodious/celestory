@@ -34,6 +34,14 @@ describe('write-back settings', () => {
     expect(parseWriteBack('nope')).toBeUndefined()
   })
 
+  it('keeps the icon and color of each checkbox column, and drops what it cannot draw', () => {
+    const v: any = { name: 'x' }
+    setWriteBack(v, { key: 'T.Id', columns: ['T.Like', 'T.Done'], styles: { 'T.Like': { icon: 'heart', color: '#C8553D' }, 'T.Done': { icon: 'check' }, 'T.Gone': { icon: 'star' } } })
+    expect(writeBackOf(v)).toEqual({ key: 'T.Id', columns: ['T.Like', 'T.Done'], styles: { 'T.Like': { icon: 'heart', color: '#C8553D' } } })
+    expect(parseWriteBack({ columns: ['a'], styles: { a: { icon: 'skull', color: 'red' } } })).toEqual({ columns: ['a'] })
+    expect(parseWriteBack({ columns: ['a'], styles: { a: { icon: 'star' } } })).toEqual({ columns: ['a'], styles: { a: { icon: 'star' } } })
+  })
+
   it('resolves a checkbox to its sheet cell coordinates', () => {
     const p = rentalProject()
     const v = p.report!.pages[0]!.visuals[0]!.json

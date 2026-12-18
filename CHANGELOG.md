@@ -28,6 +28,8 @@ release.
   and gradient fills on every colour, bookmarks, drill-through, tooltip pages and a mobile layout.
 - Report templates with sample data on empty visuals.
 - Visual animations and page transitions.
+- Google Sheets as a data source. A published dashboard keeps its Google Sheets tables live, and a table visual can
+  write True / False columns back to the sheet as tick boxes, hearts or stars, each with its own colour.
 - Export to PDF, PowerPoint, PNG and static HTML; CSV and Excel for a visual's data.
 - Experimental `.pbix` and `.pbit` writing. A `.pbix` with a data model written by Celestory opened in Power BI Desktop
   2.159.
