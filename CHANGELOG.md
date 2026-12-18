@@ -19,6 +19,7 @@ release.
 
 ### Added
 
+- Published dashboards and the reading view show a page's phone layout on screens up to 600 px wide: the visuals placed in View ▸ Mobile layout, fitted to the width and scrolled vertically, with thumb-sized page tabs. Pages without a phone layout keep the web layout. Design scripts can set a visual's `mobile` to write its `mobile.json`.
 - Opens `.pbix` (with the embedded data model), `.pbit`, PBIP projects (PBIR and TMDL), legacy report layouts and
   Celestory's `.wbi` bundles.
 - DAX engine, Power Query (M) engine and Power Query Editor, query folding and incremental refresh.
