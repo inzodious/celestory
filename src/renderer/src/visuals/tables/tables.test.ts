@@ -60,6 +60,21 @@ describe('table model', () => {
     expect(keyed.identities[0]!.fields[0]!.value).toBe(keyed.rows[0]![1]!.value)
   })
 
+  it('breaks sort ties of a write-back table by the row key', () => {
+    const calls: SummarizeRequest[] = []
+    const spy = new Proxy(engine, { get: (t, p, r) => (p === 'summarize' ? (req: SummarizeRequest) => (calls.push(req), t.summarize(req)) : Reflect.get(t, p, r)) }) as QueryEngine
+    const json: any = {
+      name: 't',
+      visual: {
+        visualType: 'tableEx',
+        query: { queryState: { Values: { projections: [proj(S.col('Region'), 'Sales.Region'), proj(S.col('Country'), 'Sales.Country')] } }, sortDefinition: { sort: [{ field: S.col('Region'), direction: 'Descending' }] } }
+      },
+      annotations: [{ name: 'Celestory_WriteBack', value: JSON.stringify({ key: 'Sales.Country', columns: ['Sales.Region'] }) }]
+    }
+    buildTableModel(json, createMockHost({ engine: spy }))
+    expect(calls.some((c) => JSON.stringify(c.orderBy) === JSON.stringify([{ target: { group: 0 }, direction: 'desc' }, { target: { group: 1 }, direction: 'asc' }]))).toBe(true)
+  })
+
   it('sort definition, header click toggling and slicer filters', () => {
     const json: any = tableJson({}, [{ field: S.m('Total Sales'), direction: 'Descending' }])
     const ctx = createMockHost({ engine, filters: [{ Version: 2, Where: [{ Condition: { Not: { Expression: { In: { Expressions: [S.col('Region')], Values: [[{ Literal: { Value: "'Europe'" } }]] } } } } }] }] })

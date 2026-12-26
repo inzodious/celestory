@@ -93,8 +93,13 @@ export function buildTableModel(visualJson: any, ctx: VisualHostContext, window:
 
   const calcBase = groups.length + values.length + extras.length
   const sorts = sortSpecs(visualJson, groups, values)
+  // A write-back table breaks ties of its sort by the row key, so ticking a box does not move the row among its ties
+  // (without it, ties fall back to the other columns in order, the ticked one included).
+  const keyRef = writeBackOf(visualJson)?.key
+  const keyAt = keyRef ? groups.findIndex((g) => g.queryRef === keyRef) : -1
   const first = projs.find((p) => !isVisualCalc(p))
   const orderBy: SortSpec[] = sorts.length ? sorts : first ? (first.isMeasure ? [{ target: { value: valueId(first) }, direction: 'desc' }] : [{ target: { group: 0 }, direction: 'asc' }]) : []
+  if (keyAt >= 0 && !orderBy.some((x) => 'group' in x.target && x.target.group === keyAt)) orderBy.push({ target: { group: keyAt }, direction: 'asc' })
 
   const columns: TableColumn[] = allProjs.map((p) => {
     const spark = sparklineSpec(p.expr)
@@ -187,8 +192,6 @@ export function buildTableModel(visualJson: any, ctx: VisualHostContext, window:
   )
   // A write-back table names its rows by the row key alone: a ticked box (or any other live change to the row) then
   // keeps the row selected, where an identity of every column would stop matching the row and blank the visuals it filters.
-  const keyRef = writeBackOf(visualJson)?.key
-  const keyAt = keyRef ? groups.findIndex((g) => g.queryRef === keyRef) : -1
   const idGroups = keyAt >= 0 ? [{ g: groups[keyAt]!, gi: keyAt }] : groups.map((g, gi) => ({ g, gi }))
   const identities: DataPointIdentity[] = result.rows.map((r) => ({ fields: idGroups.map(({ g, gi }) => ({ expr: identityExpr(g.expr), value: r[gi] })) }))
   fillSparklines(ctx, format, columns, groups.map((g) => g.expr), result.rows.map((r) => r.slice(0, groups.length)), rows, base.warnings, result.hasMore)
