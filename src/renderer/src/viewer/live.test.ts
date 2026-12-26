@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { buildPublishBundle } from '@core/publish/bundle'
 import { rentalProject, SHEET_ID } from '@core/publish/__tests__/liveFixture'
+import { columnExpr } from '@core/report/sq'
 import { useApp } from '../state/store'
+import { useInteraction } from '../state/interaction'
 import { sheetsApi, startLive, useLiveStatus } from './live'
 
 const cell = (v: unknown) => ({ effectiveValue: typeof v === 'boolean' ? { boolValue: v } : typeof v === 'number' ? { numberValue: v } : { stringValue: v } })
@@ -48,6 +50,32 @@ describe('live Google Sheets in a published dashboard', () => {
     expect(data().rowCount).toBe(2)
     const katie = data().columns.find((c) => c.name === 'Katie')!
     expect(katie.values).toEqual([false, true])
+  })
+
+  it('keeps a selected row that is still in the sheet and drops one that left it', async () => {
+    const project = rentalProject()
+    const live = buildPublishBundle(project).manifest.live!
+    useApp.getState().setProject(project)
+    const rows: unknown[][] = [
+      ['12 Oak St', false, true, 2495],
+      ['5 Pine Rd', true, true, 2300]
+    ]
+    const srv = fakeServer(rows)
+    const l = startLive(live, { base: 'https://dash.test/d/rentals/', fetch: srv.fetchImpl, visible: () => false })
+    stop = l.stop
+    await l.refresh(true)
+    const id = (address: string) => ({ fields: [{ expr: columnExpr('Listings', 'Address'), value: address }] })
+    useInteraction.getState().setCrossFilter('p1', { source: 't', identities: [id('12 Oak St'), id('5 Pine Rd')] })
+    rows[0]![1] = true
+    await l.refresh(false)
+    expect(useInteraction.getState().crossFilter.p1?.identities.length).toBe(2)
+    rows.pop()
+    await l.refresh(false)
+    expect(useInteraction.getState().crossFilter.p1?.identities).toEqual([id('12 Oak St')])
+    rows.pop()
+    await l.refresh(false)
+    expect(useInteraction.getState().crossFilter.p1).toBeUndefined()
+    useInteraction.getState().setCrossFilter('p1', undefined)
   })
 
   it('writes a checkbox through the dashboard server', async () => {

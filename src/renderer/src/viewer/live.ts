@@ -13,7 +13,9 @@ import { refreshProject, type RefreshHost } from '@core/data/refresh'
 import { DataCache, requestKey } from '@core/m/driver.ts'
 import type { DataRequest } from '@core/m/host.ts'
 import type { ConnectorRequest, SheetsWriteRequest, SheetsWriteResult } from '@shared/host'
+import { identitiesToFilter } from '@core/report/sq'
 import { useApp } from '../state/store'
+import { useInteraction } from '../state/interaction'
 import { setLiveRefresher } from '../report/writeBack'
 import { setBrowserConnectors } from './browserHost'
 
@@ -35,6 +37,30 @@ async function readJson(res: Response): Promise<unknown> {
     throw new Error(res.status === 401 ? `${why} Your sign-in may have expired: reload the page.` : why)
   }
   return body
+}
+
+/**
+ * Drops the selected data points that the new data no longer holds (a listing removed from the sheet while it was
+ * selected): a selection that matches no row would filter every other visual of its page to nothing.
+ */
+export function dropStaleSelections(): void {
+  const engine = useApp.getState().engine
+  if (!engine) return
+  const it = useInteraction.getState()
+  for (const [page, sel] of Object.entries(it.crossFilter)) {
+    if (!sel?.identities.length) continue
+    const kept = sel.identities.filter((id) => {
+      const first = id.fields[0]
+      const filter = identitiesToFilter([id])
+      if (!first || !filter) return true
+      try {
+        return engine.distinctValues({ column: { kind: 'sq', expr: first.expr }, filters: [filter], limit: 1 }).values.length > 0
+      } catch {
+        return true
+      }
+    })
+    if (kept.length !== sel.identities.length) it.setCrossFilter(page, { ...sel, identities: kept })
+  }
 }
 
 /** Reads and writes the dashboard's sheets through its server. `base` is the dashboard folder (ends with /). */
@@ -123,6 +149,7 @@ export function startLive(live: PublishLive, opts: LiveOptions) {
     if (failed.length === r.tables.length && failed.length) throw new Error(failed[0]!.error ?? 'The live tables could not be refreshed.')
     last = sig
     useApp.getState().dataChanged()
+    dropStaleSelections()
     useLiveStatus.setState({ state: failed.length ? 'error' : 'live', checkedAt, changedAt: checkedAt, error: failed.length ? failed.map((t) => `${t.table}: ${t.error}`).join(' ') : undefined })
     opts.onChange?.()
   }

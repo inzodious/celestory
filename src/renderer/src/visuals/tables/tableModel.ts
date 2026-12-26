@@ -7,6 +7,7 @@ import type { Scalar } from '@core/model/data'
 import type { DataType } from '@core/model/types'
 import type { SortSpec, SummarizeRequest } from '@core/engine/api'
 import { fieldKey, type DataPointIdentity, type SQExpr } from '@core/report/sq'
+import { writeBackOf } from '@core/report/writeBack'
 import type { VisualHostContext } from '../contract'
 import { collectColumnCF, fullRangeStats, rangeInputs, type ColumnCF } from '../common/conditionalFormatting'
 import { kpiAwareLabel } from './kpiLabel'
@@ -184,7 +185,12 @@ export function buildTableModel(visualJson: any, ctx: VisualHostContext, window:
       })
     )
   )
-  const identities: DataPointIdentity[] = result.rows.map((r) => ({ fields: groups.map((g, gi) => ({ expr: identityExpr(g.expr), value: r[gi] })) }))
+  // A write-back table names its rows by the row key alone: a ticked box (or any other live change to the row) then
+  // keeps the row selected, where an identity of every column would stop matching the row and blank the visuals it filters.
+  const keyRef = writeBackOf(visualJson)?.key
+  const keyAt = keyRef ? groups.findIndex((g) => g.queryRef === keyRef) : -1
+  const idGroups = keyAt >= 0 ? [{ g: groups[keyAt]!, gi: keyAt }] : groups.map((g, gi) => ({ g, gi }))
+  const identities: DataPointIdentity[] = result.rows.map((r) => ({ fields: idGroups.map(({ g, gi }) => ({ expr: identityExpr(g.expr), value: r[gi] })) }))
   fillSparklines(ctx, format, columns, groups.map((g) => g.expr), result.rows.map((r) => r.slice(0, groups.length)), rows, base.warnings, result.hasMore)
 
   let total: CellModel[] | undefined
