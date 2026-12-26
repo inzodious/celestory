@@ -7,6 +7,7 @@ release.
 
 ### Changed
 
+- Write-back tables: ticking a box on a selected row no longer blanks the slicers and cards of the page. A write-back table names its rows by the row key alone, and a published dashboard drops a selection whose row left the sheet.
 - The project is now Celestory; it was called Lumen. Files and settings from Lumen keep working:
   - Reports, models and `.wbi` bundles saved by Lumen open as before. Their `Lumen_*` annotations, `lumen*` visual
     objects and `*.lumen.json` sidecars are read and saved under the new names.

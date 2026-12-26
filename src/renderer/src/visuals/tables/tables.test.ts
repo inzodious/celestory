@@ -46,6 +46,20 @@ describe('table model', () => {
     expect(tableData(m).rows.length).toBe(3)
   })
 
+  it('names the rows of a write-back table by the row key alone', () => {
+    const json: any = {
+      name: 't',
+      visual: { visualType: 'tableEx', query: { queryState: { Values: { projections: [proj(S.col('Region'), 'Sales.Region'), proj(S.col('Country'), 'Sales.Country')] } } } }
+    }
+    const all = buildTableModel(json, createMockHost({ engine }))
+    expect(all.identities[0]!.fields.map((f) => fieldKey(f.expr))).toEqual([fieldKey(S.col('Region')), fieldKey(S.col('Country'))])
+    json.annotations = [{ name: 'Celestory_WriteBack', value: JSON.stringify({ key: 'Sales.Country', columns: ['Sales.Region'] }) }]
+    const keyed = buildTableModel(json, createMockHost({ engine }))
+    expect(keyed.identities.length).toBe(all.identities.length)
+    expect(keyed.identities.map((id) => id.fields.map((f) => fieldKey(f.expr)))).toEqual(keyed.identities.map(() => [fieldKey(S.col('Country'))]))
+    expect(keyed.identities[0]!.fields[0]!.value).toBe(keyed.rows[0]![1]!.value)
+  })
+
   it('sort definition, header click toggling and slicer filters', () => {
     const json: any = tableJson({}, [{ field: S.m('Total Sales'), direction: 'Descending' }])
     const ctx = createMockHost({ engine, filters: [{ Version: 2, Where: [{ Condition: { Not: { Expression: { In: { Expressions: [S.col('Region')], Values: [[{ Literal: { Value: "'Europe'" } }]] } } } } }] }] })
